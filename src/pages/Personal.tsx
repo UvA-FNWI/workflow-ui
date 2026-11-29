@@ -84,35 +84,21 @@ export function PersonalInstancesContent({
     const hasActive = activeRoleGroups.length > 0;
     const hasStopped = stoppedRoleGroups.length > 0;
     const hasRoleGroups = hasActive || completedRoleGroups.length > 0 || hasStopped;
-    const scopedInstances = workflowDefinition
-        ? instances.filter((instance) => instance.workflowDefinition === workflowDefinition)
-        : instances;
-    const showLegacyStudent = scopedInstances.some((instance) => instance.student?.trim());
-    const showLegacyCourse = scopedInstances.some((instance) => instance.course?.trim());
-    const showStaff = scopedInstances.some((instance) => (instance.staff?.length ?? 0) > 0);
     const columns = useMemo<ColumnDef<PersonalInstance>[]>(
         () => [
-            ...(showLegacyStudent
-                ? [
-                      {
-                          id: "student",
-                          size: 180,
-                          accessorFn: (instance: PersonalInstance) =>
-                              getComparableTableCellValue(
-                                  instance.student,
-                                  "String",
-                                  i18n.language,
-                              ),
-                          header: () => t("columns.student_name"),
-                          cell: ({row}: {row: {original: PersonalInstance}}) => (
-                              <TableLinkCell to={`/instance/${row.original.id}`}>
-                                  {row.original.student || "—"}
-                              </TableLinkCell>
-                          ),
-                          enableSorting: true,
-                      } satisfies ColumnDef<PersonalInstance>,
-                  ]
-                : []),
+            {
+                id: "student",
+                size: 180,
+                accessorFn: (instance) =>
+                    getComparableTableCellValue(instance.student, "String", i18n.language),
+                header: () => t("columns.student_name"),
+                cell: ({row}) => (
+                    <TableLinkCell to={`/instance/${row.original.id}`}>
+                        {row.original.student || "—"}
+                    </TableLinkCell>
+                ),
+                enableSorting: true,
+            },
             {
                 id: "title",
                 size: 220,
@@ -123,59 +109,42 @@ export function PersonalInstancesContent({
                         i18n.language,
                     ),
                 header: () => personalPage.primaryColumn,
+                cell: ({row}) => (
+                    <TableTextCell>
+                        {row.original.title ||
+                            l(row.original.workflowDefinitionTitle) ||
+                            row.original.id}
+                    </TableTextCell>
+                ),
+                enableSorting: true,
+            },
+            {
+                id: "course",
+                size: 170,
+                accessorFn: (instance) =>
+                    getComparableTableCellValue(instance.course, "String", i18n.language),
+                header: () => t("columns.course"),
+                cell: ({row}) => <TableTextCell>{row.original.course || "—"}</TableTextCell>,
+                enableSorting: true,
+            },
+            {
+                id: "staff",
+                size: 200,
+                accessorFn: (instance) =>
+                    getComparableTableCellValue(
+                        instance.staff.map((user) => user.displayName).join(", "),
+                        "String",
+                        i18n.language,
+                    ),
+                header: () => t("columns.staff"),
                 cell: ({row}) =>
-                    showLegacyStudent ? (
-                        <TableTextCell>
-                            {row.original.title ||
-                                l(row.original.workflowDefinitionTitle) ||
-                                row.original.id}
-                        </TableTextCell>
+                    row.original.staff.length ? (
+                        <TableStaffCell users={row.original.staff} />
                     ) : (
-                        <TableLinkCell to={`/instance/${row.original.id}`}>
-                            {row.original.title ||
-                                l(row.original.workflowDefinitionTitle) ||
-                                row.original.id}
-                        </TableLinkCell>
+                        <TableTextCell>—</TableTextCell>
                     ),
                 enableSorting: true,
             },
-            ...(showLegacyCourse
-                ? [
-                      {
-                          id: "course",
-                          size: 170,
-                          accessorFn: (instance: PersonalInstance) =>
-                              getComparableTableCellValue(instance.course, "String", i18n.language),
-                          header: () => t("columns.course"),
-                          cell: ({row}: {row: {original: PersonalInstance}}) => (
-                              <TableTextCell>{row.original.course || "—"}</TableTextCell>
-                          ),
-                          enableSorting: true,
-                      } satisfies ColumnDef<PersonalInstance>,
-                  ]
-                : []),
-            ...(showStaff
-                ? [
-                      {
-                          id: "staff",
-                          size: 200,
-                          accessorFn: (instance: PersonalInstance) =>
-                              getComparableTableCellValue(
-                                  (instance.staff ?? []).map((user) => user.displayName).join(", "),
-                                  "String",
-                                  i18n.language,
-                              ),
-                          header: () => t("columns.staff"),
-                          cell: ({row}: {row: {original: PersonalInstance}}) =>
-                              (row.original.staff?.length ?? 0) > 0 ? (
-                                  <TableStaffCell users={row.original.staff} />
-                              ) : (
-                                  <TableTextCell>—</TableTextCell>
-                              ),
-                          enableSorting: true,
-                      } satisfies ColumnDef<PersonalInstance>,
-                  ]
-                : []),
             {
                 id: "progress",
                 size: 220,
@@ -212,17 +181,7 @@ export function PersonalInstancesContent({
                 ),
             },
         ],
-        [
-            i18n.language,
-            l,
-            navigate,
-            personalPage.primaryColumn,
-            showLegacyCourse,
-            showLegacyStudent,
-            showStaff,
-            t,
-            workflowT,
-        ],
+        [i18n.language, l, navigate, personalPage.primaryColumn, t, workflowT],
     );
 
     return (

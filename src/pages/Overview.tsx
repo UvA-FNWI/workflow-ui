@@ -1,14 +1,6 @@
 import {Fragment, useEffect, useMemo} from "react";
 
-import {
-    Card,
-    Heading,
-    Icon,
-    type IconType,
-    SearchInput,
-    Separator,
-    Text,
-} from "@uva-fnwi/datanose-ui";
+import {Card, Icon, type IconType, SearchInput, Separator, Text} from "@uva-fnwi/datanose-ui";
 
 import {HomeSearchResults} from "~/components/Home/HomeSearchResults";
 import {HomePage} from "~/components/HomePage";
@@ -24,17 +16,11 @@ import {useGetAccessibleWorkflowDefinitionsQuery} from "~/store/api/workflowDefi
 import {
     buildOverviewEntries,
     buildSearchableScreens,
-    groupOverviewEntries,
     overviewScreenUrl,
 } from "~/utils/overviewEntries";
 
 const minQueryLength = 2;
 const maxQueryLength = 200;
-
-const GROUP_TITLE_KEY = {
-    general: "instance.groups.general",
-    organisation: "instance.groups.organisation",
-} as const;
 
 function OverviewEntryRow({
     to,
@@ -90,10 +76,6 @@ function Overview() {
                 : undefined,
         [accessibleDefinitions, l],
     );
-    const overviewGroups = useMemo(
-        () => (overviewEntries ? groupOverviewEntries(overviewEntries) : undefined),
-        [overviewEntries],
-    );
 
     const workflowScreens = useMemo(
         () => (accessibleDefinitions ? buildSearchableScreens(accessibleDefinitions) : []),
@@ -137,7 +119,7 @@ function Overview() {
 
     const pageTitle = searching ? t("home_search.title") : copy.title;
 
-    if (!overviewEntries || !overviewGroups) {
+    if (!overviewEntries) {
         return (
             <HomePage title={copy.title} personalContent={<PersonalContent />} isLoading>
                 {null}
@@ -160,33 +142,24 @@ function Overview() {
             {overviewEntries.length === 0 ? (
                 <p>{copy.noAccess}</p>
             ) : (
-                <div className="flex flex-col gap-6">
-                    {overviewGroups.map((group) => (
-                        <section key={group.id} className="flex flex-col gap-2">
-                            {overviewGroups.length > 1 ? (
-                                <Heading as="h3" size="sm" className="text-grey-700">
-                                    {t(GROUP_TITLE_KEY[group.id])}
-                                </Heading>
-                            ) : null}
-                            <Card padding="none" className="overflow-hidden">
-                                {group.entries.map((entry, index) => (
-                                    <Fragment key={entry.key}>
-                                        {index > 0 && <Separator />}
-                                        <OverviewEntryRow
-                                            to={overviewScreenUrl(
-                                                entry.workflowDefinition,
-                                                entry.screenName,
-                                            )}
-                                            title={entry.title}
-                                            subtitle={entry.subtitle}
-                                            iconName={entry.iconName}
-                                        />
-                                    </Fragment>
-                                ))}
-                            </Card>
-                        </section>
-                    ))}
-                </div>
+                <>
+                    <Card padding="none" className="overflow-hidden">
+                        {overviewEntries.map((entry, index) => (
+                            <Fragment key={entry.key}>
+                                {index > 0 && <Separator />}
+                                <OverviewEntryRow
+                                    to={overviewScreenUrl(
+                                        entry.workflowDefinition,
+                                        entry.screenName,
+                                    )}
+                                    title={entry.title}
+                                    subtitle={entry.subtitle}
+                                    iconName={entry.iconName}
+                                />
+                            </Fragment>
+                        ))}
+                    </Card>
+                </>
             )}
         </HomePage>
     );

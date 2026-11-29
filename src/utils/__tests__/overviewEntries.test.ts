@@ -1,10 +1,6 @@
 import {describe, expect, it} from "vitest";
 
-import {
-    buildOverviewEntries,
-    groupOverviewEntries,
-    primaryRegisterScreen,
-} from "../overviewEntries";
+import {buildOverviewEntries, primaryRegisterScreen} from "../overviewEntries";
 import type {WorkflowDefinition, WorkflowScreen} from "~/store/api/types/workflowDefinitions";
 
 const l = (value?: {en?: string} | null) => value?.en ?? "";
@@ -109,27 +105,6 @@ describe("buildOverviewEntries", () => {
         });
     });
 
-    it("places OwnerRole and FunctionAssignment workflows in organisation", () => {
-        const entries = buildOverviewEntries(
-            [
-                definition("FunctionAssignment", [
-                    {name: "Assignments", title: {en: "Assignments", nl: "Assignments"}, index: 0},
-                ]),
-                definition("OwnerRole", [
-                    {name: "Roles", title: {en: "Roles", nl: "Roles"}, index: 0},
-                ]),
-            ],
-            l,
-        );
-
-        const groups = groupOverviewEntries(entries);
-        const organisation = groups.find((group) => group.id === "organisation");
-
-        expect(organisation?.entries.map((entry) => entry.key)).toEqual([
-            "FunctionAssignment/Assignments",
-            "OwnerRole/Roles",
-        ]);
-    });
 });
 
 describe("primaryRegisterScreen", () => {

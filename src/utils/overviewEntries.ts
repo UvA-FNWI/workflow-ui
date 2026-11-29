@@ -17,22 +17,6 @@ export type OverviewEntry = {
     sortKey: number;
 };
 
-export type OverviewGroupId = "general" | "organisation";
-
-export type OverviewEntryGroup = {
-    id: OverviewGroupId;
-    entries: OverviewEntry[];
-};
-
-const OVERVIEW_GROUP_ORDER: OverviewGroupId[] = ["general", "organisation"];
-
-const ORGANISATION_WORKFLOWS = new Set(["OwnerRole", "FunctionAssignment"]);
-
-function overviewGroupForEntry(entry: OverviewEntry): OverviewGroupId {
-    if (ORGANISATION_WORKFLOWS.has(entry.workflowDefinition)) return "organisation";
-    return "general";
-}
-
 export const overviewScreenUrl = (workflowDefinition: string, screenName: string) =>
     `/screens/${workflowDefinition}/${screenName}`;
 
@@ -111,22 +95,6 @@ export function buildOverviewEntries(
             if (left.sortKey !== right.sortKey) return left.sortKey - right.sortKey;
             return left.title.localeCompare(right.title);
         });
-}
-
-export function groupOverviewEntries(entries: OverviewEntry[]): OverviewEntryGroup[] {
-    const buckets = new Map<OverviewGroupId, OverviewEntry[]>();
-
-    for (const entry of entries) {
-        const groupId = overviewGroupForEntry(entry);
-        const bucket = buckets.get(groupId) ?? [];
-        bucket.push(entry);
-        buckets.set(groupId, bucket);
-    }
-
-    return OVERVIEW_GROUP_ORDER.filter((id) => buckets.has(id)).map((id) => ({
-        id,
-        entries: buckets.get(id)!,
-    }));
 }
 
 /** Screens exposed on the coordinator home for global register search (DN-4112). */
