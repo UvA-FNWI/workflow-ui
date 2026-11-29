@@ -39,7 +39,7 @@ export const screensApi = baseApi.injectEndpoints({
         executeBulkAction: builder.mutation<BulkActionResult, BulkActionParams>({
             query: bulkActionRequest,
             invalidatesTags: (_result, _error, {workflowDefinition, screenName, instanceIds}) => [
-                {type: "Screen", id: `${workflowDefinition}-${screenName}`},
+                {type: "Screen", id: `${workflowDefinition}-${screenName}-all`},
                 "Instance",
                 ...instanceIds.map((id) => ({type: "InstanceActions" as const, id})),
                 "Submission",

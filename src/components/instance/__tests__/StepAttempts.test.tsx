@@ -19,6 +19,10 @@ vi.mock("~/hooks/useTranslate.ts", () => ({
         i18n: {language: "en"},
     }),
 }));
+vi.mock("~/hooks/useVersionedNavigate", () => ({
+    useVersionedNavigate: () => vi.fn(),
+    useVersionedPath: () => (path: string) => path,
+}));
 afterEach(() => {
     cleanup();
     store.dispatch(submissionsApi.util.resetApiState());
