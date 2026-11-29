@@ -1,10 +1,11 @@
 import {useState} from "react";
 
-import {Disclosure, Heading} from "@uva-fnwi/datanose-ui";
+import {Button, Disclosure, Heading, SearchInput} from "@uva-fnwi/datanose-ui";
 
 import {ScreenTable} from "~/components/ScreenTable";
-import {ScreenTableToolbar} from "~/components/ScreenTable/ScreenTableToolbar.tsx";
 import {useTranslate} from "~/hooks/useTranslate";
+import {useVersionedNavigate} from "~/hooks/useVersionedNavigate";
+import {useCreateInstanceMutation} from "~/store/api/instancesApi";
 import {useGetScreenQuery} from "~/store/api/screensApi";
 import type {RelatedScreen} from "~/store/api/types/instances.ts";
 
@@ -15,6 +16,9 @@ type RelatedScreenPanelProps = {
 
 function RelatedScreenPanel({parentId, screen}: RelatedScreenPanelProps) {
     const {l} = useTranslate("workflow");
+    const {t} = useTranslate("screens");
+    const navigate = useVersionedNavigate();
+    const [createInstance, {isLoading: isCreating}] = useCreateInstanceMutation();
     const [isExpanded, setIsExpanded] = useState(true);
     const [search, setSearch] = useState("");
     const {data} = useGetScreenQuery({
@@ -28,6 +32,16 @@ function RelatedScreenPanel({parentId, screen}: RelatedScreenPanelProps) {
     const canCreate = data.workflowDefinition.canCreateInstance;
     if (data.rows.length === 0 && !canCreate) return null;
 
+    const handleCreate = async () => {
+        const result = await createInstance({
+            workflowDefinition: screen.workflowDefinition,
+            parentId,
+        });
+        if (result.data) {
+            navigate(`/instance/${result.data.id}`);
+        }
+    };
+
     return (
         <Disclosure isExpanded={isExpanded} onExpandedChange={setIsExpanded}>
             <Disclosure.Header>
@@ -35,14 +49,32 @@ function RelatedScreenPanel({parentId, screen}: RelatedScreenPanelProps) {
             </Disclosure.Header>
             <Disclosure.Content>
                 <div className="flex flex-col gap-4 px-2 py-4">
-                    <ScreenTableToolbar
-                        search={search}
-                        setSearch={setSearch}
-                        canEdit={data.isBulkEditEnabled}
-                        canCreate={canCreate}
-                        workflowDefinition={screen.workflowDefinition}
-                        parentId={parentId}
-                    />
+                    <div className="flex w-full flex-wrap items-center gap-4">
+                        {canCreate ? (
+                            <div className="lg:ml-auto">
+                                <Button
+                                    intent="secondary"
+                                    variant="destructive"
+                                    onClick={handleCreate}
+                                    isLoading={isCreating}
+                                >
+                                    {t("create_new")}
+                                </Button>
+                            </div>
+                        ) : null}
+                        <div
+                            className={`order-first w-full lg:order-0 lg:w-auto ${canCreate ? "" : "lg:ml-auto"}`}
+                        >
+                            <SearchInput
+                                aria-label={t("search_placeholder")}
+                                value={search}
+                                onChange={setSearch}
+                                placeholder={t("search_placeholder")}
+                                size="md"
+                                className="w-full"
+                            />
+                        </div>
+                    </div>
                     {data.rows.length > 0 && (
                         <ScreenTable
                             columns={data.columns}
