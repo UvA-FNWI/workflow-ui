@@ -6,15 +6,13 @@ import {Container, Text, useTabsWithLocalStorage} from "@uva-fnwi/datanose-ui";
 
 import {PageHeader} from "~/components/PageHeader";
 import {useTranslate} from "~/hooks/useTranslate";
-import {useVersionedNavigate} from "~/hooks/useVersionedNavigate";
+import {useVersionedNavigate, useVersionedPath} from "~/hooks/useVersionedNavigate";
 import {useGetPersonalInstancesQuery} from "~/store/api/personalApi";
-import type {WorkflowDefinition} from "~/store/api/types/workflowDefinitions";
 import {useGetAccessibleWorkflowDefinitionsQuery} from "~/store/api/workflowDefinitionsApi";
 import {rememberHomePath} from "~/store/homeNavigationSlice";
 import {useAppDispatch, useAppSelector} from "~/store/store";
 
 export type HomeLayoutContext = {
-    definitions: WorkflowDefinition[] | undefined;
     showRoleTabs: boolean;
     activeTab: number;
     onTabChange: (index: number) => void;
@@ -23,7 +21,8 @@ export type HomeLayoutContext = {
 
 export function HomeLayout() {
     const {t} = useTranslate("workflow");
-    const {pathname, search} = useLocation();
+    const {pathname} = useLocation();
+    const versionedPath = useVersionedPath();
     const navigate = useVersionedNavigate();
     const dispatch = useAppDispatch();
     const {homePath, coordinatorPath, userName} = useAppSelector((state) => state.homeNavigation);
@@ -33,6 +32,7 @@ export function HomeLayout() {
         definitions?.flatMap((definition) =>
             definition.screens.map((screen) => `/screens/${definition.name}/${screen.name}`),
         ) ?? [];
+    const isHubRoute = pathname === "/" || pathname === "/personal";
     const hasCoordinatorView = screens.length > 0;
     const hasPersonalView = (personal?.roles.length ?? 0) > 0;
     const isHome = pathname === "/";
@@ -58,7 +58,9 @@ export function HomeLayout() {
         }
     }, [definitions, dispatch, homePath, pathname, redirectToPersonal]);
 
-    if (redirectToPersonal) return <Navigate to={{pathname: "/personal", search}} replace />;
+    if (redirectToPersonal) {
+        return <Navigate to={versionedPath("/personal")} replace />;
+    }
     if (isHome && isError && !definitions) {
         return (
             <Container maxWidth={1280}>
@@ -81,8 +83,7 @@ export function HomeLayout() {
         <Outlet
             context={
                 {
-                    definitions,
-                    showRoleTabs: hasCoordinatorView && hasPersonalView,
+                    showRoleTabs: isHubRoute && hasCoordinatorView && hasPersonalView,
                     activeTab: isPersonal ? 1 : activeIndex,
                     onTabChange: (index) => {
                         onTabChange(index);

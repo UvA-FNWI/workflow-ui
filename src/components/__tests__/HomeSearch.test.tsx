@@ -130,7 +130,6 @@ async function renderHome(
     const i18n = createInstance();
     await i18n.init({lng: "en", resources: {en: {screens, workflow}}});
     const navigation: HomeLayoutContext = {
-        definitions,
         showRoleTabs,
         activeTab: 0,
         onTabChange: () => {},
