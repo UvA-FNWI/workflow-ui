@@ -104,7 +104,6 @@ describe("buildOverviewEntries", () => {
             subtitle: "Projecten (RMSS)",
         });
     });
-
 });
 
 describe("primaryRegisterScreen", () => {
