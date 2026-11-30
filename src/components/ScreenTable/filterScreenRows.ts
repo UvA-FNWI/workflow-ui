@@ -28,6 +28,8 @@ const EMPTY_OPTION: FilterOption = {key: EMPTY_FILTER_KEY, label: "—"};
 
 const stripDateBrackets = (text: string): string => text.replace(/\(\d{1,2}[/-]\d{1,2}\)/g, "");
 
+const normalizeWhitespace = (text: string): string => text?.replace(/\s+/g, " ").trim();
+
 const getFilterKey = (raw: unknown): string => {
     const value = isProgressInformation(raw) ? raw.text : raw;
     if (value == null) return "";
@@ -39,7 +41,7 @@ const getItemOption = (item: unknown, col: ScreenColumn): FilterOption | null =>
     if (col.columnType === "RelatedUsers") {
         const user = item as Partial<ScreenRelatedUser> | null;
         const key = user?.userName?.trim() || "";
-        const label = user?.displayName?.trim() || key;
+        const label = normalizeWhitespace(user?.displayName ?? "") || key;
         return key ? {key, label} : null;
     }
 
@@ -60,11 +62,13 @@ const getFilterOptions = (row: ScreenRow, col: ScreenColumn, language: string): 
     const key = getFilterKey(raw);
     if (!key) return [EMPTY_OPTION];
 
-    const label = String(formatTableCellValue(raw, col.dataType, language) ?? "").trim();
+    const label = normalizeWhitespace(
+        String(formatTableCellValue(raw, col.dataType, language) ?? ""),
+    );
 
     if (col.columnType === "CurrentStep") {
-        const strippedKey = stripDateBrackets(key).trim();
-        const strippedLabel = stripDateBrackets(label).trim();
+        const strippedKey = normalizeWhitespace(stripDateBrackets(key));
+        const strippedLabel = normalizeWhitespace(stripDateBrackets(label));
         return [{key: strippedKey || key, label: strippedLabel || label}];
     }
 

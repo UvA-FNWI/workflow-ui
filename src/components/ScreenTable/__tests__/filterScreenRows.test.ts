@@ -280,6 +280,48 @@ describe("Related users", () => {
     });
 });
 
+describe("whitespace normalization", () => {
+    const janeVariants = [" Jane Doe", "Jane  Doe", "Jane\tDoe ", "Jane Doe"];
+
+    it("groups whitespace variants of a value into a single option", () => {
+        const nameColumns = [column(0, {filterType: "Pick"})];
+        const nameRows: ScreenRow[] = janeVariants.map((name, i) => ({
+            id: `r${i}`,
+            values: {0: name},
+        }));
+
+        expect(getFiltersByType(nameColumns, nameRows, "en", "Pick")[0].options).toEqual([
+            {key: "Jane Doe", label: "Jane Doe"},
+        ]);
+        expect(ids(filterScreenRows(nameColumns, nameRows, "", {0: ["Jane Doe"]}, "en"))).toEqual([
+            "r0",
+            "r1",
+            "r2",
+            "r3",
+        ]);
+    });
+
+    it("detects duplicate user labels that differ only in whitespace", () => {
+        const userColumns = [
+            column(0, {filterType: "Pick", columnType: "RelatedUsers", dataType: "Object"}),
+        ];
+        const userRows: ScreenRow[] = janeVariants.map((displayName, i) => ({
+            id: `r${i}`,
+            values: {0: [{displayName, userName: `jdoe${i}`}]},
+        }));
+
+        expect(getFiltersByType(userColumns, userRows, "en", "Pick")[0].options).toEqual([
+            {key: "jdoe0", label: "Jane Doe (jdoe0)"},
+            {key: "jdoe1", label: "Jane Doe (jdoe1)"},
+            {key: "jdoe2", label: "Jane Doe (jdoe2)"},
+            {key: "jdoe3", label: "Jane Doe (jdoe3)"},
+        ]);
+        expect(ids(filterScreenRows(userColumns, userRows, "", {0: ["jdoe1"]}, "en"))).toEqual([
+            "r1",
+        ]);
+    });
+});
+
 describe("CurrentStep date stripping", () => {
     const stepColumns = [
         column(0, {filterType: "Pick", columnType: "CurrentStep", dataType: "Object"}),
@@ -287,8 +329,8 @@ describe("CurrentStep date stripping", () => {
 
     it("strips date brackets from values to group them into a single option", () => {
         const stepRows: ScreenRow[] = [
-            {id: "a", values: {0: {text: {en: "Waiting for assessment (01/02)"}, color: "Red"}}},
-            {id: "b", values: {0: {text: {en: "Waiting for assessment (09-09)"}, color: "Red"}}},
+            {id: "a", values: {0: {text: {en: "Waiting (01/02) for assessment"}, color: "Red"}}},
+            {id: "b", values: {0: {text: {en: "Waiting (09-09) for assessment"}, color: "Red"}}},
             {id: "c", values: {0: {text: {en: "Completed"}, color: "Green"}}},
         ];
 
