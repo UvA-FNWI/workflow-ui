@@ -28,20 +28,20 @@ const EMPTY_OPTION: FilterOption = {key: EMPTY_FILTER_KEY, label: "—"};
 
 const stripDateBrackets = (text: string): string => text.replace(/\(\d{1,2}[/-]\d{1,2}\)/g, "");
 
-const normalizeWhitespace = (text: string): string => text?.replace(/\s+/g, " ").trim();
+const normalizeWhitespace = (text?: string): string => text?.replace(/\s+/g, " ").trim() ?? "";
 
 const getFilterKey = (raw: unknown): string => {
     const value = isProgressInformation(raw) ? raw.text : raw;
     if (value == null) return "";
     const text = typeof value === "object" ? (value as Record<string, string>).en : String(value);
-    return text?.trim() ?? "";
+    return normalizeWhitespace(text);
 };
 
 const getItemOption = (item: unknown, col: ScreenColumn): FilterOption | null => {
     if (col.columnType === "RelatedUsers") {
         const user = item as Partial<ScreenRelatedUser> | null;
         const key = user?.userName?.trim() || "";
-        const label = normalizeWhitespace(user?.displayName ?? "") || key;
+        const label = normalizeWhitespace(user?.displayName) || key;
         return key ? {key, label} : null;
     }
 
