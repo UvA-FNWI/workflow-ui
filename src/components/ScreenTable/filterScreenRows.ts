@@ -26,6 +26,8 @@ export interface FilterOption {
 export const EMPTY_FILTER_KEY = "__empty__";
 const EMPTY_OPTION: FilterOption = {key: EMPTY_FILTER_KEY, label: "—"};
 
+const stripDateBrackets = (text: string): string => text.replace(/\(\d{1,2}[/-]\d{1,2}\)/g, "");
+
 const getFilterKey = (raw: unknown): string => {
     const value = isProgressInformation(raw) ? raw.text : raw;
     if (value == null) return "";
@@ -59,6 +61,13 @@ const getFilterOptions = (row: ScreenRow, col: ScreenColumn, language: string): 
     if (!key) return [EMPTY_OPTION];
 
     const label = String(formatTableCellValue(raw, col.dataType, language) ?? "").trim();
+
+    if (col.columnType === "CurrentStep") {
+        const strippedKey = stripDateBrackets(key).trim();
+        const strippedLabel = stripDateBrackets(label).trim();
+        return [{key: strippedKey || key, label: strippedLabel || label}];
+    }
+
     return [{key, label: label || key}];
 };
 

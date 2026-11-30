@@ -196,7 +196,7 @@ describe("getFiltersByType", () => {
     });
 });
 
-describe("related users", () => {
+describe("Related users", () => {
     const userColumns = [
         column(0, {filterType: "Pick", columnType: "RelatedUsers", dataType: "Object"}),
     ];
@@ -277,6 +277,38 @@ describe("related users", () => {
         expect(
             ids(filterScreenRows(userColumns, duplicateRows, "", {0: ["janvdijk"]}, "en")),
         ).toEqual(["b"]);
+    });
+});
+
+describe("CurrentStep date stripping", () => {
+    const stepColumns = [
+        column(0, {filterType: "Pick", columnType: "CurrentStep", dataType: "Object"}),
+    ];
+
+    it("strips date brackets from values to group them into a single option", () => {
+        const stepRows: ScreenRow[] = [
+            {id: "a", values: {0: {text: {en: "Waiting for assessment (01/02)"}, color: "Red"}}},
+            {id: "b", values: {0: {text: {en: "Waiting for assessment (09-09)"}, color: "Red"}}},
+            {id: "c", values: {0: {text: {en: "Completed"}, color: "Green"}}},
+        ];
+
+        const options = getFiltersByType(stepColumns, stepRows, "en", "Pick")[0].options;
+
+        expect(options).toEqual([
+            {key: "Completed", label: "Completed"},
+            {key: "Waiting for assessment", label: "Waiting for assessment"},
+        ]);
+    });
+
+    it("filters all rows matching a stripped key", () => {
+        const stepRows: ScreenRow[] = [
+            {id: "a", values: {0: {text: {en: "Waiting for assessment (01/02)"}, color: "Red"}}},
+            {id: "b", values: {0: {text: {en: "Waiting for assessment (09-09)"}, color: "Red"}}},
+            {id: "c", values: {0: {text: {en: "Completed"}, color: "Green"}}},
+        ];
+
+        const filters = {0: ["Waiting for assessment"]};
+        expect(ids(filterScreenRows(stepColumns, stepRows, "", filters, "en"))).toEqual(["a", "b"]);
     });
 });
 
