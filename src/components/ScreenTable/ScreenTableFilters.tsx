@@ -44,7 +44,7 @@ export const ScreenTableFilters = ({
                     {t("filters.clear_all")}
                 </Button>
             </div>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] items-start gap-x-12 gap-y-6">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] items-start gap-x-12 gap-y-6">
                 {filters.map((filter) => (
                     <ColumnFilterPicker
                         key={filter.name}
@@ -96,8 +96,8 @@ function ColumnFilterPicker({filter, selected, onChange}: ColumnFilterPickerProp
     }
 
     return (
-        <div className="grid min-w-0 items-start gap-x-4 gap-y-2 sm:grid-cols-[6rem_minmax(0,1fr)]">
-            <Text size="sm" className="wrap-break-word sm:pt-2 sm:text-right">
+        <div className="grid min-w-0 items-start gap-x-4 gap-y-2 sm:grid-cols-[4rem_minmax(0,1fr)]">
+            <Text size="sm" className="wrap-break-word sm:pt-2">
                 {title}
             </Text>
             <button
