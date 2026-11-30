@@ -81,7 +81,7 @@ export function WorkflowInstancesPanel({definition}: WorkflowInstancesPanelProps
                 },
             }),
         ],
-        [t, i18n.language],
+        [t, dispatch, i18n.language],
     );
 
     return (
