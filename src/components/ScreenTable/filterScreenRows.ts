@@ -33,21 +33,26 @@ const getFilterKey = (raw: unknown): string => {
     return text?.trim() ?? "";
 };
 
-const getItemKey = (item: unknown, col: ScreenColumn): string => {
+const getItemOption = (item: unknown, col: ScreenColumn): FilterOption | null => {
     if (col.columnType === "RelatedUsers") {
         const user = item as Partial<ScreenRelatedUser> | null;
-        return user?.displayName?.trim() || user?.userName?.trim() || "";
+        const key = user?.userName?.trim() || "";
+        const label = user?.displayName?.trim() || key;
+        return key ? {key, label} : null;
     }
 
-    return getFilterKey(item);
+    const key = getFilterKey(item);
+    return key ? {key, label: key} : null;
 };
 
 const getFilterOptions = (row: ScreenRow, col: ScreenColumn, language: string): FilterOption[] => {
     const raw = row.values[col.id];
 
     if (Array.isArray(raw)) {
-        const keys = raw.map((item) => getItemKey(item, col)).filter(Boolean);
-        return keys.length ? keys.map((key) => ({key, label: key})) : [EMPTY_OPTION];
+        const options = raw
+            .map((item) => getItemOption(item, col))
+            .filter((opt): opt is FilterOption => opt !== null);
+        return options.length ? options : [EMPTY_OPTION];
     }
 
     const key = getFilterKey(raw);
@@ -56,6 +61,23 @@ const getFilterOptions = (row: ScreenRow, col: ScreenColumn, language: string): 
     const label = String(formatTableCellValue(raw, col.dataType, language) ?? "").trim();
     return [{key, label: label || key}];
 };
+
+/**
+ * For duplicate labels (e.g., two users named "Jan van Dijk"), append the key
+ * to disambiguate: "Jan van Dijk (janvd1)", "Jan van Dijk (janvdijk)"
+ */
+function addKeyToDuplicateLabels(options: FilterOption[]): FilterOption[] {
+    const labelCount = new Map<string, number>();
+    for (const {label} of options) {
+        labelCount.set(label, (labelCount.get(label) ?? 0) + 1);
+    }
+
+    return options.map((opt) =>
+        labelCount.get(opt.label)! > 1 && opt.key !== opt.label
+            ? {...opt, label: `${opt.label} (${opt.key})`}
+            : opt,
+    );
+}
 
 export const getFiltersByType = (
     columns: ScreenColumn[],
@@ -73,14 +95,16 @@ export const getFiltersByType = (
                 });
             });
 
+            const sortedOptions = [...options.values()].sort((a, b) => {
+                if (a.key === EMPTY_FILTER_KEY) return 1;
+                if (b.key === EMPTY_FILTER_KEY) return -1;
+                return a.label.localeCompare(b.label, language);
+            });
+
             return {
                 name: String(col.id),
                 title: col.title,
-                options: [...options.values()].sort((a, b) => {
-                    if (a.key === EMPTY_FILTER_KEY) return 1;
-                    if (b.key === EMPTY_FILTER_KEY) return -1;
-                    return a.label.localeCompare(b.label, language);
-                }),
+                options: addKeyToDuplicateLabels(sortedOptions),
             };
         });
 

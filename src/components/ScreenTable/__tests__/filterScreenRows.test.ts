@@ -205,15 +205,16 @@ describe("related users", () => {
             id: "a",
             values: {0: [{displayName: "Alice Smith", userName: "asmith"}, {userName: "bob"}]},
         },
-        {id: "b", values: {0: [{displayName: "Alice Smith"}]}},
+        {id: "b", values: {0: [{displayName: "Alice Smith", userName: "asmith2"}]}},
         {id: "c", values: {0: []}},
         {id: "d", values: {0: [null, {displayName: "   "}]}},
         {id: "e", values: {0: [{displayName: "  ", userName: "carol"}]}},
     ];
 
-    it("uses displayName, falls back to userName, and adds the empty option last", () => {
+    it("uses userName as key with displayName as label, and adds the empty option last", () => {
         expect(getFiltersByType(userColumns, userRows, "en", "Pick")[0].options).toEqual([
-            {key: "Alice Smith", label: "Alice Smith"},
+            {key: "asmith", label: "Alice Smith (asmith)"},
+            {key: "asmith2", label: "Alice Smith (asmith2)"},
             {key: "bob", label: "bob"},
             {key: "carol", label: "carol"},
             {key: EMPTY_FILTER_KEY, label: "—"},
@@ -226,9 +227,12 @@ describe("related users", () => {
         ]);
     });
 
-    it("matches a row when any of its users is selected", () => {
+    it("matches a row when any of its users is selected by userName", () => {
+        expect(ids(filterScreenRows(userColumns, userRows, "", {0: ["asmith"]}, "en"))).toEqual([
+            "a",
+        ]);
         expect(
-            ids(filterScreenRows(userColumns, userRows, "", {0: ["Alice Smith"]}, "en")),
+            ids(filterScreenRows(userColumns, userRows, "", {0: ["asmith", "asmith2"]}, "en")),
         ).toEqual(["a", "b"]);
         expect(ids(filterScreenRows(userColumns, userRows, "", {0: ["bob"]}, "en"))).toEqual(["a"]);
     });
@@ -237,6 +241,42 @@ describe("related users", () => {
         expect(
             ids(filterScreenRows(userColumns, userRows, "", {0: [EMPTY_FILTER_KEY]}, "en")),
         ).toEqual(["c", "d"]);
+    });
+
+    it("distinguishes duplicate displayNames by appending userName", () => {
+        const userColumns = [
+            column(0, {filterType: "Pick", columnType: "RelatedUsers", dataType: "Object"}),
+        ];
+        const duplicateRows: ScreenRow[] = [
+            {id: "a", values: {0: [{displayName: "Jan van Dijk", userName: "janvd1"}]}},
+            {id: "b", values: {0: [{displayName: "Jan van Dijk", userName: "janvdijk"}]}},
+            {id: "c", values: {0: [{displayName: "Jan Janssen", userName: "jjanssen"}]}},
+        ];
+
+        const options = getFiltersByType(userColumns, duplicateRows, "en", "Pick")[0].options;
+
+        expect(options).toEqual([
+            {key: "jjanssen", label: "Jan Janssen"},
+            {key: "janvd1", label: "Jan van Dijk (janvd1)"},
+            {key: "janvdijk", label: "Jan van Dijk (janvdijk)"},
+        ]);
+    });
+
+    it("filters by userName key even when label is duplicate", () => {
+        const userColumns = [
+            column(0, {filterType: "Pick", columnType: "RelatedUsers", dataType: "Object"}),
+        ];
+        const duplicateRows: ScreenRow[] = [
+            {id: "a", values: {0: [{displayName: "Jan van Dijk", userName: "janvd1"}]}},
+            {id: "b", values: {0: [{displayName: "Jan van Dijk", userName: "janvdijk"}]}},
+        ];
+
+        expect(
+            ids(filterScreenRows(userColumns, duplicateRows, "", {0: ["janvd1"]}, "en")),
+        ).toEqual(["a"]);
+        expect(
+            ids(filterScreenRows(userColumns, duplicateRows, "", {0: ["janvdijk"]}, "en")),
+        ).toEqual(["b"]);
     });
 });
 
