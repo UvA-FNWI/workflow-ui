@@ -1,7 +1,8 @@
 import type {ReactElement} from "react";
 
-import {cleanup, render, screen} from "@testing-library/react";
 import {MemoryRouter} from "react-router";
+
+import {cleanup, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 
 import {RelatedScreens} from "../RelatedScreens";
@@ -33,8 +34,7 @@ vi.mock("~/components/ScreenTable", () => ({
     ScreenTable: () => <div data-testid="screen-table" />,
 }));
 
-const renderRelated = (ui: ReactElement) =>
-    render(<MemoryRouter>{ui}</MemoryRouter>);
+const renderRelated = (ui: ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
 
 afterEach(cleanup);
 

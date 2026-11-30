@@ -432,7 +432,8 @@ it("previews both sets, runs eligible rows only, refreshes once, and suppresses 
     await waitFor(() =>
         expect(
             request.mock.calls.filter(
-                ([arg]) => (typeof arg === "string" ? arg : arg.url) === "/Screens/Project/Projects",
+                ([arg]) =>
+                    (typeof arg === "string" ? arg : arg.url) === "/Screens/Project/Projects",
             ),
         ).toHaveLength(2),
     );
