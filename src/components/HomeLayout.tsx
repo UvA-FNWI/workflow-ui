@@ -36,6 +36,7 @@ export function HomeLayout() {
     const hasPersonalView = (personal?.roles.length ?? 0) > 0;
     const isHome = pathname === "/";
     const isPersonal = pathname === "/personal";
+    const isHubRoute = isHome || isPersonal;
     const redirectToPersonal = definitions && isHome && !hasCoordinatorView;
     const coordinatorTarget = screens.includes(coordinatorPath) ? coordinatorPath : "/";
     const {activeIndex, onTabChange} = useTabsWithLocalStorage({
@@ -82,7 +83,7 @@ export function HomeLayout() {
         <Outlet
             context={
                 {
-                    showRoleTabs: hasCoordinatorView && hasPersonalView,
+                    showRoleTabs: hasCoordinatorView && hasPersonalView && isHubRoute,
                     activeTab: isPersonal ? 1 : activeIndex,
                     onTabChange: (index) => {
                         onTabChange(index);

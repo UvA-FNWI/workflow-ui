@@ -183,17 +183,14 @@ it.each([
 it.each([
     {path: "/", visible: true},
     {path: "/personal", visible: true},
-    {path: "/screens/project/overview", visible: true},
-])(
-    "shows role tabs on hub and register routes when both views exist ($path)",
-    ({path, visible}) => {
-        getDefinitions.mockReturnValue({data: [project, thesis], isError: false});
-        getPersonal.mockReturnValue({data: personal, isLoading: false});
-        renderHome(path);
+    {path: "/screens/project/overview", visible: false},
+])("shows role tabs on hub routes only when both views exist ($path)", ({path, visible}) => {
+    getDefinitions.mockReturnValue({data: [project, thesis], isError: false});
+    getPersonal.mockReturnValue({data: personal, isLoading: false});
+    renderHome(path);
 
-        expect(screen.queryByRole("button", {name: "Personal"}) !== null).toBe(visible);
-    },
-);
+    expect(screen.queryByRole("button", {name: "Personal"}) !== null).toBe(visible);
+});
 
 // Coordinator users can return to home from both views.
 it.each([
