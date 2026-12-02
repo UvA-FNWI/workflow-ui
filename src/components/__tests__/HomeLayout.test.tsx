@@ -1,6 +1,6 @@
 import {createMemoryRouter, RouterProvider, useOutletContext} from "react-router";
 
-import {act, cleanup, fireEvent, render, screen} from "@testing-library/react";
+import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, beforeEach, expect, it, vi} from "vitest";
 
 import {HomeLayout, type HomeLayoutContext} from "../HomeLayout";
@@ -183,14 +183,17 @@ it.each([
 it.each([
     {path: "/", visible: true},
     {path: "/personal", visible: true},
-    {path: "/screens/project/overview", visible: false},
-])("shows role tabs on hub routes only ($path)", ({path, visible}) => {
-    getDefinitions.mockReturnValue({data: [project, thesis], isError: false});
-    getPersonal.mockReturnValue({data: personal, isLoading: false});
-    renderHome(path);
+    {path: "/screens/project/overview", visible: true},
+])(
+    "shows role tabs on hub and register routes when both views exist ($path)",
+    ({path, visible}) => {
+        getDefinitions.mockReturnValue({data: [project, thesis], isError: false});
+        getPersonal.mockReturnValue({data: personal, isLoading: false});
+        renderHome(path);
 
-    expect(screen.queryByRole("button", {name: "Personal"}) !== null).toBe(visible);
-});
+        expect(screen.queryByRole("button", {name: "Personal"}) !== null).toBe(visible);
+    },
+);
 
 // Coordinator users can return to home from both views.
 it.each([

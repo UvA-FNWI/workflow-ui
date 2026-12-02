@@ -32,7 +32,6 @@ export function HomeLayout() {
         definitions?.flatMap((definition) =>
             definition.screens.map((screen) => `/screens/${definition.name}/${screen.name}`),
         ) ?? [];
-    const isHubRoute = pathname === "/" || pathname === "/personal";
     const hasCoordinatorView = screens.length > 0;
     const hasPersonalView = (personal?.roles.length ?? 0) > 0;
     const isHome = pathname === "/";
@@ -83,7 +82,7 @@ export function HomeLayout() {
         <Outlet
             context={
                 {
-                    showRoleTabs: isHubRoute && hasCoordinatorView && hasPersonalView,
+                    showRoleTabs: hasCoordinatorView && hasPersonalView,
                     activeTab: isPersonal ? 1 : activeIndex,
                     onTabChange: (index) => {
                         onTabChange(index);
