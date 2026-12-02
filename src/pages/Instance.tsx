@@ -11,6 +11,7 @@ import {InfoCards} from "~/components/instance/InfoCard.tsx";
 import {InstanceHeader} from "~/components/instance/InstanceHeader";
 import {ParentSubjectCard} from "~/components/instance/ParentSubjectCard";
 import {ProgressCard} from "~/components/instance/ProgressCard";
+import {RelatedScreens} from "~/components/instance/RelatedScreens";
 import {useDocumentTitle} from "~/hooks/useDocumentTitle";
 import {instancesEndpoints} from "~/store/api/instancesApi";
 import {useAppSelector} from "~/store/store";
@@ -93,6 +94,9 @@ function Instance() {
                 </GridItem>
                 <GridItem span={{base: 12, md: 3}} className="flex flex-col gap-6">
                     {instance?.parentId && <ParentSubjectCard parentId={instance.parentId} />}
+                    {instance?.relatedScreens && instance.relatedScreens.length > 0 && id && (
+                        <RelatedScreens parentId={id} screens={instance.relatedScreens} />
+                    )}
                     <InfoCards cards={infoCards} instanceId={id ?? ""} isLoading={isLoading} />
                     {(instance?.canUseAdminTools || instance?.canImpersonate) && (
                         <AdminCard

@@ -156,6 +156,7 @@
       "summary_open_one": "{{count}} open",
       "summary_open_other": "{{count}} open"
     },
+    "parent": "Back to parent",
     "shared_loading": "Loading shared work…",
     "shared_restricted": "You do not have permission to view this shared work.",
     "shared_step": "Shared step",

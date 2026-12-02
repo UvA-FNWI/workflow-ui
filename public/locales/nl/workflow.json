@@ -156,6 +156,7 @@
       "summary_open_one": "{{count}} open",
       "summary_open_other": "{{count}} open"
     },
+    "parent": "Terug naar bovenliggend dossier",
     "shared_loading": "Gedeeld werk laden…",
     "shared_restricted": "Je hebt geen toestemming om dit gedeelde werk te bekijken.",
     "shared_step": "Gedeelde stap",
