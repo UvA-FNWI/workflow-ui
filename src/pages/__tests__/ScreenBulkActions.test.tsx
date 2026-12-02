@@ -211,9 +211,20 @@ it("clears hidden selection when searching and selects only filtered rows", asyn
 
 it("clears selection when changing tabs and when returning to the original tab", async () => {
     data.groups = [
-        {name: "active", title: {en: "Active", nl: "Actief"}, rows: [data.rows[0]]},
-        {name: "completed", title: {en: "Completed", nl: "Afgerond"}, rows: [data.rows[1]]},
+        {
+            name: "active",
+            title: {en: "Active", nl: "Actief"},
+            columns: data.columns,
+            rows: [data.rows[0]],
+        },
+        {
+            name: "completed",
+            title: {en: "Completed", nl: "Afgerond"},
+            columns: data.columns,
+            rows: [data.rows[1]],
+        },
     ];
+    data.columns = [];
     data.rows = [];
     await openScreen();
     fireEvent.click(screen.getByRole("checkbox", {name: "Select all rows"}));
@@ -225,24 +236,31 @@ it("clears selection when changing tabs and when returning to the original tab",
 
 it("uses each tab's columns for display, search, and bulk previews", async () => {
     const [nameColumn] = data.columns;
-    nameColumn.groups = [];
-    data.columns.push(
-        {...nameColumn, id: 1, title: {en: "Grade", nl: "Cijfer"}, groups: ["completed"]},
-        {
-            ...nameColumn,
-            id: 2,
-            title: {en: "Supervisor", nl: "Begeleider"},
-            groups: ["active", "completed"],
-        },
-        {...nameColumn, id: 3, title: {en: "Proposal", nl: "Voorstel"}, groups: ["active"]},
-    );
+    const gradeColumn = {...nameColumn, id: 1, title: {en: "Grade", nl: "Cijfer"}};
+    const supervisorColumn = {...nameColumn, id: 2, title: {en: "Supervisor", nl: "Begeleider"}};
+    const proposalColumn = {...nameColumn, id: 3, title: {en: "Proposal", nl: "Voorstel"}};
+    data.rows[1].values[gradeColumn.id] = "Passed";
     data.groups = [
-        {name: "active", title: {en: "Active", nl: "Actief"}, rows: [data.rows[0]]},
-        {name: "completed", title: {en: "Completed", nl: "Afgerond"}, rows: [data.rows[1]]},
-        {name: "archived", title: {en: "Archived", nl: "Gearchiveerd"}, rows: []},
+        {
+            name: "active",
+            title: {en: "Active", nl: "Actief"},
+            columns: [nameColumn, supervisorColumn, proposalColumn],
+            rows: [data.rows[0]],
+        },
+        {
+            name: "completed",
+            title: {en: "Completed", nl: "Afgerond"},
+            columns: [nameColumn, gradeColumn, supervisorColumn],
+            rows: [data.rows[1]],
+        },
+        {
+            name: "archived",
+            title: {en: "Archived", nl: "Gearchiveerd"},
+            columns: [nameColumn],
+            rows: [],
+        },
     ];
-    data.rows[0].values[1] = "Passed";
-    data.rows[1].values[1] = "Passed";
+    data.columns = [];
     data.rows = [];
     await openScreen();
 

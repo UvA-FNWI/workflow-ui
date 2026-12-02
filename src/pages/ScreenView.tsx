@@ -1,4 +1,4 @@
-import {useMemo, useState} from "react";
+import {useState} from "react";
 
 import {useParams} from "react-router";
 
@@ -60,17 +60,7 @@ const ScreenContent = () => {
 
     const activeGroup = screen?.groups?.[activeTab];
     const rows = activeGroup?.rows ?? screen?.rows ?? [];
-    const screenColumns = screen?.columns;
-    const activeGroupName = activeGroup?.name;
-    const columns = useMemo(
-        () =>
-            screenColumns?.filter(
-                ({groups}) =>
-                    !groups?.length ||
-                    (activeGroupName !== undefined && groups.includes(activeGroupName)),
-            ) ?? [],
-        [screenColumns, activeGroupName],
-    );
+    const columns = activeGroup?.columns ?? screen?.columns ?? [];
     const bulkActions = screen?.bulkActions ?? [];
     const selectedRows = filterScreenRows(columns, rows, search, i18n.language).filter(
         (row) => rowSelection[row.id],
