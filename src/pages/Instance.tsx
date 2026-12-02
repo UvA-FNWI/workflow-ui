@@ -60,6 +60,11 @@ function Instance() {
             (card) => card.type !== "Progress" && card.type !== "Messages",
         ) ?? [];
 
+    const relatedScopeInstanceId = id ?? "";
+    const showRelatedScreens =
+        Boolean(relatedScopeInstanceId) && (instance?.relatedScreens.length ?? 0) > 0;
+    const showParentSubjectCard = Boolean(instance?.parentId);
+
     return (
         <Container maxWidth={1280}>
             <InstanceHeader
@@ -91,12 +96,15 @@ function Instance() {
                     {instance?.permissions.includes("ViewHistory") && id && (
                         <HistoryCard instanceId={id} />
                     )}
+                    {showRelatedScreens && (
+                        <RelatedScreens
+                            parentId={relatedScopeInstanceId}
+                            screens={instance!.relatedScreens}
+                        />
+                    )}
                 </GridItem>
                 <GridItem span={{base: 12, md: 3}} className="flex flex-col gap-6">
-                    {instance?.parentId && <ParentSubjectCard parentId={instance.parentId} />}
-                    {instance?.relatedScreens && instance.relatedScreens.length > 0 && id && (
-                        <RelatedScreens parentId={id} screens={instance.relatedScreens} />
-                    )}
+                    {showParentSubjectCard && <ParentSubjectCard parentId={instance!.parentId!} />}
                     <InfoCards cards={infoCards} instanceId={id ?? ""} isLoading={isLoading} />
                     {(instance?.canUseAdminTools || instance?.canImpersonate) && (
                         <AdminCard
