@@ -45,7 +45,19 @@ test("keeps a coordinator's step preview on the card and unassigned previews in 
     const stepCard = page.getByRole("group", {name: "Assessment", exact: true});
     const indicator = stepCard.getByRole("img", {name: "There is a preview available"});
     await expect(indicator).toBeVisible();
-    await expect(indicator).toHaveAttribute("title", "There is a preview available");
+    const tooltip = page.getByRole("tooltip");
+    const stepHeader = stepCard.getByRole("button", {name: "Assessment", expanded: false});
+    await stepHeader.hover();
+    await indicator.hover();
+    await expect(tooltip).toHaveText("There is a preview available");
+    await stepHeader.hover();
+    await expect(tooltip).toBeHidden();
+    await stepHeader.focus();
+    await page.keyboard.press("Shift+Tab");
+    await expect(indicator).toBeFocused();
+    await expect(tooltip).toHaveText("There is a preview available");
+    await page.keyboard.press("Escape");
+    await expect(tooltip).toBeHidden();
 
     const stepPreview = stepCard.getByRole("button", {name: "View assessment", exact: true});
     await expect(stepPreview).toHaveCount(0);

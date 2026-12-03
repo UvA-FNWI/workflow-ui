@@ -160,16 +160,7 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
                         {sharedParticipants && (
                             <SharedStepIndicator participants={sharedParticipants} />
                         )}
-                        {hasPreview && (
-                            <span
-                                role="img"
-                                aria-label={t("form_preview.available")}
-                                title={t("form_preview.available")}
-                                className="inline-flex"
-                            >
-                                <Icon name="visible-line" size="sm" color="current" decorative />
-                            </span>
-                        )}
+                        {hasPreview && <PreviewStepIndicator />}
                         {undoControl}
                     </>
                 }
@@ -212,6 +203,27 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
         </Disclosure>
     );
 };
+
+function PreviewStepIndicator() {
+    const {t} = useTranslate("workflow");
+    const [isOpen, setIsOpen] = useState(false);
+    const label = t("form_preview.available");
+
+    return (
+        <Tooltip content={label} isOpen={isOpen} onOpenChange={setIsOpen}>
+            <span
+                role="img"
+                aria-label={label}
+                tabIndex={0}
+                className="inline-flex"
+                onFocus={() => setIsOpen(true)}
+                onBlur={() => setIsOpen(false)}
+            >
+                <Icon name="visible-line" size="sm" color="current" decorative />
+            </span>
+        </Tooltip>
+    );
+}
 
 function SharedStepIndicator({participants}: {participants: {displayName: string}[]}) {
     const {t} = useTranslate("workflow");
