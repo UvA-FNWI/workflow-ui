@@ -55,6 +55,50 @@ test("keeps a coordinator's step preview on the card and unassigned previews in 
     await expect(page.getByRole("dialog", {name: "Preview: Other form"})).toBeVisible();
 });
 
+test("compares preview placements without enabling the future assessment step", async ({page}) => {
+    await page.route(/\/WorkflowInstances\/form-preview(?:\?.*)?$/, (route) =>
+        route.fulfill({
+            json: {
+                ...propertiesInstanceNonAdmin,
+                id: "form-preview",
+                currentStep: "Thesis",
+                previewableForms: [{...previewableForms[0], step: assessmentStep.id}],
+                steps: [
+                    {...assessmentStep, id: "Thesis", title: {en: "Thesis"}, isAvailable: true},
+                    assessmentStep,
+                ],
+                workflowDefinition: {
+                    ...propertiesInstanceNonAdmin.workflowDefinition,
+                    isPropertyOnly: false,
+                },
+            },
+        }),
+    );
+    await page.route(/\/FormPreviews\/form-preview\/Review$/, (route) =>
+        route.fulfill({json: formPreview("Review", {})}),
+    );
+
+    await page.goto("instance/form-preview");
+    const assessment = page.getByRole("group", {name: "Assessment", exact: true});
+    const assessmentToggle = assessment.getByRole("button", {name: "Assessment", exact: true});
+    await expect(assessmentToggle).toBeEnabled();
+
+    const placement = page.getByRole("combobox", {name: "Preview placement demo"});
+    await placement.selectOption("header");
+    await expect(assessmentToggle).toBeDisabled();
+    await page.getByRole("button", {name: "Preview form", exact: true}).click();
+    await expect(page.getByRole("dialog", {name: "Preview: Review form"})).toBeVisible();
+    await page.getByRole("button", {name: "Close modal", exact: true}).click();
+
+    await placement.selectOption("current");
+    await expect(assessmentToggle).toBeDisabled();
+    const thesis = page.getByRole("group", {name: "Thesis", exact: true});
+    await expect(thesis.getByRole("button", {name: "Preview form", exact: true})).toBeVisible();
+
+    await placement.selectOption("assessment");
+    await expect(assessmentToggle).toBeEnabled();
+});
+
 test("preview interacts, navigates and resets without any mutation requests", async ({page}) => {
     const writes: string[] = [];
     const submissionChoiceRequests: string[] = [];
