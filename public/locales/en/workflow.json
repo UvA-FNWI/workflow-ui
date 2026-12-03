@@ -81,6 +81,7 @@
   "form": "Form",
   "form_load_failed": "The form could not be loaded. Please try again.",
   "form_preview": {
+    "available": "There is a preview available",
     "average": "Average: {{value}}",
     "calculation_progress": "{{answered}} of {{total}} values entered",
     "choose_form": "Choose a form to preview.",

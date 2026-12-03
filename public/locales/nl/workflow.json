@@ -81,6 +81,7 @@
   "form": "Formulier",
   "form_load_failed": "Het formulier kon niet worden geladen. Probeer het opnieuw.",
   "form_preview": {
+    "available": "Er is een voorbeeld beschikbaar",
     "average": "Gemiddelde: {{value}}",
     "calculation_progress": "{{answered}} van {{total}} waarden ingevuld",
     "choose_form": "Kies een formulier om te bekijken.",
