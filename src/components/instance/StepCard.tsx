@@ -204,11 +204,7 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
                     {stepPreviews.length > 0 && (
                         <div className={nested ? "py-4" : "pt-4"}>
                             {hasOtherContent && <Separator className="mb-4" />}
-                            <FormPreviewButton
-                                instanceId={instance.id}
-                                forms={stepPreviews}
-                                showIcon={false}
-                            />
+                            <FormPreviewButton instanceId={instance.id} forms={stepPreviews} />
                         </div>
                     )}
                 </Disclosure.Content>

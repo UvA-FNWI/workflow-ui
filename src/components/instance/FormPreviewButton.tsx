@@ -9,11 +9,9 @@ import type {PreviewableForm} from "~/store/api/types/formPreviews";
 export function FormPreviewButton({
     instanceId,
     forms,
-    showIcon = true,
 }: {
     instanceId: string;
     forms: PreviewableForm[];
-    showIcon?: boolean;
 }) {
     const {t, l} = useTranslate("workflow");
     const [open, setOpen] = useState(false);
@@ -28,11 +26,7 @@ export function FormPreviewButton({
             <Button
                 intent="secondary"
                 aria-haspopup="dialog"
-                leftIcon={
-                    showIcon ? (
-                        <Icon name="visible-line" size="sm" color="current" decorative />
-                    ) : undefined
-                }
+                leftIcon={<Icon name="visible-line" size="sm" color="current" decorative />}
                 onClick={() => setOpen(true)}
             >
                 {sharedLabel ?? t("form_preview.entry_point", {count: forms.length})}

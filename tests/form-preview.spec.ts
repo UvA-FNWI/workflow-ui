@@ -50,7 +50,8 @@ test("keeps a coordinator's step preview on the card and unassigned previews in 
     const stepPreview = stepCard.getByRole("button", {name: "View assessment", exact: true});
     await expect(stepPreview).toHaveCount(0);
     await stepCard.getByRole("button", {name: "Assessment", expanded: false}).click();
-    await expect(stepPreview).toBeVisible();
+    await stepPreview.hover();
+    await expect(stepPreview.locator("svg")).toHaveCSS("color", "rgb(255, 255, 255)");
     await expect(stepCard.getByRole("separator")).toHaveCount(1);
     await stepPreview.click();
     await expect(page.getByRole("dialog", {name: "Preview: Review form"})).toBeVisible();
