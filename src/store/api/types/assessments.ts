@@ -42,6 +42,13 @@ export type PageResult = {
     weightedAverage: number;
     questionResults: QuestionResult[];
     sum: number;
+    choice?: PageChoiceResult | null;
+};
+
+export type PageChoiceResult = {
+    name: string;
+    text: LocalString;
+    passed: boolean;
 };
 
 export type QuestionResult = {
