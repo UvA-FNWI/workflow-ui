@@ -38,11 +38,11 @@ export type SourceResult = {
 
 export type PageResult = {
     name: string;
-    weight: number;
-    weightedAverage: number;
+    weight: number | null;
+    weightedAverage: number | null;
     questionResults: QuestionResult[];
     sum: number;
-    choice?: PageChoiceResult | null;
+    choice: PageChoiceResult | null;
 };
 
 export type PageChoiceResult = {

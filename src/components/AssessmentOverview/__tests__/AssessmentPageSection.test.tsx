@@ -6,7 +6,7 @@ import {cleanup, render as renderComponent, screen} from "@testing-library/react
 import {createInstance} from "i18next";
 import {afterEach, beforeAll, describe, expect, it, vi} from "vitest";
 
-import enWorkflow from "../../../../public/locales/en/workflow.json";
+import nlWorkflow from "../../../../public/locales/nl/workflow.json";
 import {AssessmentPageSection} from "../AssessmentPageSection";
 import type {PageResult, SourceResult} from "~/store/api/types/assessments";
 import type {Page, Question} from "~/store/api/types/submissions";
@@ -22,7 +22,7 @@ vi.mock("~/utils/submissionUtils.ts", () => ({
 
 const i18n = createInstance();
 beforeAll(async () => {
-    await i18n.init({lng: "nl", resources: {nl: {workflow: enWorkflow}}});
+    await i18n.init({lng: "nl", resources: {nl: {workflow: nlWorkflow}}});
 });
 afterEach(cleanup);
 
@@ -58,10 +58,11 @@ const source = (id: string, pageResult: Partial<PageResult>): SourceResult => ({
     pageResults: [
         {
             name: page.name,
-            weight: 0,
-            weightedAverage: 0,
+            weight: null,
+            weightedAverage: null,
             questionResults: [],
             sum: 0,
+            choice: null,
             ...pageResult,
         },
     ],
@@ -89,9 +90,21 @@ describe("AssessmentPageSection", () => {
             }),
         ]);
 
-        expect(screen.getByText("Voldaan")).toBeInTheDocument();
-        expect(screen.getByText("Niet voldaan")).toBeInTheDocument();
+        expect(screen.getByText("Voldaan")).toHaveClass("uppercase");
+        expect(screen.getByText("Niet voldaan")).toHaveClass("uppercase");
         expect(screen.queryByText("-")).not.toBeInTheDocument();
+    });
+
+    it("shows the grade when a page has both a grade and a choice", () => {
+        renderSection([
+            source("first", {
+                weightedAverage: 7.5,
+                choice: {name: "Pass", text: {en: "Pass", nl: "Voldaan"}, passed: true},
+            }),
+        ]);
+
+        expect(screen.getByText("7,5")).not.toHaveClass("uppercase");
+        expect(screen.queryByText("Voldaan")).not.toBeInTheDocument();
     });
 
     it("shows a dash when there is no grade and no choice", () => {
