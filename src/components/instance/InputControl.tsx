@@ -15,7 +15,7 @@ import {
 } from "@uva-fnwi/datanose-ui";
 import {parseISO} from "date-fns";
 
-import {DatePicker} from "~/components/Datepicker/Datepicker";
+import {DatePicker, DateTimePicker} from "~/components/Datepicker/Datepicker";
 import {EmailInput} from "~/components/inputs/EmailInput";
 import {PhoneInput} from "~/components/inputs/PhoneInput";
 import {ReferenceControl} from "~/components/instance/ReferenceControl.tsx";
@@ -220,6 +220,16 @@ export const InputControl = ({
         return (
             <DatePicker
                 aria-label={ariaLabel}
+                value={toDate(value)}
+                onChange={(newValue) => debouncedChange(newValue)}
+                isValid={isValid}
+                errorMessage={errorMessage}
+            />
+        );
+    }
+    if (question.type === "DateTime") {
+        return (
+            <DateTimePicker
                 value={toDate(value)}
                 onChange={(newValue) => debouncedChange(newValue)}
                 isValid={isValid}

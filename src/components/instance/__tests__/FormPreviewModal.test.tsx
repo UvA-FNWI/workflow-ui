@@ -185,7 +185,7 @@ it("uses one title and lets the tabs identify each section", async () => {
     expect(screen.queryByRole("heading", {name: "First"})).not.toBeInTheDocument();
 });
 
-it("uses the normal optional label for preview checkboxes", async () => {
+it("omits the optional marker for preview checkboxes", async () => {
     const data = response();
     data.form.pages[0].elements = [
         {
@@ -206,7 +206,7 @@ it("uses the normal optional label for preview checkboxes", async () => {
     request.mockResolvedValue({data});
     mount();
     await screen.findByRole("checkbox", {name: "Show extra page"});
-    expect(screen.getByText("optional")).toBeVisible();
+    expect(screen.queryByText("optional")).not.toBeInTheDocument();
 });
 
 it("keeps generic preview status visible without adding a separate rubric viewer", async () => {
