@@ -192,14 +192,27 @@ it("offers only configured buttons and supports mixed select-all state with stab
     expect(screen.getByRole("button", {name: "Approve proposals"})).toBeDisabled();
 });
 
-it("clears hidden selection when searching and selects only filtered rows", async () => {
+it("keeps hidden selected rows when searching and includes them in the bulk action", async () => {
     await openScreen();
     fireEvent.click(screen.getByRole("checkbox", {name: "Select all rows"}));
     fireEvent.change(screen.getByRole("textbox", {name: "Type a search query"}), {
         target: {value: "Alice"},
     });
-    expect(screen.getByRole("button", {name: "Approve proposals"})).toBeDisabled();
     expect(screen.queryByText("Bob")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", {name: "Approve proposals"})).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", {name: "Approve proposals"}));
+    await screen.findByRole("dialog");
+    const previewCall = request.mock.calls.find(
+        ([arg]) => typeof arg === "object" && arg.url.endsWith("/Preview"),
+    );
+    expect(previewCall?.[0].body.instanceIds).toEqual(["alice", "bob"]);
+});
+
+it("selects only filtered rows when using select all while searching", async () => {
+    await openScreen();
+    fireEvent.change(screen.getByRole("textbox", {name: "Type a search query"}), {
+        target: {value: "Alice"},
+    });
     fireEvent.click(screen.getByRole("checkbox", {name: "Select all rows"}));
     fireEvent.click(screen.getByRole("button", {name: "Approve proposals"}));
     await confirmButton();
@@ -209,7 +222,14 @@ it("clears hidden selection when searching and selects only filtered rows", asyn
     expect(previewCall?.[0].body.instanceIds).toEqual(["alice"]);
 });
 
-it("clears selection when changing tabs and when returning to the original tab", async () => {
+it("keeps selection when changing tabs and when returning to the original tab", async () => {
+    const supervisorColumn = {
+        ...data.columns[0],
+        id: 1,
+        title: {en: "Supervisor", nl: "Begeleider"},
+        columnType: "RelatedUsers" as const,
+    };
+    data.rows[1].values[supervisorColumn.id] = [];
     data.groups = [
         {
             name: "active",
@@ -220,7 +240,7 @@ it("clears selection when changing tabs and when returning to the original tab",
         {
             name: "completed",
             title: {en: "Completed", nl: "Afgerond"},
-            columns: data.columns,
+            columns: [...data.columns, supervisorColumn],
             rows: [data.rows[1]],
         },
     ];
@@ -229,14 +249,25 @@ it("clears selection when changing tabs and when returning to the original tab",
     await openScreen();
     fireEvent.click(screen.getByRole("checkbox", {name: "Select all rows"}));
     fireEvent.click(screen.getByRole("tab", {name: /Completed/}));
-    expect(screen.getByRole("button", {name: "Approve proposals"})).toBeDisabled();
+    expect(screen.getByRole("button", {name: "Approve proposals"})).toBeEnabled();
+    expect(screen.getByRole("checkbox", {name: "Select row 1"})).not.toBeChecked();
     fireEvent.click(screen.getByRole("tab", {name: /Active/}));
-    expect(screen.getByRole("button", {name: "Approve proposals"})).toBeDisabled();
+    expect(screen.getByRole("checkbox", {name: "Select row 1"})).toBeChecked();
+    fireEvent.click(screen.getByRole("tab", {name: /Completed/}));
+    fireEvent.click(screen.getByRole("button", {name: "Approve proposals"}));
+    const modal = within(await screen.findByRole("dialog"));
+    expect(await modal.findByText("Alice")).toBeInTheDocument();
+    expect(modal.getByRole("columnheader", {name: "Supervisor"})).toBeInTheDocument();
 });
 
-it("uses each tab's columns for display, search, and bulk previews", async () => {
+it("uses each tab's columns for display, search, filters, and bulk previews", async () => {
     const [nameColumn] = data.columns;
-    const gradeColumn = {...nameColumn, id: 1, title: {en: "Grade", nl: "Cijfer"}};
+    const gradeColumn = {
+        ...nameColumn,
+        id: 1,
+        title: {en: "Grade", nl: "Cijfer"},
+        filterType: "Pick" as const,
+    };
     const supervisorColumn = {...nameColumn, id: 2, title: {en: "Supervisor", nl: "Begeleider"}};
     const proposalColumn = {...nameColumn, id: 3, title: {en: "Proposal", nl: "Voorstel"}};
     data.rows[1].values[gradeColumn.id] = "Passed";
@@ -251,7 +282,7 @@ it("uses each tab's columns for display, search, and bulk previews", async () =>
             name: "completed",
             title: {en: "Completed", nl: "Afgerond"},
             columns: [nameColumn, gradeColumn, supervisorColumn],
-            rows: [data.rows[1]],
+            rows: [data.rows[1], {id: "carol", values: {0: "Carol", 1: "Pending"}}],
         },
         {
             name: "archived",
@@ -273,13 +304,25 @@ it("uses each tab's columns for display, search, and bulk previews", async () =>
     expect(screen.queryByText("Alice")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("tab", {name: /Archived/}));
-    expect(screen.getByRole("columnheader", {name: "Name"})).toBeInTheDocument();
-    expect(screen.queryByRole("columnheader", {name: "Supervisor"})).not.toBeInTheDocument();
+    expect(within(screen.getByRole("tabpanel")).getByText("No theses found")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("tab", {name: /Completed/}));
     expect(screen.getByRole("columnheader", {name: "Grade"})).toBeInTheDocument();
     expect(screen.getByRole("columnheader", {name: "Supervisor"})).toBeInTheDocument();
     expect(screen.getByText("Bob")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", {name: "Type a search query"}), {
+        target: {value: ""},
+    });
+    expect(screen.getByText("Carol")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", {name: "Show filters"}));
+    fireEvent.click(screen.getByRole("button", {name: "Grade"}));
+    const gradeFilter = within(await screen.findByRole("dialog", {name: "Grade"}));
+    expect(gradeFilter.queryByRole("checkbox", {name: "—"})).not.toBeInTheDocument();
+    fireEvent.click(gradeFilter.getByRole("checkbox", {name: "Passed"}));
+    fireEvent.click(gradeFilter.getByRole("button", {name: "Done"}));
+    expect(screen.queryByText("Carol")).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", {name: /Completed.*1\/2/})).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole("checkbox", {name: "Select all rows"}));
     fireEvent.click(screen.getByRole("button", {name: "Approve proposals"}));
     const modal = within(await screen.findByRole("dialog"));
@@ -287,14 +330,11 @@ it("uses each tab's columns for display, search, and bulk previews", async () =>
     expect(modal.queryByRole("columnheader", {name: "Proposal"})).not.toBeInTheDocument();
 });
 
-it("does not offer a bulk action for rows hidden by a live refresh", async () => {
+it("drops selected rows that are removed by a live refresh", async () => {
     const {store} = await openScreen();
-    fireEvent.change(screen.getByRole("textbox", {name: "Type a search query"}), {
-        target: {value: "Alice"},
-    });
-    fireEvent.click(screen.getByRole("checkbox", {name: "Select all rows"}));
+    fireEvent.click(screen.getByRole("checkbox", {name: "Select row 1"}));
     expect(screen.getByRole("button", {name: "Approve proposals"})).toBeEnabled();
-    data = {...data, rows: [{id: "alice", values: {0: "Carol"}}, data.rows[1]]};
+    data = {...data, rows: [data.rows[1]]};
 
     await act(async () => {
         store.dispatch(screensApi.util.invalidateTags(["Screen"]));
@@ -304,7 +344,7 @@ it("does not offer a bulk action for rows hidden by a live refresh", async () =>
     expect(screen.getByRole("button", {name: "Approve proposals"})).toBeDisabled();
 });
 
-it("does not offer a bulk action for rows hidden by a language change", async () => {
+it("keeps selected rows hidden by a language change", async () => {
     data.columns[0].dataType = "Object";
     data.rows = [
         {id: "alice", values: {0: {text: {en: "Alice", nl: "Andere naam"}}}},
@@ -315,14 +355,18 @@ it("does not offer a bulk action for rows hidden by a language change", async ()
         target: {value: "Alice"},
     });
     fireEvent.click(screen.getByRole("checkbox", {name: "Select all rows"}));
-    expect(screen.getByRole("button", {name: "Approve proposals"})).toBeEnabled();
 
     await act(async () => {
         await i18n.changeLanguage("nl");
     });
 
     expect(screen.queryByText("Andere naam")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", {name: "Voorstellen goedkeuren"})).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", {name: "Voorstellen goedkeuren"}));
+    await screen.findByRole("dialog");
+    const previewCall = request.mock.calls.find(
+        ([arg]) => typeof arg === "object" && arg.url.endsWith("/Preview"),
+    );
+    expect(previewCall?.[0].body.instanceIds).toEqual(["alice"]);
 });
 
 it("previews both sets, runs eligible rows only, refreshes once, and suppresses individual feedback", async () => {
