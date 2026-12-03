@@ -13,7 +13,7 @@ jobs:
               uses: pnpm/setup@v2.1.0
               with:
                   version: 12.2.1
-                  runtime: node@24.20.0
+                  runtime: node@26.14.0
                   cache: true
                   require-lockfile: true
             - name: Forbid nested package-manager files
