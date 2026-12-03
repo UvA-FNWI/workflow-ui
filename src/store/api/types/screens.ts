@@ -56,7 +56,7 @@ export type ScreenColumn = {
 export type ScreenRow = {
     id: string;
     values: Record<number, unknown>;
-    stoppedProgress: ProgressInformation | null;
+    stoppedProgress?: ProgressInformation | null;
 };
 
 export type ScreenRelatedUser = {

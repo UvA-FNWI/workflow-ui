@@ -242,7 +242,7 @@ it("drops selected rows that are removed by a live refresh", async () => {
     const {store} = await openScreen();
     fireEvent.click(screen.getByRole("checkbox", {name: "Select row 1"}));
     expect(screen.getByRole("button", {name: "Approve proposals"})).toBeEnabled();
-    data = {...data, rows: [{...data.rows[0], values: {0: "Carol"}}, data.rows[1]]};
+    data = {...data, rows: [data.rows[1]]};
 
     await act(async () => {
         store.dispatch(screensApi.util.invalidateTags(["Screen"]));

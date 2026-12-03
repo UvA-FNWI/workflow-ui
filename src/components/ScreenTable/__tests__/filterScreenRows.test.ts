@@ -20,10 +20,6 @@ function column(id: number, overrides: Partial<ScreenColumn> = {}): ScreenColumn
     };
 }
 
-function screenRow(id: string, values: ScreenRow["values"]): ScreenRow {
-    return {id, values, stoppedProgress: null};
-}
-
 const columns = [
     column(0, {title: {en: "Name", nl: "Naam"}}),
     column(1, {title: {en: "Status", nl: "Status"}, filterType: "Pick"}),
@@ -32,10 +28,10 @@ const columns = [
 ];
 
 const rows: ScreenRow[] = [
-    screenRow("alice", {0: "Alice", 1: "Open", 2: "Physics", 3: "hidden-alice"}),
-    screenRow("bob", {0: "Bob", 1: "Closed", 2: "Physics", 3: "hidden-bob"}),
-    screenRow("carol", {0: "Carol", 1: "Open", 2: "Chemistry", 3: "hidden-carol"}),
-    screenRow("dave", {0: "Dave", 1: "", 2: "Chemistry", 3: "hidden-dave"}),
+    {id: "alice", values: {0: "Alice", 1: "Open", 2: "Physics", 3: "hidden-alice"}},
+    {id: "bob", values: {0: "Bob", 1: "Closed", 2: "Physics", 3: "hidden-bob"}},
+    {id: "carol", values: {0: "Carol", 1: "Open", 2: "Chemistry", 3: "hidden-carol"}},
+    {id: "dave", values: {0: "Dave", 1: "", 2: "Chemistry", 3: "hidden-dave"}},
 ];
 
 const ids = (result: ScreenRow[]) => result.map((row) => row.id);
@@ -87,7 +83,7 @@ describe("filterScreenRows", () => {
     it("searches localized values in the active language", () => {
         const localized = [column(0, {dataType: "Object"})];
         const localizedRows: ScreenRow[] = [
-            screenRow("alice", {0: {text: {en: "Alice", nl: "Andere naam"}}}),
+            {id: "alice", values: {0: {text: {en: "Alice", nl: "Andere naam"}}}},
         ];
         expect(ids(filterScreenRows(localized, localizedRows, "andere", {}, "nl"))).toEqual([
             "alice",
@@ -101,27 +97,36 @@ describe("stable keys across languages", () => {
         column(0, {filterType: "Pick", columnType: "CurrentStep", dataType: "Object"}),
     ];
     const progressRows: ScreenRow[] = [
-        screenRow("a", {
-            0: {
-                text: {
-                    en: "Working on revision of proposal",
-                    nl: "Werkt aan herziening van voorstel",
+        {
+            id: "a",
+            values: {
+                0: {
+                    text: {
+                        en: "Working on revision of proposal",
+                        nl: "Werkt aan herziening van voorstel",
+                    },
+                    color: "Green",
                 },
-                color: "Green",
             },
-        }),
-        screenRow("b", {
-            0: {
-                text: {en: "Waits for assessment", nl: "Wacht op goedkeuring"},
-                color: "Red",
+        },
+        {
+            id: "b",
+            values: {
+                0: {
+                    text: {en: "Waits for assessment", nl: "Wacht op goedkeuring"},
+                    color: "Red",
+                },
             },
-        }),
-        screenRow("c", {
-            0: {
-                text: {en: "Waits for assessment", nl: "Wacht op goedkeuring"},
-                color: "Green",
+        },
+        {
+            id: "c",
+            values: {
+                0: {
+                    text: {en: "Waits for assessment", nl: "Wacht op goedkeuring"},
+                    color: "Green",
+                },
             },
-        }),
+        },
     ];
 
     const options = (language: string) =>
@@ -178,7 +183,7 @@ describe("getFiltersByType", () => {
     });
 
     it("trims whitespace from keys", () => {
-        const trimRows: ScreenRow[] = [screenRow("a", {1: "  Open  "})];
+        const trimRows: ScreenRow[] = [{id: "a", values: {1: "  Open  "}}];
         expect(getFiltersByType([columns[1]], trimRows, "en", "Pick")[0].options).toEqual([
             {key: "Open", label: "Open"},
         ]);
@@ -186,7 +191,7 @@ describe("getFiltersByType", () => {
 
     it("does not throw on localized objects without an en value", () => {
         const localized = [column(0, {filterType: "Pick", dataType: "Object"})];
-        const localizedRows: ScreenRow[] = [screenRow("a", {0: {nl: "Alleen Nederlands"}})];
+        const localizedRows: ScreenRow[] = [{id: "a", values: {0: {nl: "Alleen Nederlands"}}}];
         expect(() => getFiltersByType(localized, localizedRows, "en", "Pick")).not.toThrow();
     });
 });
@@ -196,11 +201,14 @@ describe("Related users", () => {
         column(0, {filterType: "Pick", columnType: "RelatedUsers", dataType: "Object"}),
     ];
     const userRows: ScreenRow[] = [
-        screenRow("a", {0: [{displayName: "Alice Smith", userName: "asmith"}, {userName: "bob"}]}),
-        screenRow("b", {0: [{displayName: "Alice Smith", userName: "asmith2"}]}),
-        screenRow("c", {0: []}),
-        screenRow("d", {0: [null, {displayName: "   "}]}),
-        screenRow("e", {0: [{displayName: "  ", userName: "carol"}]}),
+        {
+            id: "a",
+            values: {0: [{displayName: "Alice Smith", userName: "asmith"}, {userName: "bob"}]},
+        },
+        {id: "b", values: {0: [{displayName: "Alice Smith", userName: "asmith2"}]}},
+        {id: "c", values: {0: []}},
+        {id: "d", values: {0: [null, {displayName: "   "}]}},
+        {id: "e", values: {0: [{displayName: "  ", userName: "carol"}]}},
     ];
 
     it("uses userName as key with displayName as label, and adds the empty option last", () => {
@@ -240,9 +248,9 @@ describe("Related users", () => {
             column(0, {filterType: "Pick", columnType: "RelatedUsers", dataType: "Object"}),
         ];
         const duplicateRows: ScreenRow[] = [
-            screenRow("a", {0: [{displayName: "Jan van Dijk", userName: "janvd1"}]}),
-            screenRow("b", {0: [{displayName: "Jan van Dijk", userName: "janvdijk"}]}),
-            screenRow("c", {0: [{displayName: "Jan Janssen", userName: "jjanssen"}]}),
+            {id: "a", values: {0: [{displayName: "Jan van Dijk", userName: "janvd1"}]}},
+            {id: "b", values: {0: [{displayName: "Jan van Dijk", userName: "janvdijk"}]}},
+            {id: "c", values: {0: [{displayName: "Jan Janssen", userName: "jjanssen"}]}},
         ];
 
         const options = getFiltersByType(userColumns, duplicateRows, "en", "Pick")[0].options;
@@ -259,8 +267,8 @@ describe("Related users", () => {
             column(0, {filterType: "Pick", columnType: "RelatedUsers", dataType: "Object"}),
         ];
         const duplicateRows: ScreenRow[] = [
-            screenRow("a", {0: [{displayName: "Jan van Dijk", userName: "janvd1"}]}),
-            screenRow("b", {0: [{displayName: "Jan van Dijk", userName: "janvdijk"}]}),
+            {id: "a", values: {0: [{displayName: "Jan van Dijk", userName: "janvd1"}]}},
+            {id: "b", values: {0: [{displayName: "Jan van Dijk", userName: "janvdijk"}]}},
         ];
 
         expect(
@@ -277,7 +285,10 @@ describe("whitespace normalization", () => {
 
     it("groups whitespace variants of a value into a single option", () => {
         const nameColumns = [column(0, {filterType: "Pick"})];
-        const nameRows: ScreenRow[] = janeVariants.map((name, i) => screenRow(`r${i}`, {0: name}));
+        const nameRows: ScreenRow[] = janeVariants.map((name, i) => ({
+            id: `r${i}`,
+            values: {0: name},
+        }));
 
         expect(getFiltersByType(nameColumns, nameRows, "en", "Pick")[0].options).toEqual([
             {key: "Jane Doe", label: "Jane Doe"},
@@ -294,9 +305,10 @@ describe("whitespace normalization", () => {
         const userColumns = [
             column(0, {filterType: "Pick", columnType: "RelatedUsers", dataType: "Object"}),
         ];
-        const userRows: ScreenRow[] = janeVariants.map((displayName, i) =>
-            screenRow(`r${i}`, {0: [{displayName, userName: `jdoe${i}`}]}),
-        );
+        const userRows: ScreenRow[] = janeVariants.map((displayName, i) => ({
+            id: `r${i}`,
+            values: {0: [{displayName, userName: `jdoe${i}`}]},
+        }));
 
         expect(getFiltersByType(userColumns, userRows, "en", "Pick")[0].options).toEqual([
             {key: "jdoe0", label: "Jane Doe (jdoe0)"},
@@ -317,9 +329,9 @@ describe("CurrentStep date stripping", () => {
 
     it("strips date brackets from values to group them into a single option", () => {
         const stepRows: ScreenRow[] = [
-            screenRow("a", {0: {text: {en: "Waiting (01/02) for assessment"}, color: "Red"}}),
-            screenRow("b", {0: {text: {en: "Waiting (09-09) for assessment"}, color: "Red"}}),
-            screenRow("c", {0: {text: {en: "Completed"}, color: "Green"}}),
+            {id: "a", values: {0: {text: {en: "Waiting (01/02) for assessment"}, color: "Red"}}},
+            {id: "b", values: {0: {text: {en: "Waiting (09-09) for assessment"}, color: "Red"}}},
+            {id: "c", values: {0: {text: {en: "Completed"}, color: "Green"}}},
         ];
 
         const options = getFiltersByType(stepColumns, stepRows, "en", "Pick")[0].options;
@@ -332,9 +344,9 @@ describe("CurrentStep date stripping", () => {
 
     it("filters all rows matching a stripped key", () => {
         const stepRows: ScreenRow[] = [
-            screenRow("a", {0: {text: {en: "Waiting for assessment (01/02)"}, color: "Red"}}),
-            screenRow("b", {0: {text: {en: "Waiting for assessment (09-09)"}, color: "Red"}}),
-            screenRow("c", {0: {text: {en: "Completed"}, color: "Green"}}),
+            {id: "a", values: {0: {text: {en: "Waiting for assessment (01/02)"}, color: "Red"}}},
+            {id: "b", values: {0: {text: {en: "Waiting for assessment (09-09)"}, color: "Red"}}},
+            {id: "c", values: {0: {text: {en: "Completed"}, color: "Green"}}},
         ];
 
         const filters = {0: ["Waiting for assessment"]};
@@ -345,8 +357,8 @@ describe("CurrentStep date stripping", () => {
 describe("generic array values", () => {
     const tagColumns = [column(0, {filterType: "Pick"})];
     const tagRows: ScreenRow[] = [
-        screenRow("a", {0: ["Physics", " Chemistry "]}),
-        screenRow("b", {0: ["Physics"]}),
+        {id: "a", values: {0: ["Physics", " Chemistry "]}},
+        {id: "b", values: {0: ["Physics"]}},
     ];
 
     it("creates one trimmed option per item", () => {
