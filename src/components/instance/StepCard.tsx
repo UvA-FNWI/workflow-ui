@@ -314,9 +314,13 @@ function getHeaderDate(step: WorkflowStep, submissions: Submission[], nested: bo
     const submittedDate = latestDate(submissionDates);
     if (submittedDate) return {date: submittedDate, submitted: true};
 
-    const deadlineDate =
-        step.deadline?.date ??
-        step.children?.find((child) => child.isActive && child.deadline?.date)?.deadline?.date;
+    const deadlineDate = (step.children ?? []).reduce((earliest, child) => {
+        const date = child.isActive ? child.deadline?.date : undefined;
+        if (date && (!earliest || Date.parse(date) < Date.parse(earliest))) {
+            return date;
+        }
+        return earliest;
+    }, step.deadline?.date);
     if (deadlineDate) return {date: deadlineDate, submitted: false};
 
     return null;

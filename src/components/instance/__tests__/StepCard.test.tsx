@@ -153,6 +153,33 @@ it.each([
     },
 );
 
+it.each([
+    {parentDate: null, expectedDate: "20/09/2026"},
+    {parentDate: "2026-09-22T00:00:00+02:00", expectedDate: "20/09/2026"},
+    {parentDate: "2026-09-19T00:00:00+02:00", expectedDate: "19/09/2026"},
+])(
+    "shows the earliest deadline in the parent header with parent deadline $parentDate",
+    ({parentDate, expectedDate}) => {
+        const later = makeStep({
+            id: "Later",
+            deadline: {...deadline, date: "2026-09-20T23:45:00-03:00"},
+        });
+        const earlier = makeStep({
+            id: "Earlier",
+            deadline: {...deadline, date: "2026-09-21T02:00:00+05:00"},
+        });
+        const inactive = makeStep({id: "Inactive", isActive: false});
+        const parent = makeStep({
+            deadline: parentDate ? {...deadline, date: parentDate} : null,
+            children: [later, earlier, inactive],
+        });
+
+        render(<StepCard step={parent} instance={makeInstance(parent)} />);
+
+        expect(screen.getByRole("button", {name: /^Step/})).toHaveTextContent(expectedDate);
+    },
+);
+
 const expiredStatus = {
     type: "Error",
     label: null,
