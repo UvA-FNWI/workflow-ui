@@ -53,6 +53,17 @@
     "select_definition": "Kies een definitie",
     "title": "Ontwikkelen"
   },
+  "document_versions": {
+    "loading_approver": "Goedkeurder laden…",
+    "release_reason": "Reden van vrijgave",
+    "released_heading": "Vrijgegeven versies",
+    "released_version": "Vrijgave {{label}}",
+    "releases_unavailable": "Vrijgavedetails zijn niet uit dit dossier geladen. Gebruik Geschiedenis voor het auditspoor, of open Vrijgave & goedkeuring voor een nieuwe vrijgave.",
+    "status": "Status",
+    "title": "Documentversies",
+    "working_heading": "Huidig werkexemplaar",
+    "working_label": "Label {{label}}"
+  },
   "email": "E-mailadres",
   "external_user_add": {
     "back_to_search": "Terug naar zoeken",
@@ -105,6 +116,9 @@
     "workflows": "Workflows"
   },
   "instance": {
+    "actions": {
+      "title": "Acties"
+    },
     "calculations": {
       "average_grade": "Gem. cijfer [{{page}}]:",
       "calculated_grade": "Berekend cijfer: ",
@@ -113,6 +127,13 @@
     },
     "deadline_passed": "De deadline is verstreken. Je kunt dit formulier niet meer indienen.",
     "empty_step": "Er is nog niets ingeleverd.",
+    "export": {
+      "description": "Download opgeslagen antwoorden van dit dossier. Niet-opgeslagen wijzigingen in open formulieren worden niet meegenomen.",
+      "pdf": "Exporteer PDF",
+      "pdf_error": "PDF exporteren is mislukt. Probeer het opnieuw.",
+      "pdf_forbidden": "Je hebt geen rechten om dit dossier te exporteren.",
+      "title": "Exporteren"
+    },
     "messages": {
       "add": "{{termTitle}} toevoegen",
       "close_conversation": "Gesprek archiveren",
@@ -135,17 +156,11 @@
       "summary_open_one": "{{count}} open",
       "summary_open_other": "{{count}} open"
     },
-    "actions": {
-      "title": "Acties"
-    },
-    "export": {
-      "description": "Download opgeslagen antwoorden van dit dossier. Niet-opgeslagen wijzigingen in open formulieren worden niet meegenomen.",
-      "pdf": "Exporteer PDF",
-      "pdf_error": "PDF exporteren is mislukt. Probeer het opnieuw.",
-      "pdf_forbidden": "Je hebt geen rechten om dit dossier te exporteren.",
-      "title": "Exporteren"
-    },
     "parent": "Terug naar bovenliggend dossier",
+    "related_assessments": {
+      "create": "Nieuwe gerelateerde beoordeling",
+      "title": "Gerelateerde beoordelingen"
+    },
     "shared_loading": "Gedeeld werk laden…",
     "shared_restricted": "Je hebt geen toestemming om dit gedeelde werk te bekijken.",
     "shared_step": "Gedeelde stap",
@@ -177,11 +192,7 @@
       "view_changes": "Wijzigingen bekijken"
     },
     "unauthorized_submission": "Je hebt geen rechten om dit in te zien",
-    "workflowInstance": "Workflow",
-    "related_assessments": {
-      "create": "Nieuwe gerelateerde beoordeling",
-      "title": "Gerelateerde beoordelingen"
-    }
+    "workflowInstance": "Workflow"
   },
   "make_a_choice": "Maak een keuze",
   "migrations": {
@@ -307,18 +318,6 @@
   "validation": {
     "email": "Vul een geldig e-mailadres in",
     "phone": "Vul een geldig telefoonnummer in"
-  },
-  "document_versions": {
-    "title": "Documentversies",
-    "working_heading": "Huidig werkexemplaar",
-    "working_label": "Label {{label}}",
-    "working_unchanged_since_release": "(ongewijzigd sinds vrijgave {{label}}; bewerkingen na vrijgave verhogen het minor-versienummer)",
-    "status": "Status",
-    "released_heading": "Vrijgegeven versies",
-    "released_version": "Vrijgave {{label}}",
-    "release_reason": "Reden van vrijgave",
-    "loading_approver": "Goedkeurder laden…",
-    "releases_unavailable": "Vrijgavedetails zijn niet uit dit dossier geladen. Gebruik Geschiedenis voor het auditspoor, of open Vrijgave & goedkeuring voor een nieuwe vrijgave."
   },
   "version_card": {
     "document_version": "Documentversie {{label}}",

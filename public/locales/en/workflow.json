@@ -53,6 +53,17 @@
     "select_definition": "Select a definition",
     "title": "Develop"
   },
+  "document_versions": {
+    "loading_approver": "Loading approver…",
+    "release_reason": "Release reason",
+    "released_heading": "Released versions",
+    "released_version": "Release {{label}}",
+    "releases_unavailable": "Release details could not be loaded from this dossier. Use History for the audit trail, or open Release & approval if you need to release again.",
+    "status": "Status",
+    "title": "Document versions",
+    "working_heading": "Current working copy",
+    "working_label": "Label {{label}}"
+  },
   "email": "Email address",
   "external_user_add": {
     "back_to_search": "Back to search",
@@ -105,6 +116,9 @@
     "workflows": "Workflows"
   },
   "instance": {
+    "actions": {
+      "title": "Actions"
+    },
     "calculations": {
       "average_grade": "Avg. grade [{{page}}]:",
       "calculated_grade": "Calculated grade: ",
@@ -113,6 +127,13 @@
     },
     "deadline_passed": "The deadline has passed. You can no longer submit this form.",
     "empty_step": "Nothing has been submitted yet.",
+    "export": {
+      "description": "Downloads saved answers from this dossier. Unsaved changes in open forms are not included.",
+      "pdf": "Export PDF",
+      "pdf_error": "Could not export PDF. Please try again.",
+      "pdf_forbidden": "You do not have permission to export this dossier.",
+      "title": "Export"
+    },
     "messages": {
       "add": "Add {{term}}",
       "close_conversation": "Archive thread",
@@ -135,17 +156,11 @@
       "summary_open_one": "{{count}} open",
       "summary_open_other": "{{count}} open"
     },
-    "actions": {
-      "title": "Actions"
-    },
-    "export": {
-      "description": "Downloads saved answers from this dossier. Unsaved changes in open forms are not included.",
-      "pdf": "Export PDF",
-      "pdf_error": "Could not export PDF. Please try again.",
-      "pdf_forbidden": "You do not have permission to export this dossier.",
-      "title": "Export"
-    },
     "parent": "Back to parent",
+    "related_assessments": {
+      "create": "New related assessment",
+      "title": "Related assessments"
+    },
     "shared_loading": "Loading shared work…",
     "shared_restricted": "You do not have permission to view this shared work.",
     "shared_step": "Shared step",
@@ -177,11 +192,7 @@
       "view_changes": "View changes"
     },
     "unauthorized_submission": "You are not authorized to see this submission",
-    "workflowInstance": "Workflow Instance",
-    "related_assessments": {
-      "create": "New related assessment",
-      "title": "Related assessments"
-    }
+    "workflowInstance": "Workflow Instance"
   },
   "make_a_choice": "Make a choice",
   "migrations": {
@@ -307,18 +318,6 @@
   "validation": {
     "email": "Please enter a valid email address",
     "phone": "Please enter a valid phone number"
-  },
-  "document_versions": {
-    "title": "Document versions",
-    "working_heading": "Current working copy",
-    "working_label": "Label {{label}}",
-    "working_unchanged_since_release": "(unchanged since release {{label}}; post-release edits increase the minor version)",
-    "status": "Status",
-    "released_heading": "Released versions",
-    "released_version": "Release {{label}}",
-    "release_reason": "Release reason",
-    "loading_approver": "Loading approver…",
-    "releases_unavailable": "Release details could not be loaded from this dossier. Use History for the audit trail, or open Release & approval if you need to release again."
   },
   "version_card": {
     "document_version": "Document version {{label}}",
