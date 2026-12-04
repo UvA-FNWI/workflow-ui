@@ -4,6 +4,7 @@ import {FormModal} from "~/components/instance/FormModal.tsx";
 import {useTranslate} from "~/hooks/useTranslate";
 import {useVersionedNavigate} from "~/hooks/useVersionedNavigate";
 import {actionsEndpoints} from "~/store/api/actionsApi.ts";
+import {instancesEndpoints} from "~/store/api/instancesApi.ts";
 import type {Action} from "~/store/api/types/instances";
 import {actionIntentToButtonProps} from "~/utils/actionIntentToButtonProps";
 
@@ -17,7 +18,10 @@ type Props = {
 export function ActionModal({instanceId, action, onClose, previousVersion}: Props) {
     const {t, l} = useTranslate(["workflow", "common"]);
     const navigate = useVersionedNavigate();
-    const [executeAction, {isLoading, isError}] = actionsEndpoints.executeAction.useMutation();
+    const [executeAction, {isLoading: isExecuting, isError: executeFailed}] =
+        actionsEndpoints.executeAction.useMutation();
+    const [createInstance, {isLoading: isCreating, isError: createFailed}] =
+        instancesEndpoints.createInstance.useMutation();
 
     if (action.type === "SubmitForm") {
         return (
@@ -29,6 +33,9 @@ export function ActionModal({instanceId, action, onClose, previousVersion}: Prop
             />
         );
     }
+
+    const isError = action.type === "CreateInstance" ? createFailed : executeFailed;
+    const isLoading = action.type === "CreateInstance" ? isCreating : isExecuting;
 
     return (
         <Modal
@@ -52,6 +59,18 @@ export function ActionModal({instanceId, action, onClose, previousVersion}: Prop
                     {...actionIntentToButtonProps(action.intent)}
                     isLoading={isLoading}
                     onClick={async () => {
+                        if (action.type === "CreateInstance") {
+                            if (!action.targetWorkflowDefinition) return;
+                            const result = await createInstance({
+                                workflowDefinition: action.targetWorkflowDefinition,
+                                parentId: instanceId,
+                            });
+                            if (!result.error && result.data) {
+                                navigate(`/instance/${result.data.id}`);
+                            }
+                            if (!result.error) onClose();
+                            return;
+                        }
                         const result = await executeAction({
                             instanceId,
                             name: action.name,

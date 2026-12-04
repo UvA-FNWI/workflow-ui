@@ -57,14 +57,27 @@ export const instancesApi = baseApi.injectEndpoints({
         }),
         createInstance: builder.mutation<
             WorkflowInstance,
-            {workflowDefinition: string; parentId?: string}
+            {
+                workflowDefinition: string;
+                parentId?: string;
+                initialProperties?: Record<string, unknown>;
+            }
         >({
             query: (body) => ({
                 url: "/WorkflowInstances",
                 method: "POST",
                 body,
             }),
-            invalidatesTags: ["Instance", "Screen"],
+            invalidatesTags: (_result, _error, arg) => [
+                "Instance",
+                "Screen",
+                ...(arg.parentId
+                    ? [
+                          {type: "Instance" as const, id: arg.parentId},
+                          {type: "InstanceActions" as const, id: arg.parentId},
+                      ]
+                    : []),
+            ],
         }),
         recalculateCurrentSteps: builder.mutation<RecalculateCurrentStepsResult, string>({
             query: (workflowDefinition) => ({

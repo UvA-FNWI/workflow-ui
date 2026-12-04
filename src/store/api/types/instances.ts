@@ -140,6 +140,7 @@ export type Action = {
     type: ActionType;
     form?: string;
     property?: string;
+    targetWorkflowDefinition?: string;
     title: LocalString;
     mail?: string;
     steps: string[];
