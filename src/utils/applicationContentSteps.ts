@@ -1,9 +1,14 @@
 import type {WorkflowInstance, WorkflowStep} from "~/store/api/types/instances.ts";
 import {collectReleasedDocumentVersions} from "~/utils/documentVersions.ts";
+import {
+    instanceUsesDocumentVersionHistory,
+    usesDocumentVersionDossierUx,
+} from "~/utils/documentVersionsConfig.ts";
 import {getStringField} from "~/utils/fieldUtils.ts";
 
 const HIDDEN_CONTENT_STEP_IDS = new Set(["Approved", "Review"]);
 
+/** @deprecated Prefer {@link usesDocumentVersionDossierUx} — legacy sidebar register without YAML block. */
 export function isApplicationWorkflow(instance: WorkflowInstance): boolean {
     return instance.workflowDefinition.name === "Application";
 }
@@ -13,7 +18,7 @@ export function filterApplicationContentSteps(
     instance: WorkflowInstance,
     steps: WorkflowStep[],
 ): WorkflowStep[] {
-    if (!isApplicationWorkflow(instance)) return steps;
+    if (!usesDocumentVersionDossierUx(instance)) return steps;
     return steps.filter((step) => !HIDDEN_CONTENT_STEP_IDS.has(step.id));
 }
 
@@ -21,7 +26,7 @@ export function mapApplicationProgressCurrentStep(
     instance: WorkflowInstance,
     currentStep: string,
 ): string {
-    if (!isApplicationWorkflow(instance)) return currentStep;
+    if (!usesDocumentVersionDossierUx(instance)) return currentStep;
     return currentStep === "Approved" ? "Review" : currentStep;
 }
 
@@ -29,11 +34,12 @@ export function filterApplicationProgressSteps(
     instance: WorkflowInstance,
     steps: WorkflowStep[],
 ): WorkflowStep[] {
-    if (!isApplicationWorkflow(instance)) return steps;
+    if (!usesDocumentVersionDossierUx(instance)) return steps;
     return steps.filter((step) => step.id !== "Approved");
 }
 
 export function applicationShowsDocumentRegister(instance: WorkflowInstance): boolean {
+    if (instanceUsesDocumentVersionHistory(instance)) return false;
     if (!isApplicationWorkflow(instance)) return false;
     if (collectReleasedDocumentVersions(instance).length > 0) return true;
     if (getStringField(instance.fields, "StatusBadge") === "Approved") return true;

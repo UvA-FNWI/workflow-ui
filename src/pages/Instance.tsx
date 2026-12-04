@@ -16,7 +16,7 @@ import {ProgressCard} from "~/components/instance/ProgressCard";
 import {RelatedScreens} from "~/components/instance/RelatedScreens";
 import {useDocumentTitle} from "~/hooks/useDocumentTitle";
 import {instancesEndpoints} from "~/store/api/instancesApi";
-import {isApplicationWorkflow} from "~/utils/applicationContentSteps.ts";
+import {usesDocumentVersionDossierUx} from "~/utils/documentVersionsConfig.ts";
 import {getLocalStringField, getStringField} from "~/utils/fieldUtils";
 
 function Instance() {
@@ -69,7 +69,7 @@ function Instance() {
                 parentId={isFunctionAssignment ? null : instance?.parentId}
                 pinnedActions={instance?.pinnedActions ?? []}
                 applicationInstance={
-                    instance && isApplicationWorkflow(instance) ? instance : undefined
+                    instance && usesDocumentVersionDossierUx(instance) ? instance : undefined
                 }
                 instance={instance}
                 isLoading={isLoading}
@@ -113,7 +113,7 @@ function Instance() {
                         isLoading={isLoading}
                     />
                     {instance &&
-                        (isApplicationWorkflow(instance) ? (
+                        (usesDocumentVersionDossierUx(instance) ? (
                             <InstanceActionsCard instance={instance} />
                         ) : (
                             <ExportPdfButton instance={instance} />

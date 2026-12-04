@@ -15,3 +15,8 @@ export function instanceUsesDocumentVersionHistory(
 ): boolean {
     return getDocumentVersionsSettings(instance) != null;
 }
+
+/** Header/progress/sidebar hooks enabled by entity `documentVersions` in YAML. */
+export function usesDocumentVersionDossierUx(instance: WorkflowInstance | undefined): boolean {
+    return instanceUsesDocumentVersionHistory(instance);
+}
