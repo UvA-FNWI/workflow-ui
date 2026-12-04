@@ -23,6 +23,7 @@
     "read_only_description": "All properties of this instance. You have read-only access.",
     "title": "Data"
   },
+  "app_name": "Workflow",
   "are_you_sure": "Are you sure?",
   "cancel": "Cancel",
   "change_selection": "Change selection",
@@ -89,6 +90,7 @@
   },
   "home": "Home",
   "home_search": {
+    "back_to_overview": "Back to overview",
     "empty": "No people or workflows found.",
     "error": "People search failed. Please try again.",
     "label": "Search people and workflows",
@@ -133,10 +135,25 @@
       "summary_open_one": "{{count}} open",
       "summary_open_other": "{{count}} open"
     },
+    "actions": {
+      "title": "Actions"
+    },
+    "export": {
+      "description": "Downloads saved answers from this dossier. Unsaved changes in open forms are not included.",
+      "pdf": "Export PDF",
+      "pdf_error": "Could not export PDF. Please try again.",
+      "pdf_forbidden": "You do not have permission to export this dossier.",
+      "title": "Export"
+    },
+    "parent": "Back to parent",
     "shared_loading": "Loading shared work…",
     "shared_restricted": "You do not have permission to view this shared work.",
     "shared_step": "Shared step",
     "shared_unavailable": "Shared work is not available. Check the linked instance.",
+    "subject": {
+      "description": "This workflow is linked to the parent below.",
+      "title": "Parent"
+    },
     "summary": {
       "change_version": "Version {{version}}",
       "change_version_in_progress": "Version {{version}} (in progress)",
@@ -160,7 +177,11 @@
       "view_changes": "View changes"
     },
     "unauthorized_submission": "You are not authorized to see this submission",
-    "workflowInstance": "Workflow Instance"
+    "workflowInstance": "Workflow Instance",
+    "related_assessments": {
+      "create": "New related assessment",
+      "title": "Related assessments"
+    }
   },
   "make_a_choice": "Make a choice",
   "migrations": {
@@ -186,10 +207,12 @@
   "next": "Next",
   "optional": "* Not required",
   "overview": {
-    "choose_course_title": "Choose your course",
-    "coordinator_view": "All courses",
+    "coordinator_view": "Coordinator view",
+    "hub_title": "Registers",
     "load_error": "Could not load the home page. Please try again later.",
-    "personal_view": "My overview"
+    "no_access": "You do not have access to any registers.",
+    "page_title": "Overview",
+    "personal_view": "Personal view"
   },
   "previous": "Previous",
   "progress": {
@@ -219,6 +242,7 @@
   },
   "search_and_select": {
     "add_new": "Add",
+    "directory_unavailable": "The directory is unavailable. Try again.",
     "no_results": "No results found",
     "search_hint": "Type to search",
     "search_placeholder": "Search..."
@@ -270,6 +294,7 @@
     "title": "Undo operation"
   },
   "user_picker": {
+    "directory_unavailable": "The user directory is unavailable. Try again.",
     "no_results": "No users found",
     "not_in_list": "Not in list",
     "search_hint_one": "Search for a user",
@@ -283,7 +308,20 @@
     "email": "Please enter a valid email address",
     "phone": "Please enter a valid phone number"
   },
+  "document_versions": {
+    "title": "Document versions",
+    "working_heading": "Current working copy",
+    "working_label": "Label {{label}}",
+    "working_unchanged_since_release": "(unchanged since release {{label}}; post-release edits increase the minor version)",
+    "status": "Status",
+    "released_heading": "Released versions",
+    "released_version": "Release {{label}}",
+    "release_reason": "Release reason",
+    "loading_approver": "Loading approver…",
+    "releases_unavailable": "Release details could not be loaded from this dossier. Use History for the audit trail, or open Release & approval if you need to release again."
+  },
   "version_card": {
+    "document_version": "Document version {{label}}",
     "no_answer": "No answer provided",
     "version_nr": "Version {{versionNumber}}"
   }

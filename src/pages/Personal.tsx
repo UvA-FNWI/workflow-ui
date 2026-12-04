@@ -8,6 +8,7 @@ import {PersonalDisclosure} from "~/components/PersonalDisclosure";
 import {TableLinkCell, TableProgressCell, TableTextCell} from "~/components/Table";
 import {TableStaffCell} from "~/components/Table/TableStaffCell.tsx";
 import {useDocumentTitle} from "~/hooks/useDocumentTitle";
+import {usePersonalPageCopy} from "~/hooks/usePersonalPageCopy";
 import {useTranslate} from "~/hooks/useTranslate";
 import {useVersionedNavigate} from "~/hooks/useVersionedNavigate";
 import {useGetPersonalInstancesQuery} from "~/store/api/personalApi";
@@ -21,11 +22,11 @@ import {getComparableTableCellValue} from "~/utils/tableCellValues";
 const noInstances: PersonalInstance[] = [];
 
 export default function Personal() {
-    const {t} = useTranslate("screens");
-    useDocumentTitle(t("title"));
+    const personalPage = usePersonalPageCopy();
+    useDocumentTitle(personalPage.title);
 
     return (
-        <HomePage title={t("title")}>
+        <HomePage title={personalPage.title}>
             <PersonalContent />
         </HomePage>
     );
@@ -59,6 +60,7 @@ export function PersonalInstancesContent({
     const instances = data?.instances ?? noInstances;
     const {i18n, l, t} = useTranslate("screens");
     const {t: workflowT} = useTranslate("workflow");
+    const personalPage = usePersonalPageCopy();
     const navigate = useVersionedNavigate();
     const workflowTitle = workflowDefinition
         ? l(
@@ -106,7 +108,7 @@ export function PersonalInstancesContent({
                         "String",
                         i18n.language,
                     ),
-                header: () => t("columns.title"),
+                header: () => personalPage.primaryColumn,
                 cell: ({row}) => (
                     <TableTextCell>
                         {row.original.title ||
@@ -179,7 +181,7 @@ export function PersonalInstancesContent({
                 ),
             },
         ],
-        [i18n.language, l, navigate, t, workflowT],
+        [i18n.language, l, navigate, personalPage.primaryColumn, t, workflowT],
     );
 
     return (

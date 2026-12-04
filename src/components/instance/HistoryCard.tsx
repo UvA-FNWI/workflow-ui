@@ -18,16 +18,18 @@ import {AnswerChangesModal} from "~/components/instance/AnswerChangesModal.tsx";
 import {DataTable} from "~/components/Table";
 import {useTranslate} from "~/hooks/useTranslate";
 import {instancesEndpoints} from "~/store/api/instancesApi.ts";
-import type {InstanceHistoryItem} from "~/store/api/types/instances.ts";
+import type {InstanceHistoryItem, WorkflowInstance} from "~/store/api/types/instances.ts";
+import {filterApplicationHistory} from "~/utils/applicationHistory.ts";
 import {formatDateShort, formatDateTimeShort} from "~/utils/formatDate.ts";
 
 const columnHelper = createColumnHelper<InstanceHistoryItem>();
 
 interface HistoryCardProps {
     instanceId: string;
+    instance?: WorkflowInstance;
 }
 
-export function HistoryCard({instanceId}: HistoryCardProps) {
+export function HistoryCard({instanceId, instance}: HistoryCardProps) {
     const [isExpanded, setIsExpanded] = useState(false);
     const {t, l} = useTranslate("workflow");
     const [selectedItem, setSelectedItem] = useState<InstanceHistoryItem | null>(null);
@@ -40,6 +42,11 @@ export function HistoryCard({instanceId}: HistoryCardProps) {
 
     const isClickable = (item: InstanceHistoryItem) =>
         item.type === "Property" || item.type === "Undo";
+
+    const rows = useMemo(
+        () => (instance && data ? filterApplicationHistory(instance, data) : (data ?? [])),
+        [data, instance],
+    );
 
     const columns = useMemo(
         () => [
@@ -107,7 +114,7 @@ export function HistoryCard({instanceId}: HistoryCardProps) {
                             </div>
                         ) : (
                             <DataTable
-                                data={data ?? []}
+                                data={rows}
                                 columns={columns}
                                 getRowId={(row) => row.id}
                                 emptyNode={<Text className="italic">{t("history.empty")}</Text>}

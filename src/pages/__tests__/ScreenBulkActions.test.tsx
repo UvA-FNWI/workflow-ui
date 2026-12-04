@@ -52,15 +52,18 @@ const stores: {dispatch: (action: ReturnType<typeof baseApi.util.resetApiState>)
 beforeEach(() => {
     data = {
         name: "Projects",
+        title: {en: "Projects", nl: "Projecten"},
         workflowDefinition: {
             name: "Project",
             title: {en: "Projects", nl: "Projecten"},
             titlePlural: {en: "Projects", nl: "Projecten"},
+            description: null,
+            icon: null,
             index: null,
             isAlwaysVisible: false,
             inheritsFrom: null,
             isEmbedded: false,
-            screens: ["Projects"],
+            screens: [{name: "Projects", title: null, description: null, index: 0}],
             canCreateInstance: false,
             isPropertyOnly: false,
             properties: [],
@@ -293,7 +296,10 @@ it("previews both sets, runs eligible rows only, refreshes once, and suppresses 
     expect(executions()[0][0].body.instanceIds).toEqual(["alice"]);
     await waitFor(() =>
         expect(
-            request.mock.calls.filter(([arg]) => arg === "/Screens/Project/Projects"),
+            request.mock.calls.filter(
+                ([arg]) =>
+                    (typeof arg === "string" ? arg : arg.url) === "/Screens/Project/Projects",
+            ),
         ).toHaveLength(2),
     );
     expect(store.getState().effects.redirectUrl).toBeUndefined();

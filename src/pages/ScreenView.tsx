@@ -11,6 +11,7 @@ import {
     TabPanel,
     TabPanels,
     Tabs,
+    TabToolbar,
     useTabsWithLocalStorage,
 } from "@uva-fnwi/datanose-ui";
 
@@ -68,7 +69,9 @@ const ScreenContent = () => {
         groups: screen?.groups,
     });
 
-    useDocumentTitle(screen ? l(screen.workflowDefinition.title) : null);
+    useDocumentTitle(
+        screen ? (screen.title ? l(screen.title) : l(screen.workflowDefinition.title)) : null,
+    );
 
     const bulkActions = screen?.bulkActions ?? [];
     const selectedRows = useMemo(() => {
@@ -108,7 +111,19 @@ const ScreenContent = () => {
         ) : null;
     }
 
-    const title = l(screen.workflowDefinition.title);
+    const title = screen.title ? l(screen.title) : l(screen.workflowDefinition.title);
+    const toolbar = (
+        <ScreenTableToolbar
+            search={search}
+            setSearch={setSearch}
+            canEdit={screen.isBulkEditEnabled}
+            canCreate={screen.workflowDefinition.canCreateInstance}
+            workflowDefinition={workflowDefinition}
+            {...toolbarBulkProps}
+            {...filterProps}
+        />
+    );
+
     return (
         <HomePage
             title={title}
@@ -116,18 +131,9 @@ const ScreenContent = () => {
             personalContent={<PersonalContent workflowDefinition={workflowDefinition} />}
         >
             <Card>
-                <ScreenTableToolbar
-                    search={search}
-                    setSearch={setSearch}
-                    canEdit={screen.isBulkEditEnabled}
-                    canCreate={screen.workflowDefinition.canCreateInstance}
-                    workflowDefinition={workflowDefinition}
-                    {...toolbarBulkProps}
-                    {...filterProps}
-                />
                 {screen.groups ? (
-                    <Tabs activeIndex={activeTab} onTabChange={(index) => setActiveTab(index)}>
-                        <TabList className="my-4">
+                    <Tabs activeIndex={activeTab} onTabChange={setActiveTab}>
+                        <TabList>
                             {screen.groups.map((group, index) => (
                                 <Tab key={group.name}>
                                     <div className="flex w-full justify-between gap-2">
@@ -141,6 +147,7 @@ const ScreenContent = () => {
                                 </Tab>
                             ))}
                         </TabList>
+                        <TabToolbar className="py-4">{toolbar}</TabToolbar>
                         <TabPanels>
                             {screen.groups.map((group, index) => (
                                 <TabPanel key={group.name}>
@@ -154,11 +161,14 @@ const ScreenContent = () => {
                         </TabPanels>
                     </Tabs>
                 ) : (
-                    <ScreenTable
-                        columns={screen.columns}
-                        rows={filteredGroupRows[0]}
-                        {...selectionProps}
-                    />
+                    <div className="flex flex-col gap-4">
+                        {toolbar}
+                        <ScreenTable
+                            columns={screen.columns}
+                            rows={filteredGroupRows[0]}
+                            {...selectionProps}
+                        />
+                    </div>
                 )}
             </Card>
             {bulkSelection && (

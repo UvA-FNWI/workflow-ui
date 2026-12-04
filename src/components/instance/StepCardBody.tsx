@@ -20,6 +20,10 @@ import type {Submission} from "~/store/api/types/submissions.ts";
 import {setOpenForm} from "~/store/openFormSlice.ts";
 import {useAppDispatch} from "~/store/store.ts";
 import {actionIntentToButtonProps} from "~/utils/actionIntentToButtonProps.ts";
+import {
+    documentLabelForAssuranceStepVersion,
+    mergeAssuranceStepVersionsForDisplay,
+} from "~/utils/stepVersions.ts";
 import {hasSubmissionContent} from "~/utils/submissionUtils.ts";
 
 type Props = {
@@ -73,10 +77,18 @@ export const StepCardBody = ({
                     </div>
                 ) : null;
 
-            case "submissions":
+            case "submissions": {
+                const editingFormId = inlineForm?.form;
+                const regular = editingFormId
+                    ? contentState.regular.filter(
+                          (submission) =>
+                              submission.form.name !== editingFormId &&
+                              submission.id !== editingFormId,
+                      )
+                    : contentState.regular;
                 return (
                     <>
-                        {contentState.regular.map((submission) => (
+                        {regular.map((submission) => (
                             <div key={submission.id} className="flex flex-col gap-2">
                                 <Heading
                                     as="h3"
@@ -89,6 +101,13 @@ export const StepCardBody = ({
                                     instanceId={instance.id}
                                     submission={submission}
                                     messageUi={messageUi}
+                                    allowInlineEdit={
+                                        !actions.some(
+                                            (action) =>
+                                                action.type === "SubmitForm" &&
+                                                action.form === submission.form.name,
+                                        )
+                                    }
                                 />
                             </div>
                         ))}
@@ -104,13 +123,23 @@ export const StepCardBody = ({
                         )}
                     </>
                 );
+            }
         }
     };
 
+    const currentAttempt = step.versions?.current?.versionNumber;
+    const currentDocumentLabel =
+        currentAttempt != null
+            ? documentLabelForAssuranceStepVersion(instance, currentAttempt)
+            : undefined;
     const versionHeading =
         step.versions?.current && step.versions.history.length > 0 ? (
             <Heading fontType="heading" size="sm" as="h3" className="pt-4 font-semibold">
-                {t("version_card.version_nr", {versionNumber: step.versions.current.versionNumber})}
+                {currentDocumentLabel
+                    ? t("version_card.document_version", {label: currentDocumentLabel})
+                    : t("version_card.version_nr", {
+                          versionNumber: step.versions.current.versionNumber,
+                      })}
             </Heading>
         ) : null;
 
@@ -120,9 +149,7 @@ export const StepCardBody = ({
     return (
         <>
             <div className="flex flex-col gap-4">
-                {!inlineForm &&
-                    step.versions?.current?.submissions.some(hasSubmissionContent) &&
-                    versionHeading}
+                {step.versions?.current?.submissions.some(hasSubmissionContent) && versionHeading}
                 {/* Background content: submissions or empty */}
                 {renderBackgroundContent()}
 
@@ -173,12 +200,16 @@ export const StepCardBody = ({
                     </div>
                 )}
 
-                {/* Version history: always at the bottom */}
-                <VersionHistory
-                    versions={step.versions?.history ?? []}
-                    instanceId={instance.id}
-                    defaultExpandFirst={!submissions.some(hasSubmissionContent)}
-                />
+                {step.id !== "Review" && (
+                    <VersionHistory
+                        versions={mergeAssuranceStepVersionsForDisplay(instance, step)}
+                        instanceId={instance.id}
+                        defaultExpandFirst={!submissions.some(hasSubmissionContent)}
+                        documentVersionForAttempt={(attempt) =>
+                            documentLabelForAssuranceStepVersion(instance, attempt)
+                        }
+                    />
+                )}
                 {showChildHistory &&
                     getStepHierarchy(step)
                         .slice(1)
@@ -193,14 +224,12 @@ export const StepCardBody = ({
                                     {l(child.title)}
                                 </Heading>
                                 <VersionHistory
-                                    versions={[
-                                        ...(child.versions?.current
-                                            ? [child.versions.current]
-                                            : []),
-                                        ...(child.versions?.history ?? []),
-                                    ]}
+                                    versions={mergeAssuranceStepVersionsForDisplay(instance, child)}
                                     instanceId={instance.id}
                                     defaultExpandFirst={false}
+                                    documentVersionForAttempt={(attempt) =>
+                                        documentLabelForAssuranceStepVersion(instance, attempt)
+                                    }
                                 />
                             </section>
                         ))}

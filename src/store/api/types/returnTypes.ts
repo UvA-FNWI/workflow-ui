@@ -11,6 +11,7 @@ export type SaveAnswerResult = {
 export type ExecuteActionResult = {
     type: ActionType;
     instance?: WorkflowInstance;
+    createdInstance?: WorkflowInstance;
     result: EffectResult;
 };
 

@@ -12,6 +12,6 @@ export default defineConfig({
         execArgv: ["--no-experimental-webstorage"],
         environment: "jsdom",
         include: ["src/**/*.test.{ts,tsx}"],
-        setupFiles: ["@testing-library/jest-dom/vitest"],
+        setupFiles: ["./src/test-setup.ts"],
     },
 });

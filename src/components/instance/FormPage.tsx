@@ -1,4 +1,4 @@
-import {type ReactNode, useState} from "react";
+import {type ReactNode, useEffect, useRef, useState} from "react";
 
 import {
     Button,
@@ -46,15 +46,28 @@ export const FormPage = ({
         submissionId,
     });
     const [selectedTabIndex, setActiveTabIndex] = useState(0);
+    const hadAllPagesComplete = useRef(false);
+
+    const pages = submission?.form.pages.filter((page) => page.isInCurrentForm) ?? [];
+    const showTabView = pages.length > 1;
+    const areAllPagesComplete =
+        submission != null &&
+        pages.filter((page) => page.isActive).every((page) => isPageCompleteUtil(page, submission));
+
+    useEffect(() => {
+        if (!submission || !showTabView) {
+            if (submission) hadAllPagesComplete.current = areAllPagesComplete;
+            return;
+        }
+        if (areAllPagesComplete && !hadAllPagesComplete.current) {
+            setActiveTabIndex(pages.length);
+        }
+        hadAllPagesComplete.current = areAllPagesComplete;
+    }, [areAllPagesComplete, pages.length, showTabView, submission?.id, submission]);
 
     if (!submission) return renderLayout ? renderLayout(null, null) : <div>Loading...</div>;
 
-    const pages = submission.form.pages.filter((page) => page.isInCurrentForm);
-    const showTabView = pages.length > 1; // only show tabs and summary when there is more than one page
-
     const isPageComplete = (page: Page): boolean => isPageCompleteUtil(page, submission);
-
-    const areAllPagesComplete = pages.filter((page) => page.isActive).every(isPageComplete);
     const firstActivePage = pages.findIndex((page) => page.isActive);
     const activeTabIndex =
         pages[selectedTabIndex]?.isActive ||

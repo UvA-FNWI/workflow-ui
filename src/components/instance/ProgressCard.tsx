@@ -2,11 +2,16 @@ import {Card, Heading, Pill, Separator, Skeleton} from "@uva-fnwi/datanose-ui";
 
 import {WorkflowProgressBar} from "~/components/WorkflowProgressBar";
 import {type LocalString, useTranslate} from "~/hooks/useTranslate";
-import type {InfoCard, WorkflowStep} from "~/store/api/types/instances";
+import type {InfoCard, WorkflowInstance, WorkflowStep} from "~/store/api/types/instances";
+import {
+    filterApplicationProgressSteps,
+    mapApplicationProgressCurrentStep,
+} from "~/utils/applicationContentSteps.ts";
 
 interface ProgressCardProps {
     card: InfoCard | undefined;
     isLoading: boolean;
+    instance?: WorkflowInstance;
     steps: WorkflowStep[];
     currentStep: string;
     stopMessage?: LocalString | null;
@@ -15,6 +20,7 @@ interface ProgressCardProps {
 export function ProgressCard({
     card,
     isLoading,
+    instance,
     steps,
     currentStep,
     stopMessage,
@@ -36,6 +42,10 @@ export function ProgressCard({
     if (card === undefined || card.type !== "Progress") return null;
 
     const message = l(stopMessage);
+    const progressSteps = instance ? filterApplicationProgressSteps(instance, steps) : steps;
+    const progressCurrentStep = instance
+        ? mapApplicationProgressCurrentStep(instance, currentStep)
+        : currentStep;
 
     return (
         <Card>
@@ -47,7 +57,7 @@ export function ProgressCard({
                     {message && <Pill variant="red">{message}</Pill>}
                 </div>
                 <Separator className="mt-2" />
-                <WorkflowProgressBar steps={steps} currentStep={currentStep} />
+                <WorkflowProgressBar steps={progressSteps} currentStep={progressCurrentStep} />
             </div>
         </Card>
     );

@@ -1,4 +1,4 @@
-import {type ReactNode, useId, useRef, useState} from "react";
+import {type ReactNode, useEffect, useId, useRef, useState} from "react";
 
 import {
     Button,
@@ -31,6 +31,7 @@ import type {
 } from "~/store/api/types/instances.ts";
 import type {Submission} from "~/store/api/types/submissions.ts";
 import {formatDateShort, formatDateShortWithRelevantTime} from "~/utils/formatDate.ts";
+import {shouldOfferStepUndo} from "~/utils/undoPolicy.ts";
 
 const HEADER_STATUS_VARIANT: Record<StepHeaderStatus["type"], PillVariantProps["variant"]> = {
     Info: "grey",
@@ -76,13 +77,16 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
     );
 
     const isCurrentStep = allStepIds.has(instance.currentStep ?? "");
-    const {activeAction, setActiveAction} = useStepActions(actions);
+    const hasVisibleSubmission = submissions.length > 0 || contentSteps.some(hasVersionHistory);
+    const hasRecordedSubmission =
+        hasVisibleSubmission || contentSteps.some((candidate) => candidate.hasSubmission);
+    const {activeAction, setActiveAction} = useStepActions(actions, {
+        skipAutoOpen: hasRecordedSubmission,
+    });
     const hasInlineForm =
         activeAction?.type === "SubmitForm" && activeAction.formLayout !== "Modal";
-
-    const hasVisibleSubmission = submissions.length > 0 || contentSteps.some(hasVersionHistory);
     let emptyStateMessage: string | null = null;
-    if (!hasInlineForm) {
+    if (!hasInlineForm && actions.length === 0) {
         if (!hasVisibleSubmission && contentSteps.some((candidate) => candidate.hasSubmission)) {
             emptyStateMessage = t("instance.unauthorized_submission");
         } else if (contentSteps.some((candidate) => candidate.expectsSubmission)) {
@@ -99,23 +103,19 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
         emptyStateMessage !== null;
     const hasBodyContent = deadlineMessages.length > 0 || hasStepContent || childRows.length > 0;
     const isContentless = step.isAvailable && !hasBodyContent;
-    const isDisabled = !step.isAvailable || !hasBodyContent;
-    const [isExpanded, setIsExpanded] = useState(isCurrentStep && hasBodyContent);
+    // Keep finished intake steps open (e.g. FunctionAssignment grant form) when standing steps follow.
+    const defaultExpanded =
+        hasBodyContent && (isCurrentStep || (Boolean(step.dateCompleted) && hasRecordedSubmission));
+    const [isExpanded, setIsExpanded] = useState(defaultExpanded);
 
-    const headerStatus = isDisabled
-        ? null
-        : showChildRows
-          ? step.headerStatus
-          : (step.headerStatus ??
-            fullHierarchy.find((c) => c.id === instance.currentStep)?.headerStatus);
-
-    const undoControl = step.undoCandidate && (
-        <UndoControl
-            candidate={step.undoCandidate}
-            instanceId={instance.id}
-            returnFocusRef={cardRef}
-        />
-    );
+    const undoControl = step.undoCandidate &&
+        shouldOfferStepUndo(instance.workflowDefinition.name, step.id, step.undoCandidate, l) && (
+            <UndoControl
+                candidate={step.undoCandidate}
+                instanceId={instance.id}
+                returnFocusRef={cardRef}
+            />
+        );
 
     return (
         <Disclosure
@@ -125,7 +125,7 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
             role="group"
             aria-label={l(step.title)}
             tabIndex={-1}
-            isDisabled={isDisabled}
+            isDisabled={!step.isAvailable || !hasBodyContent}
             shadow={nested ? "none" : undefined}
             border={nested ? "none" : undefined}
             className={cn(
@@ -140,7 +140,6 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
                 isContentless={isContentless}
                 submissions={submissions}
                 currentStep={instance.currentStep}
-                headerStatus={headerStatus}
                 deadlinePassed={fullHierarchy.some((candidate) => candidate.deadline?.isPassed)}
                 leading={
                     <>
@@ -214,22 +213,34 @@ function SharedStepIndicator({participants}: {participants: {displayName: string
     );
 }
 
-function useStepActions(actions: Action[]) {
+function useStepActions(actions: Action[], options?: {skipAutoOpen?: boolean}) {
     const [onlyAction] = actions;
     const defaultAction =
+        !options?.skipAutoOpen &&
         actions.length === 1 &&
-        onlyAction.type === "SubmitForm" &&
+        onlyAction?.type === "SubmitForm" &&
         onlyAction.formLayout !== "Modal" &&
         onlyAction.autoOpenForm !== false
             ? onlyAction
             : null;
-    const [selectedActionId, setSelectedActionId] = useState<string | null>(
-        defaultAction?.id ?? null,
-    );
-    const activeAction = actions.find((action) => action.id === selectedActionId) ?? defaultAction;
+    const [selectedActionId, setSelectedActionId] = useState<string | null>(null);
+    const userDismissedForm = useRef(false);
+
+    useEffect(() => {
+        if (userDismissedForm.current || selectedActionId != null || !defaultAction) return;
+        setSelectedActionId(defaultAction.id);
+    }, [defaultAction, selectedActionId]);
+
+    const activeAction =
+        selectedActionId != null
+            ? (actions.find((action) => action.id === selectedActionId) ?? null)
+            : null;
     return {
         activeAction,
-        setActiveAction: (action: Action | null) => setSelectedActionId(action?.id ?? null),
+        setActiveAction: (action: Action | null) => {
+            if (action == null) userDismissedForm.current = true;
+            setSelectedActionId(action?.id ?? null);
+        },
     };
 }
 
@@ -248,7 +259,6 @@ function StepCardHeader({
     isContentless,
     submissions,
     currentStep,
-    headerStatus,
     deadlinePassed,
     leading,
 }: {
@@ -258,7 +268,6 @@ function StepCardHeader({
     isContentless: boolean;
     submissions: Submission[];
     currentStep: WorkflowInstance["currentStep"];
-    headerStatus?: StepHeaderStatus | null;
     deadlinePassed: boolean;
     leading?: ReactNode;
 }) {
@@ -288,9 +297,9 @@ function StepCardHeader({
                             {formatDateShort(step.dateCompleted, i18n.language)}
                         </Pill>
                     )}
-                    {headerStatus && (
-                        <Pill variant={HEADER_STATUS_VARIANT[headerStatus.type]}>
-                            {l(headerStatus.label) ||
+                    {step.headerStatus && (
+                        <Pill variant={HEADER_STATUS_VARIANT[step.headerStatus.type]}>
+                            {l(step.headerStatus.label) ||
                                 (deadlinePassed ? t("status.deadline_passed") : null)}
                         </Pill>
                     )}

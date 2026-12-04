@@ -2,6 +2,7 @@ import {Button, Modal, Text} from "@uva-fnwi/datanose-ui";
 
 import {FormModal} from "~/components/instance/FormModal.tsx";
 import {useTranslate} from "~/hooks/useTranslate";
+import {useVersionedNavigate} from "~/hooks/useVersionedNavigate";
 import {actionsEndpoints} from "~/store/api/actionsApi.ts";
 import type {Action} from "~/store/api/types/instances";
 import {actionIntentToButtonProps} from "~/utils/actionIntentToButtonProps";
@@ -15,6 +16,7 @@ type Props = {
 
 export function ActionModal({instanceId, action, onClose, previousVersion}: Props) {
     const {t, l} = useTranslate(["workflow", "common"]);
+    const navigate = useVersionedNavigate();
     const [executeAction, {isLoading, isError}] = actionsEndpoints.executeAction.useMutation();
 
     if (action.type === "SubmitForm") {
@@ -55,7 +57,12 @@ export function ActionModal({instanceId, action, onClose, previousVersion}: Prop
                             name: action.name,
                             type: action.type,
                         });
-                        if (!result.error) onClose();
+                        if (result.error) return;
+                        const payload = result.data;
+                        if (payload?.createdInstance) {
+                            navigate(`/instance/${payload.createdInstance.id}`);
+                        }
+                        onClose();
                     }}
                 >
                     {t("common:confirm")}

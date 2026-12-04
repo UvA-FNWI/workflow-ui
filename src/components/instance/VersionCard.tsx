@@ -10,9 +10,15 @@ type Props = {
     version: WorkflowStepVersion;
     instanceId: string;
     isExpandedByDefault?: boolean;
+    documentVersionLabel?: string;
 };
 
-export const VersionCard = ({version, instanceId, isExpandedByDefault}: Props) => {
+export const VersionCard = ({
+    version,
+    instanceId,
+    isExpandedByDefault,
+    documentVersionLabel,
+}: Props) => {
     const {t, l, i18n} = useTranslate("workflow");
 
     return (
@@ -25,7 +31,9 @@ export const VersionCard = ({version, instanceId, isExpandedByDefault}: Props) =
             <Disclosure.Header nested={true}>
                 <div className="flex w-full flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <Heading as="h3" fontType="heading" size={"sm"} className="font-semibold">
-                        {t("version_card.version_nr", {versionNumber: version.versionNumber})}
+                        {documentVersionLabel
+                            ? t("version_card.document_version", {label: documentVersionLabel})
+                            : t("version_card.version_nr", {versionNumber: version.versionNumber})}
                     </Heading>
                     {version.completionTimestamp && (
                         <Text as="span">

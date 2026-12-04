@@ -46,13 +46,17 @@ interface WorkflowProgressBarProps {
 
 /**
  * Flattens the steps array for display purposes:
- * - Steps with sequential children are replaced by their children.
- * - Steps with parallel children (or no children) remain as-is.
+ * - Steps with sequential or parallel children are replaced by their children (recursively).
+ * - Leaf steps remain as-is.
  */
 const flattenSteps = (steps: WorkflowStep[]): WorkflowStep[] =>
-    steps.flatMap((step) =>
-        step.children && step.hierarchyMode === "Sequential" ? step.children : [step],
-    );
+    steps.flatMap((step) => {
+        if (!step.children?.length) return [step];
+        if (step.hierarchyMode === "Sequential" || step.hierarchyMode === "Parallel") {
+            return flattenSteps(step.children);
+        }
+        return [step];
+    });
 
 /** True if `currentStep` is this step or any descendant, at any depth. */
 const containsStep = (step: WorkflowStep, currentStep: string): boolean =>
@@ -217,10 +221,17 @@ const CurrentStepLabel = ({position, label}: {position: number; label: string}) 
 export const WorkflowProgressBar = ({steps, currentStep}: WorkflowProgressBarProps) => {
     const {l, t, i18n} = useTranslate("workflow");
     const displaySteps = flattenSteps(steps);
-    const currentGroup = steps.find(
-        (step) => step.id === currentStep && step.hierarchyMode === "Sequential",
-    );
-    const currentChild = currentGroup?.children?.find((child) => !child.dateCompleted);
+    const currentGroup = steps.find((step) => {
+        if (step.id !== currentStep) {
+            return step.children?.some((child) => containsStep(child, currentStep)) ?? false;
+        }
+        return step.hierarchyMode === "Sequential" || step.hierarchyMode === "Parallel";
+    });
+    const currentChild =
+        currentGroup?.hierarchyMode === "Sequential"
+            ? currentGroup.children?.find((child) => !child.dateCompleted)
+            : (currentGroup?.children?.find((child) => child.id === currentStep) ??
+              currentGroup?.children?.find((child) => !child.dateCompleted));
     const currentStepIndex = getCurrentStepIndex(displaySteps, currentChild?.id ?? currentStep);
     const currentMarker = displaySteps[currentStepIndex];
     const isComplete = currentStep === "";

@@ -23,6 +23,7 @@
     "read_only_description": "Alle eigenschappen van deze instantie. Je kunt ze alleen bekijken.",
     "title": "Gegevens"
   },
+  "app_name": "Workflow",
   "are_you_sure": "Weet je het zeker?",
   "cancel": "Annuleren",
   "change_selection": "Wijzig keuze",
@@ -89,6 +90,7 @@
   },
   "home": "Home",
   "home_search": {
+    "back_to_overview": "Terug naar overzicht",
     "empty": "Geen personen of workflows gevonden.",
     "error": "Zoeken naar personen is mislukt. Probeer het opnieuw.",
     "label": "Zoek personen en workflows",
@@ -133,10 +135,25 @@
       "summary_open_one": "{{count}} open",
       "summary_open_other": "{{count}} open"
     },
+    "actions": {
+      "title": "Acties"
+    },
+    "export": {
+      "description": "Download opgeslagen antwoorden van dit dossier. Niet-opgeslagen wijzigingen in open formulieren worden niet meegenomen.",
+      "pdf": "Exporteer PDF",
+      "pdf_error": "PDF exporteren is mislukt. Probeer het opnieuw.",
+      "pdf_forbidden": "Je hebt geen rechten om dit dossier te exporteren.",
+      "title": "Exporteren"
+    },
+    "parent": "Terug naar bovenliggend dossier",
     "shared_loading": "Gedeeld werk laden…",
     "shared_restricted": "Je hebt geen toestemming om dit gedeelde werk te bekijken.",
     "shared_step": "Gedeelde stap",
     "shared_unavailable": "Gedeeld werk is niet beschikbaar. Controleer de gekoppelde instantie.",
+    "subject": {
+      "description": "Deze workflow hoort bij het bovenliggende dossier hieronder.",
+      "title": "Bovenliggende workflow"
+    },
     "summary": {
       "change_version": "Versie {{version}}",
       "change_version_in_progress": "Versie {{version}} (in behandeling)",
@@ -160,7 +177,11 @@
       "view_changes": "Wijzigingen bekijken"
     },
     "unauthorized_submission": "Je hebt geen rechten om dit in te zien",
-    "workflowInstance": "Workflow"
+    "workflowInstance": "Workflow",
+    "related_assessments": {
+      "create": "Nieuwe gerelateerde beoordeling",
+      "title": "Gerelateerde beoordelingen"
+    }
   },
   "make_a_choice": "Maak een keuze",
   "migrations": {
@@ -186,10 +207,12 @@
   "next": "Volgende",
   "optional": "* Niet verplicht",
   "overview": {
-    "choose_course_title": "Kies je vak",
-    "coordinator_view": "Alle vakken",
+    "coordinator_view": "Coördinatorweergave",
+    "hub_title": "Registers",
     "load_error": "De startpagina kon niet worden geladen. Probeer het later opnieuw.",
-    "personal_view": "Mijn overzicht"
+    "no_access": "Je hebt geen toegang tot registers.",
+    "page_title": "Overzicht",
+    "personal_view": "Persoonlijke weergave"
   },
   "previous": "Vorige",
   "progress": {
@@ -219,6 +242,7 @@
   },
   "search_and_select": {
     "add_new": "Voeg toe",
+    "directory_unavailable": "De directory is niet beschikbaar. Probeer het opnieuw.",
     "no_results": "Geen resultaten gevonden",
     "search_hint": "Typ om te zoeken",
     "search_placeholder": "Zoeken..."
@@ -270,6 +294,7 @@
     "title": "Actie ongedaan maken"
   },
   "user_picker": {
+    "directory_unavailable": "De gebruikersdirectory is niet beschikbaar. Probeer het opnieuw.",
     "no_results": "Geen medewerkers gevonden",
     "not_in_list": "Niet in lijst",
     "search_hint_one": "Zoek een medewerker",
@@ -283,7 +308,20 @@
     "email": "Vul een geldig e-mailadres in",
     "phone": "Vul een geldig telefoonnummer in"
   },
+  "document_versions": {
+    "title": "Documentversies",
+    "working_heading": "Huidig werkexemplaar",
+    "working_label": "Label {{label}}",
+    "working_unchanged_since_release": "(ongewijzigd sinds vrijgave {{label}}; bewerkingen na vrijgave verhogen het minor-versienummer)",
+    "status": "Status",
+    "released_heading": "Vrijgegeven versies",
+    "released_version": "Vrijgave {{label}}",
+    "release_reason": "Reden van vrijgave",
+    "loading_approver": "Goedkeurder laden…",
+    "releases_unavailable": "Vrijgavedetails zijn niet uit dit dossier geladen. Gebruik Geschiedenis voor het auditspoor, of open Vrijgave & goedkeuring voor een nieuwe vrijgave."
+  },
   "version_card": {
+    "document_version": "Documentversie {{label}}",
     "no_answer": "Geen antwoord gegeven",
     "version_nr": "Versie {{versionNumber}}"
   }

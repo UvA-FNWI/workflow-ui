@@ -23,6 +23,7 @@ type ScreenTableToolbarProps = {
     filterValues?: ColumnFilterValues;
     onFilterChange?: (name: string, value: string[]) => void;
     onClearFilters?: () => void;
+    parentId?: string;
 };
 
 export const ScreenTableToolbar = ({
@@ -38,6 +39,7 @@ export const ScreenTableToolbar = ({
     filterValues = {},
     onFilterChange = () => {},
     onClearFilters = () => {},
+    parentId,
 }: ScreenTableToolbarProps) => {
     const {t, l} = useTranslate("screens");
     const [isImportModalOpen, setIsImportModalOpen] = useState(false);
@@ -47,7 +49,7 @@ export const ScreenTableToolbar = ({
     const [createInstance, {isLoading: isCreating}] = useCreateInstanceMutation();
 
     const handleCreate = async () => {
-        const result = await createInstance({workflowDefinition});
+        const result = await createInstance({workflowDefinition, parentId});
         if (result.data) {
             navigate(`/instance/${result.data.id}`);
         }

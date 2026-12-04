@@ -1,6 +1,6 @@
 import {createMemoryRouter, RouterProvider, useOutletContext} from "react-router";
 
-import {act, cleanup, fireEvent, render, screen} from "@testing-library/react";
+import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, beforeEach, expect, it, vi} from "vitest";
 
 import {HomeLayout, type HomeLayoutContext} from "../HomeLayout";
@@ -28,8 +28,17 @@ vi.mock("~/store/store", () => ({
         select({homeNavigation}),
 }));
 
-const project = {name: "project", screens: ["overview", "other"]};
-const thesis = {name: "thesis", screens: ["overview"]};
+const workflowScreen = (name: string, index = 0) => ({
+    name,
+    title: null,
+    description: null,
+    index,
+});
+const project = {
+    name: "project",
+    screens: [workflowScreen("overview"), workflowScreen("other", 1)],
+};
+const thesis = {name: "thesis", screens: [workflowScreen("overview")]};
 const personal = {
     person: {
         id: "user-1",
@@ -100,7 +109,7 @@ afterEach(() => {
 it.each(["definitions", "personal"])("waits for %s before rendering the outlet", (query) => {
     const pendingQuery = query === "definitions" ? getDefinitions : getPersonal;
     pendingQuery.mockReturnValue({isLoading: true, isError: false});
-    const {container, unmount} = renderHome();
+    const {container, unmount} = renderHome("/");
 
     expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument();
     expect(screen.queryByText("Home content")).not.toBeInTheDocument();
@@ -112,7 +121,7 @@ it.each(["definitions", "personal"])("waits for %s before rendering the outlet",
         isError: false,
     });
     unmount();
-    const loaded = renderHome();
+    const loaded = renderHome("/");
 
     expect(loaded.container.querySelector('[aria-busy="true"]')).not.toBeInTheDocument();
     expect(screen.getByText("Home content")).toBeInTheDocument();
@@ -134,7 +143,7 @@ it.each(["definitions", "personal"])("does not stay loading when %s fails", (que
 it("keeps the outlet visible during background refetches", () => {
     getDefinitions.mockReturnValue({data: [project], isError: false, isFetching: true});
     getPersonal.mockReturnValue({data: personal, isLoading: false, isFetching: true});
-    const {container} = renderHome();
+    const {container} = renderHome("/");
 
     expect(container.querySelector('[aria-busy="true"]')).not.toBeInTheDocument();
     expect(screen.getByRole("button", {name: "Personal"})).toBeInTheDocument();
@@ -143,7 +152,7 @@ it("keeps the outlet visible during background refetches", () => {
 // Home remains available to anyone with coordinator screens.
 it.each([
     {definitions: [], target: "/personal"},
-    {definitions: [{name: "project", screens: []}], target: "/personal"},
+    {definitions: [{name: "project", screens: [] as {name: string}[]}], target: "/personal"},
     {definitions: [project], target: "/"},
     {definitions: [project, thesis], target: "/"},
 ])("routes home to $target for the available workflows", async ({definitions, target}) => {
@@ -160,13 +169,25 @@ it.each([
 
 // Switching roles only makes sense when the user has both coordinator screens and personal roles.
 it.each([
-    {screens: ["overview"], roles: personal.roles, visible: true},
+    {screens: [workflowScreen("overview")], roles: personal.roles, visible: true},
     {screens: [], roles: personal.roles, visible: false},
-    {screens: ["overview"], roles: [], visible: false},
+    {screens: [workflowScreen("overview")], roles: [], visible: false},
 ])("shows role tabs only when both views are available ($visible)", ({screens, roles, visible}) => {
     getDefinitions.mockReturnValue({data: [{...project, screens}], isError: false});
     getPersonal.mockReturnValue({data: {...personal, roles}, isLoading: false});
-    renderHome();
+    renderHome("/");
+
+    expect(screen.queryByRole("button", {name: "Personal"}) !== null).toBe(visible);
+});
+
+it.each([
+    {path: "/", visible: true},
+    {path: "/personal", visible: true},
+    {path: "/screens/project/overview", visible: false},
+])("shows role tabs on hub routes only when both views exist ($path)", ({path, visible}) => {
+    getDefinitions.mockReturnValue({data: [project, thesis], isError: false});
+    getPersonal.mockReturnValue({data: personal, isLoading: false});
+    renderHome(path);
 
     expect(screen.queryByRole("button", {name: "Personal"}) !== null).toBe(visible);
 });
@@ -202,25 +223,17 @@ it.each([
     expect(screen.getByText("Active tab: 1")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", {name: "Coordinator"}));
 
-    expect(await screen.findByText("Active tab: 0")).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(target);
     expect(router.state.location.search).toBe("?version=2026");
 });
 
-// Selecting a role tab stays on the current screen and persists independently for each screen.
-it("remembers tab selections separately for each screen", async () => {
-    const {router, unmount} = renderHome();
+it("remembers hub tab selections in localStorage", () => {
+    getDefinitions.mockReturnValue({data: [project, thesis], isError: false});
+    const {unmount} = renderHome("/");
     fireEvent.click(screen.getByRole("button", {name: "Personal"}));
     expect(screen.getByText("Active tab: 1")).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe("/screens/project/overview");
 
-    await act(() => router.navigate("/screens/project/other"));
-    expect(screen.getByText("Active tab: 0")).toBeInTheDocument();
-    await act(() => router.navigate("/screens/project/overview"));
-    expect(screen.getByText("Active tab: 1")).toBeInTheDocument();
-
-    // Remounting simulates returning to the app with the selection retained in localStorage.
     unmount();
-    renderHome();
+    renderHome("/");
     expect(screen.getByText("Active tab: 1")).toBeInTheDocument();
 });

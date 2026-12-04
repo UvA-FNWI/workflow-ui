@@ -87,6 +87,8 @@ const makeInstance = (step: WorkflowStep, actions: Action[] = []): WorkflowInsta
         name: "Project",
         title: null,
         titlePlural: {en: "Projects", nl: "Projecten"},
+        description: null,
+        icon: null,
         index: null,
         isAlwaysVisible: true,
         inheritsFrom: null,
@@ -203,6 +205,47 @@ it("preserves completed step content without a deadline warning", () => {
 
     expect(screen.getByTestId("step-content")).toBeInTheDocument();
     expect(screen.queryByText("status.deadline_passed")).not.toBeInTheDocument();
+});
+
+it("keeps a completed step expanded when a later step is current and has submission history", () => {
+    const assignment = makeStep({
+        id: "Assignment",
+        title: {en: "Assignment", nl: "Toewijzing"},
+        dateCompleted: "2026-01-01T00:00:00Z",
+        hasSubmission: true,
+        expectsSubmission: false,
+        submissions: [
+            {
+                id: "assignment-submission",
+                dateSubmitted: "2026-01-01T00:00:00Z",
+                form: {
+                    name: "Assignment",
+                    title: {en: "Assignment", nl: "Toewijzing"},
+                    layout: "Normal",
+                    pages: [],
+                    step: "Assignment",
+                },
+                answers: [],
+                permissions: [],
+            },
+        ],
+    });
+    const active = makeStep({
+        id: "Active",
+        title: {en: "Active", nl: "Actief"},
+        expectsSubmission: false,
+    });
+    const instance = makeInstance(assignment);
+    instance.currentStep = active.id;
+    instance.steps = [assignment, active];
+
+    render(<StepCard step={assignment} instance={instance} />);
+
+    expect(screen.getByRole("button", {name: /Assignment/})).toHaveAttribute(
+        "aria-expanded",
+        "true",
+    );
+    expect(screen.getByTestId("step-content-Assignment")).toBeInTheDocument();
 });
 
 it("shows the default message when the backend reports closure without custom text", () => {

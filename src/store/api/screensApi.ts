@@ -16,12 +16,17 @@ function bulkActionRequest({
 
 export const screensApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
-        getScreen: builder.query<ScreenData, {workflowDefinition: string; screenName: string}>({
-            query: ({workflowDefinition, screenName}) =>
-                `/Screens/${workflowDefinition}/${screenName}`,
-            keepUnusedDataFor: 0, // // This is necessary to prevent stale data in the screens
-            providesTags: (_result, _error, {workflowDefinition, screenName}) => [
-                {type: "Screen", id: `${workflowDefinition}-${screenName}`},
+        getScreen: builder.query<
+            ScreenData,
+            {workflowDefinition: string; screenName: string; parentId?: string}
+        >({
+            query: ({workflowDefinition, screenName, parentId}) => ({
+                url: `/Screens/${workflowDefinition}/${screenName}`,
+                params: parentId ? {parentId} : undefined,
+            }),
+            keepUnusedDataFor: 0,
+            providesTags: (_result, _error, {workflowDefinition, screenName, parentId}) => [
+                {type: "Screen", id: `${workflowDefinition}-${screenName}-${parentId ?? "all"}`},
             ],
         }),
         previewBulkAction: builder.query<BulkActionResult, BulkActionParams>({
@@ -33,9 +38,8 @@ export const screensApi = baseApi.injectEndpoints({
         }),
         executeBulkAction: builder.mutation<BulkActionResult, BulkActionParams>({
             query: bulkActionRequest,
-            // Refresh once per batch, including uncertain outcomes. Never dispatch per-instance UI effects.
-            invalidatesTags: (_result, _error, {workflowDefinition, screenName, instanceIds}) => [
-                {type: "Screen", id: `${workflowDefinition}-${screenName}`},
+            invalidatesTags: (_result, _error, {instanceIds}) => [
+                "Screen",
                 "Instance",
                 ...instanceIds.map((id) => ({type: "InstanceActions" as const, id})),
                 "Submission",

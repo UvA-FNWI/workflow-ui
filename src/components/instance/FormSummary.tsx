@@ -14,6 +14,8 @@ type Props = {
     collapseAnswers?: boolean;
     showMessages?: boolean;
     messageUi?: MessageUiSettings;
+    /** When false, summary is read-only even if Edit is allowed (use step Submit action instead). */
+    allowInlineEdit?: boolean;
 };
 
 export const FormSummary = ({
@@ -22,12 +24,16 @@ export const FormSummary = ({
     onEditPage,
     showMessages = true,
     messageUi,
+    allowInlineEdit = true,
 }: Props) => {
     const {l} = useTranslate("workflow");
 
     // Only form-scoped Edit counts: the instance-level permission is form-less (property editing only)
     // and the backend rejects answer edits based on it. See Action.MatchesForm.
-    const canEdit = submission.permissions.includes("Edit") && submission.dateSubmitted != null;
+    const canEdit =
+        allowInlineEdit &&
+        submission.permissions.includes("Edit") &&
+        submission.dateSubmitted != null;
 
     const pages = submission.form.pages.filter((p) => p.isInCurrentForm && p.isActive);
 

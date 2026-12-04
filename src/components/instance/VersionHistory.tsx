@@ -2,16 +2,23 @@ import {Separator} from "@uva-fnwi/datanose-ui";
 
 import {VersionCard} from "~/components/instance/VersionCard.tsx";
 import type {WorkflowStepVersion} from "~/store/api/types/instances.ts";
+import {sortStepVersionsByNumber} from "~/utils/stepVersions.ts";
 import {hasSubmissionContent} from "~/utils/submissionUtils.ts";
 
 type Props = {
     versions: WorkflowStepVersion[];
     instanceId: string;
     defaultExpandFirst: boolean;
+    documentVersionForAttempt?: (attemptNumber: number) => string | undefined;
 };
 
-export const VersionHistory = ({versions, instanceId, defaultExpandFirst}: Props) => {
-    const visibleVersions = versions.filter((version) =>
+export const VersionHistory = ({
+    versions,
+    instanceId,
+    defaultExpandFirst,
+    documentVersionForAttempt,
+}: Props) => {
+    const visibleVersions = sortStepVersionsByNumber(versions).filter((version) =>
         version.submissions.some(hasSubmissionContent),
     );
     if (visibleVersions.length === 0) return null;
@@ -24,7 +31,10 @@ export const VersionHistory = ({versions, instanceId, defaultExpandFirst}: Props
                     <VersionCard
                         version={v}
                         instanceId={instanceId}
-                        isExpandedByDefault={defaultExpandFirst && index === 0}
+                        isExpandedByDefault={
+                            defaultExpandFirst && index === visibleVersions.length - 1
+                        }
+                        documentVersionLabel={documentVersionForAttempt?.(v.versionNumber)}
                     />
                     {index === arr.length - 1 && <Separator />}
                 </div>

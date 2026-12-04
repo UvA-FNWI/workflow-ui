@@ -11,15 +11,20 @@ import {useAppSelector} from "~/store/store";
 import {actionIntentToButtonProps} from "~/utils/actionIntentToButtonProps";
 
 interface InstanceHeaderProps {
+    /** Resolved dossier title from the API (preferred for Subject / IB&P). */
+    instanceTitle?: string | null;
     courseName?: LocalString | string | null;
     instanceId?: string;
+    parentId?: string | null;
     pinnedActions?: Action[];
     isLoading: boolean;
 }
 
 export function InstanceHeader({
+    instanceTitle,
     courseName,
     instanceId,
+    parentId,
     pinnedActions = [],
     isLoading,
 }: InstanceHeaderProps) {
@@ -29,15 +34,23 @@ export function InstanceHeader({
     const homePath = useAppSelector((state) => state.homeNavigation.homePath);
 
     const displayTitle =
+        instanceTitle?.trim() ||
         (typeof courseName === "string" ? courseName : l(courseName)) ||
         t("instance.workflowInstance");
+
+    const backTo = parentId ? `/instance/${parentId}` : homePath;
+    const backLabel = parentId
+        ? t("instance.parent")
+        : homePath === "/"
+          ? t("home")
+          : t("admin_data.back_to_overview");
 
     return (
         <>
             <PageHeader
                 title={displayTitle}
-                backLabel={homePath === "/" ? t("home") : t("admin_data.back_to_overview")}
-                backTo={homePath}
+                backLabel={backLabel}
+                backTo={backTo}
                 isLoading={isLoading}
                 actions={
                     instanceId &&
