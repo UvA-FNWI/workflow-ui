@@ -15,14 +15,22 @@ import {
 import i18n from "i18next";
 
 import {AnswerChangesModal} from "~/components/instance/AnswerChangesModal.tsx";
+import {ApplicationHistoryGrouped} from "~/components/instance/ApplicationHistoryGrouped.tsx";
 import {DataTable} from "~/components/Table";
 import {useTranslate} from "~/hooks/useTranslate";
 import {instancesEndpoints} from "~/store/api/instancesApi.ts";
 import type {InstanceHistoryItem, WorkflowInstance} from "~/store/api/types/instances.ts";
-import {filterApplicationHistory} from "~/utils/applicationHistory.ts";
+import {
+    type ApplicationHistoryRow,
+    filterApplicationHistory,
+    groupApplicationHistory,
+} from "~/utils/applicationHistory.ts";
+import {collectReleasedDocumentVersions} from "~/utils/documentVersions.ts";
+import {instanceUsesDocumentVersionHistory} from "~/utils/documentVersionsConfig.ts";
 import {formatDateShort, formatDateTimeShort} from "~/utils/formatDate.ts";
+import {matchReleaseApprovers} from "~/utils/releaseApprovers.ts";
 
-const columnHelper = createColumnHelper<InstanceHistoryItem>();
+const columnHelper = createColumnHelper<ApplicationHistoryRow>();
 
 interface HistoryCardProps {
     instanceId: string;
@@ -44,9 +52,21 @@ export function HistoryCard({instanceId, instance}: HistoryCardProps) {
         item.type === "Property" || item.type === "Undo";
 
     const rows = useMemo(
-        () => (instance && data ? filterApplicationHistory(instance, data) : (data ?? [])),
+        () =>
+            instance && data
+                ? filterApplicationHistory(instance, data)
+                : ((data ?? []) as ApplicationHistoryRow[]),
         [data, instance],
     );
+
+    const useGroupedHistory = instance != null && instanceUsesDocumentVersionHistory(instance);
+
+    const groupedHistory = useMemo(() => {
+        if (!instance || !useGroupedHistory) return [];
+        const releases = collectReleasedDocumentVersions(instance);
+        const approvers = matchReleaseApprovers(releases, data);
+        return groupApplicationHistory(instance, rows, approvers);
+    }, [instance, useGroupedHistory, rows, data]);
 
     const columns = useMemo(
         () => [
@@ -112,6 +132,11 @@ export function HistoryCard({instanceId, instance}: HistoryCardProps) {
                                 <Skeleton className="h-6" />
                                 <Skeleton className="h-6" />
                             </div>
+                        ) : useGroupedHistory ? (
+                            <ApplicationHistoryGrouped
+                                groups={groupedHistory}
+                                onSelectItem={setSelectedItem}
+                            />
                         ) : (
                             <DataTable
                                 data={rows}

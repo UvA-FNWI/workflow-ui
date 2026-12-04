@@ -27,6 +27,9 @@ export function getStringField(
     if (typeof value === "string") {
         return value;
     }
+    if (typeof value === "number" || typeof value === "boolean") {
+        return String(value);
+    }
     if (value !== undefined && value !== null) {
         console.warn(`Expected string for field "${key}", got ${typeof value}`);
     }

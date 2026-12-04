@@ -8,7 +8,7 @@ export function isApplicationWorkflow(instance: WorkflowInstance): boolean {
     return instance.workflowDefinition.name === "Application";
 }
 
-/** Release gate steps are engine-only; actions and register sit in InstanceActionsCard. */
+/** Release gate steps are engine-only; register sits in InstanceActionsCard; actions/export in header. */
 export function filterApplicationContentSteps(
     instance: WorkflowInstance,
     steps: WorkflowStep[],

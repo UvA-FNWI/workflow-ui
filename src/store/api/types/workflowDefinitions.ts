@@ -10,6 +10,24 @@ export type WorkflowScreen = {
     group?: string;
 };
 
+export type DocumentVersionsSettings = {
+    enabled: boolean;
+    releaseStep: string;
+    releaseForm: string;
+    releaseReasonQuestion: string;
+    releaseLogProperty: string;
+    releaseRegisterProperty?: string;
+    versionLabelProperty: string;
+    releasedMajorProperty: string;
+    workingMinorProperty: string;
+    statusBadgeProperty: string;
+    approvedStatusValue: string;
+    releasedEvent: string;
+    historyHiddenProperties: string[];
+    historyHideBareEvents: string[];
+    historyHideFormSubmissions: string[];
+};
+
 export type WorkflowDefinition = {
     name: string;
     title: LocalString | null;
@@ -35,4 +53,5 @@ export type WorkflowDefinition = {
         maxReplyDepth?: number | null;
         callout?: Callout | null;
     };
+    documentVersions?: DocumentVersionsSettings | null;
 };

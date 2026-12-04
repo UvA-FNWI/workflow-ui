@@ -3,10 +3,11 @@ import {useState} from "react";
 import {Button} from "@uva-fnwi/datanose-ui";
 
 import {ActionModal} from "~/components/instance/ActionModal";
-import {HighlightedFields} from "~/components/instance/HighlightedFields.tsx";
+import {InstanceHeaderDescription} from "~/components/instance/InstanceHeaderDescription.tsx";
 import {PageHeader} from "~/components/PageHeader";
+import {useExportInstancePdf} from "~/hooks/useExportInstancePdf.ts";
 import {type LocalString, useTranslate} from "~/hooks/useTranslate";
-import type {Action} from "~/store/api/types/instances";
+import type {Action, WorkflowInstance} from "~/store/api/types/instances";
 import {useAppSelector} from "~/store/store";
 import {actionIntentToButtonProps} from "~/utils/actionIntentToButtonProps";
 
@@ -17,6 +18,10 @@ interface InstanceHeaderProps {
     instanceId?: string;
     parentId?: string | null;
     pinnedActions?: Action[];
+    /** When set, show IB&P document version lines under highlighted fields. */
+    applicationInstance?: WorkflowInstance;
+    /** Full instance for export action in the header (IB&P and others with PDF export). */
+    instance?: WorkflowInstance;
     isLoading: boolean;
 }
 
@@ -26,9 +31,16 @@ export function InstanceHeader({
     instanceId,
     parentId,
     pinnedActions = [],
+    applicationInstance,
+    instance,
     isLoading,
 }: InstanceHeaderProps) {
     const {t, l} = useTranslate("workflow");
+    const {
+        enabled: canExportPdf,
+        isLoading: exportLoading,
+        exportPdfFile,
+    } = useExportInstancePdf(instance);
     const [activeActionId, setActiveActionId] = useState<string | null>(null);
     const activeAction = pinnedActions.find((action) => action.id === activeActionId) ?? null;
     const homePath = useAppSelector((state) => state.homeNavigation.homePath);
@@ -54,7 +66,7 @@ export function InstanceHeader({
                 isLoading={isLoading}
                 actions={
                     instanceId &&
-                    pinnedActions.length > 0 && (
+                    (pinnedActions.length > 0 || canExportPdf) && (
                         <div className="flex flex-wrap gap-2">
                             {pinnedActions.map((action) => (
                                 <Button
@@ -65,10 +77,24 @@ export function InstanceHeader({
                                     {l(action.title)}
                                 </Button>
                             ))}
+                            {canExportPdf && (
+                                <Button
+                                    intent="secondary"
+                                    onClick={exportPdfFile}
+                                    isDisabled={exportLoading}
+                                >
+                                    {t("instance.export.pdf")}
+                                </Button>
+                            )}
                         </div>
                     )
                 }
-                description={<HighlightedFields instanceId={instanceId} />}
+                description={
+                    <InstanceHeaderDescription
+                        instanceId={instanceId}
+                        applicationInstance={applicationInstance}
+                    />
+                }
             />
             {instanceId && activeAction && (
                 <ActionModal

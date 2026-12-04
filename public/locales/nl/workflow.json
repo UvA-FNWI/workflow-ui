@@ -94,7 +94,18 @@
   "form_load_failed": "Het formulier kon niet worden geladen. Probeer het opnieuw.",
   "history": {
     "by": "Door",
+    "document_version": "Documentversie",
     "empty": "Er is nog geen geschiedenis",
+    "group_draft": "Vóór eerste vrijgave",
+    "group_entry_count_one": "{{count}} regel",
+    "group_entry_count_other": "{{count}} regels",
+    "group_released": "Vrijgegeven {{version}}",
+    "group_released_at": "Vrijgegeven {{date}}",
+    "group_released_at_label": "Vrijgegeven",
+    "group_released_by": "Door {{name}}",
+    "group_release_note_missing": "Er is geen vrijgavenotitie vastgelegd voor deze versie.",
+    "group_working": "Werkversie {{version}}",
+    "group_working_unknown": "Werkversie",
     "status": "Status",
     "title": "Geschiedenis",
     "undo_reason_empty": "Er is geen reden voor ongedaan maken opgegeven"
@@ -116,9 +127,6 @@
     "workflows": "Workflows"
   },
   "instance": {
-    "actions": {
-      "title": "Acties"
-    },
     "calculations": {
       "average_grade": "Gem. cijfer [{{page}}]:",
       "calculated_grade": "Berekend cijfer: ",
@@ -126,6 +134,11 @@
       "grading_incomplete": "Beoordeling nog niet volledig"
     },
     "deadline_passed": "De deadline is verstreken. Je kunt dit formulier niet meer indienen.",
+    "document": {
+      "latest_release": "Laatste vrijgave: {{version}}",
+      "working_copy": "Werkversie: {{version}}",
+      "working_unchanged": "Werkversie is gelijk aan laatste vrijgave"
+    },
     "empty_step": "Er is nog niets ingeleverd.",
     "export": {
       "description": "Download opgeslagen antwoorden van dit dossier. Niet-opgeslagen wijzigingen in open formulieren worden niet meegenomen.",

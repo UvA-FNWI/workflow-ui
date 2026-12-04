@@ -94,7 +94,18 @@
   "form_load_failed": "The form could not be loaded. Please try again.",
   "history": {
     "by": "By",
+    "document_version": "Document version",
     "empty": "There is no history yet",
+    "group_draft": "Before first release",
+    "group_entry_count_one": "{{count}} entry",
+    "group_entry_count_other": "{{count}} entries",
+    "group_released": "Released {{version}}",
+    "group_released_at": "Released {{date}}",
+    "group_released_at_label": "Released",
+    "group_released_by": "By {{name}}",
+    "group_release_note_missing": "No release note was recorded for this version.",
+    "group_working": "Working copy {{version}}",
+    "group_working_unknown": "Working copy",
     "status": "Status",
     "title": "History",
     "undo_reason_empty": "There is no reason provided for this undo action"
@@ -116,9 +127,6 @@
     "workflows": "Workflows"
   },
   "instance": {
-    "actions": {
-      "title": "Actions"
-    },
     "calculations": {
       "average_grade": "Avg. grade [{{page}}]:",
       "calculated_grade": "Calculated grade: ",
@@ -126,6 +134,11 @@
       "grading_incomplete": "Grading not yet complete"
     },
     "deadline_passed": "The deadline has passed. You can no longer submit this form.",
+    "document": {
+      "latest_release": "Latest release: {{version}}",
+      "working_copy": "Working copy: {{version}}",
+      "working_unchanged": "Working copy matches latest release"
+    },
     "empty_step": "Nothing has been submitted yet.",
     "export": {
       "description": "Downloads saved answers from this dossier. Unsaved changes in open forms are not included.",

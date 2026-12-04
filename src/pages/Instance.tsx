@@ -67,11 +67,11 @@ function Instance() {
                 courseName={courseName}
                 instanceId={id}
                 parentId={isFunctionAssignment ? null : instance?.parentId}
-                pinnedActions={
-                    instance && isApplicationWorkflow(instance)
-                        ? []
-                        : (instance?.pinnedActions ?? [])
+                pinnedActions={instance?.pinnedActions ?? []}
+                applicationInstance={
+                    instance && isApplicationWorkflow(instance) ? instance : undefined
                 }
+                instance={instance}
                 isLoading={isLoading}
             />
             <Grid>
