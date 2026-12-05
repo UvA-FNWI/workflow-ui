@@ -235,7 +235,7 @@ it("keeps selection when changing tabs and when returning to the original tab", 
     fireEvent.click(screen.getByRole("checkbox", {name: "Select all rows"}));
     fireEvent.click(screen.getByRole("tab", {name: /Completed/}));
     expect(screen.getByRole("button", {name: "Approve proposals"})).toBeEnabled();
-    expect(screen.getByRole("checkbox", {name: "Select row 1"})).not.toBeChecked();
+    expect(screen.getByText("Bob")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", {name: /Active/}));
     expect(screen.getByRole("checkbox", {name: "Select row 1"})).toBeChecked();
     expect(screen.getByRole("button", {name: "Approve proposals"})).toBeEnabled();

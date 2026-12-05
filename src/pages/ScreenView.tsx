@@ -49,6 +49,7 @@ const ScreenContent = () => {
     const [bulkSelection, setBulkSelection] = useState<{
         action: BulkAction;
         rows: ScreenRow[];
+        hiddenSelectedCount: number;
     } | null>(null);
     const {activeIndex: activeTab, onTabChange: setActiveTab} = useTabsWithLocalStorage({
         tabs: screen?.groups?.map((group) => group.name) ?? [],
@@ -61,23 +62,26 @@ const ScreenContent = () => {
 
     const rows = screen?.groups?.[activeTab]?.rows ?? screen?.rows ?? [];
     const bulkActions = screen?.bulkActions ?? [];
-    const selectedRows = filterScreenRows(
-        screen?.columns ?? [],
-        rows,
-        search,
-        i18n.language,
-    ).filter((row) => rowSelection[row.id]);
+    const columns = screen?.columns ?? [];
+    const allScreenRows = screen?.groups?.length
+        ? screen.groups.flatMap((group) => group.rows)
+        : (screen?.rows ?? []);
+    const allSelectedRows = allScreenRows.filter((row) => rowSelection[row.id]);
+    const visibleRowIds = new Set(
+        filterScreenRows(columns, rows, search, {}, i18n.language).map((row) => row.id),
+    );
+    const hiddenSelectedCount = allSelectedRows.filter((row) => !visibleRowIds.has(row.id)).length;
     const toolbarBulkProps = {
         bulkActions,
-        selectedCount: selectedRows.length,
-        onBulkAction: (action: BulkAction) => setBulkSelection({action, rows: selectedRows}),
+        selectedCount: allSelectedRows.length,
+        onBulkAction: (action: BulkAction) =>
+            setBulkSelection({action, rows: allSelectedRows, hiddenSelectedCount}),
     };
     const selectionProps = bulkActions.length
         ? {rowSelection, onRowSelectionChange: setRowSelection}
         : {};
     const changeSearch = (value: string) => {
         setSearch(value);
-        setRowSelection({});
     };
 
     if (!screen || !workflowDefinition || !screenName) {
@@ -111,7 +115,6 @@ const ScreenContent = () => {
                         activeIndex={activeTab}
                         onTabChange={(index) => {
                             setActiveTab(index);
-                            setRowSelection({});
                         }}
                     >
                         <TabList>
@@ -159,6 +162,7 @@ const ScreenContent = () => {
                     action={bulkSelection.action}
                     columns={screen.columns}
                     rows={bulkSelection.rows}
+                    hiddenSelectedCount={bulkSelection.hiddenSelectedCount}
                     onClose={() => setBulkSelection(null)}
                     onComplete={() => setRowSelection({})}
                 />
