@@ -255,31 +255,36 @@ it("keeps the committed search view until typing pauses", async () => {
 });
 
 it("searches from home and restores the query after opening a person", async () => {
+    vi.useFakeTimers();
     const router = await renderHome("/?version=pilot");
     const input = screen.getByRole("textbox", {name: workflow.home_search.label});
     fireEvent.change(input, {target: {value: "ada@example.com"}});
+    await act(async () => vi.advanceTimersByTime(500));
 
-    const result = await screen.findByRole("link", {name: /Ada Example/});
+    const result = screen.getByRole("link", {name: /Ada Example/});
     expect(search).toHaveBeenLastCalledWith("ada@example.com");
     expect(screen.getByRole("heading", {name: "1 result for “ada@example.com”"})).toBeVisible();
     expect(screen.getByText("Bachelor Thesis")).not.toBeVisible();
-    fireEvent.click(result);
+    await act(async () => fireEvent.click(result));
 
-    expect(await screen.findByRole("heading", {name: "Ada Example"})).toBeVisible();
+    expect(screen.getByRole("heading", {name: "Ada Example"})).toBeVisible();
     expect(getPerson).toHaveBeenLastCalledWith(person.id);
     expect(router.state.location.search).toBe("?version=pilot");
     expect(screen.getByRole("link", {name: person.displayName})).toHaveAttribute(
         "href",
         "/instance/project-1?version=pilot",
     );
-    fireEvent.click(screen.getByRole("link", {name: "Back to search results"}));
+    await act(async () =>
+        fireEvent.click(screen.getByRole("link", {name: "Back to search results"})),
+    );
 
-    const restoredInput = await screen.findByRole("textbox", {name: workflow.home_search.label});
+    const restoredInput = screen.getByRole("textbox", {name: workflow.home_search.label});
     expect(restoredInput).toHaveValue("ada@example.com");
     expect(router.state.location.search).toBe("?version=pilot&search=ada%40example.com");
     expect(screen.getByRole("link", {name: /Ada Example/})).toBeVisible();
     fireEvent.change(restoredInput, {target: {value: ""}});
-    expect(await screen.findByRole("link", {name: /^Bachelor Thesis/})).toBeVisible();
+    await act(async () => vi.advanceTimersByTime(500));
+    expect(screen.getByRole("link", {name: /^Bachelor Thesis/})).toBeVisible();
     expect(router.state.location.search).toBe("?version=pilot");
 });
 
