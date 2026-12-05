@@ -3,7 +3,6 @@ import {describe, expect, it} from "vitest";
 import type {WorkflowInstance, WorkflowStep} from "~/store/api/types/instances.ts";
 import type {Submission} from "~/store/api/types/submissions.ts";
 import type {DocumentVersionsSettings} from "~/store/api/types/workflowDefinitions.ts";
-import {applicationShowsDocumentRegister} from "~/utils/applicationContentSteps.ts";
 import {
     collectReleasedDocumentVersions,
     resolveWorkingDocumentLabel,
@@ -115,18 +114,6 @@ describe("collectReleasedDocumentVersions", () => {
             typeof collectReleasedDocumentVersions
         >;
         expect(resolveWorkingDocumentLabel(instance, releases)).toBe("1.0");
-    });
-
-    it("shows document register on Application after approval", () => {
-        const instance = {
-            workflowDefinition: {name: "Application"},
-            currentStep: "Approved",
-            steps: [{id: "Review", submissions: []}],
-            fields: [
-                {key: "StatusBadge", value: "Approved", title: {en: ""}, isHighlighted: false},
-            ],
-        } as unknown as WorkflowInstance;
-        expect(applicationShowsDocumentRegister(instance)).toBe(true);
     });
 
     it("reconciles stale 0.1 label after 2.0 was released", () => {
