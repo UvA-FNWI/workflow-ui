@@ -10,6 +10,8 @@ import {useVersionedNavigate} from "~/hooks/useVersionedNavigate";
 import {instancesEndpoints} from "~/store/api/instancesApi";
 import type {InstanceSummary} from "~/store/api/types/instances";
 import type {WorkflowDefinition} from "~/store/api/types/workflowDefinitions";
+import {resetHomePath} from "~/store/homeNavigationSlice.ts";
+import {useAppDispatch} from "~/store/store.ts";
 import {formatDateShort} from "~/utils/formatDate";
 
 type WorkflowInstancesPanelProps = {
@@ -21,6 +23,7 @@ export function WorkflowInstancesPanel({definition}: WorkflowInstancesPanelProps
     const {t, l, i18n} = useTranslate("workflow", {keyPrefix: "develop"});
     const toast = useToast();
     const navigate = useVersionedNavigate();
+    const dispatch = useAppDispatch();
     const {
         data: instances,
         isLoading,
@@ -52,6 +55,7 @@ export function WorkflowInstancesPanel({definition}: WorkflowInstancesPanelProps
                 cell: (info) => (
                     <VersionedLink
                         to={`/instance/${info.getValue()}`}
+                        onClick={() => dispatch(resetHomePath())}
                         className="text-red-brand underline hover:opacity-80"
                     >
                         {info.getValue()}
@@ -77,7 +81,7 @@ export function WorkflowInstancesPanel({definition}: WorkflowInstancesPanelProps
                 },
             }),
         ],
-        [t, i18n.language],
+        [t, dispatch, i18n.language],
     );
 
     return (
