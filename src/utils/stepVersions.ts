@@ -8,6 +8,7 @@ import {
     resolveWorkingDocumentLabel,
     workingMatchesLatestRelease,
 } from "~/utils/documentVersions.ts";
+import {instanceUsesDocumentVersionHistory} from "~/utils/documentVersionsConfig.ts";
 import {getNumericField} from "~/utils/fieldUtils.ts";
 import {hasSubmissionContent} from "~/utils/submissionUtils.ts";
 
@@ -40,7 +41,7 @@ export function mergeAssuranceStepVersionsForDisplay(
     step: WorkflowStep,
 ): WorkflowStepVersion[] {
     const merged = mergeStepVersionsForDisplay(step);
-    if (instance.workflowDefinition?.name !== "Application") return merged;
+    if (!instanceUsesDocumentVersionHistory(instance)) return merged;
 
     const releases = collectReleasedDocumentVersions(instance);
     const working = resolveWorkingDocumentLabel(instance, releases);
@@ -53,14 +54,14 @@ export function mergeAssuranceStepVersionsForDisplay(
 }
 
 /**
- * Maps a step attempt number to a document version label on Application assurance tracks.
+ * Maps a step attempt number to a document version label on document-version dossier workflows.
  * Attempt 1 ≙ release 1.0, attempt 2 ≙ 2.0, open attempt ≙ working label (reconciled).
  */
 export function documentLabelForAssuranceStepVersion(
     instance: WorkflowInstance,
     stepVersionNumber: number,
 ): string | undefined {
-    if (instance.workflowDefinition?.name !== "Application") return undefined;
+    if (!instanceUsesDocumentVersionHistory(instance)) return undefined;
     const releases = collectReleasedDocumentVersions(instance);
     const release = releases.find((row) => row.majorVersion === stepVersionNumber);
     if (release) return release.versionLabel;

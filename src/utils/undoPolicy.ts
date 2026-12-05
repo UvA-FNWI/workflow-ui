@@ -1,5 +1,6 @@
 import type {LocalString} from "~/hooks/useTranslate.ts";
-import type {UndoCandidate} from "~/store/api/types/instances.ts";
+import type {UndoCandidate, WorkflowInstance} from "~/store/api/types/instances.ts";
+import {instanceUsesDocumentVersionHistory} from "~/utils/documentVersionsConfig.ts";
 
 function titleText(
     title: LocalString | undefined,
@@ -10,12 +11,12 @@ function titleText(
 
 /** Document releases must not be reversed from the dossier UI (use audit trail only). */
 export function shouldOfferStepUndo(
-    workflowDefinitionName: string,
+    instance: WorkflowInstance,
     stepId: string,
     candidate: UndoCandidate,
     l: (value?: LocalString) => string | undefined,
 ): boolean {
-    if (workflowDefinitionName !== "Application") return true;
+    if (!instanceUsesDocumentVersionHistory(instance)) return true;
     if (stepId === "Review" || stepId === "Approved") return false;
     const source = titleText(candidate.sourceTitle, l);
     if (source.includes("release document") || source.includes("documentversie vrijgeven"))

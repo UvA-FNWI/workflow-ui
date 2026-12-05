@@ -68,7 +68,7 @@ function Instance() {
                 instanceId={id}
                 parentId={isFunctionAssignment ? null : instance?.parentId}
                 pinnedActions={instance?.pinnedActions ?? []}
-                applicationInstance={
+                documentDossierInstance={
                     instance && usesDocumentVersionDossierUx(instance) ? instance : undefined
                 }
                 instance={instance}

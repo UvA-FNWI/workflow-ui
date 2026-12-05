@@ -109,7 +109,7 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
     const [isExpanded, setIsExpanded] = useState(defaultExpanded);
 
     const undoControl = step.undoCandidate &&
-        shouldOfferStepUndo(instance.workflowDefinition.name, step.id, step.undoCandidate, l) && (
+        shouldOfferStepUndo(instance, step.id, step.undoCandidate, l) && (
             <UndoControl
                 candidate={step.undoCandidate}
                 instanceId={instance.id}

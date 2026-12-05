@@ -18,8 +18,8 @@ interface InstanceHeaderProps {
     instanceId?: string;
     parentId?: string | null;
     pinnedActions?: Action[];
-    /** When set, show IB&P document version lines under highlighted fields. */
-    applicationInstance?: WorkflowInstance;
+    /** When set, show document version lines under highlighted fields (YAML `documentVersions`). */
+    documentDossierInstance?: WorkflowInstance;
     /** Full instance for export action in the header (IB&P and others with PDF export). */
     instance?: WorkflowInstance;
     isLoading: boolean;
@@ -31,7 +31,7 @@ export function InstanceHeader({
     instanceId,
     parentId,
     pinnedActions = [],
-    applicationInstance,
+    documentDossierInstance,
     instance,
     isLoading,
 }: InstanceHeaderProps) {
@@ -92,7 +92,7 @@ export function InstanceHeader({
                 description={
                     <InstanceHeaderDescription
                         instanceId={instanceId}
-                        applicationInstance={applicationInstance}
+                        documentDossierInstance={documentDossierInstance}
                     />
                 }
             />

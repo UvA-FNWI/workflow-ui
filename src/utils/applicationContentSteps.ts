@@ -3,6 +3,7 @@ import {collectReleasedDocumentVersions} from "~/utils/documentVersions.ts";
 import {
     instanceUsesDocumentVersionHistory,
     usesDocumentVersionDossierUx,
+    usesLegacyDocumentRegisterWorkflow,
 } from "~/utils/documentVersionsConfig.ts";
 import {getStringField} from "~/utils/fieldUtils.ts";
 
@@ -40,7 +41,7 @@ export function filterApplicationProgressSteps(
 
 export function applicationShowsDocumentRegister(instance: WorkflowInstance): boolean {
     if (instanceUsesDocumentVersionHistory(instance)) return false;
-    if (!isApplicationWorkflow(instance)) return false;
+    if (!usesLegacyDocumentRegisterWorkflow(instance)) return false;
     if (collectReleasedDocumentVersions(instance).length > 0) return true;
     if (getStringField(instance.fields, "StatusBadge") === "Approved") return true;
     const label = getStringField(instance.fields, "DocumentVersionLabel");

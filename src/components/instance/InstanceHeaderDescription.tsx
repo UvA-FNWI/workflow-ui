@@ -12,7 +12,7 @@ import {
 
 type Props = {
     instanceId?: string;
-    applicationInstance?: WorkflowInstance;
+    documentDossierInstance?: WorkflowInstance;
 };
 
 function isMeaningfulFieldValue(value: unknown): boolean {
@@ -31,16 +31,16 @@ function isMeaningfulFieldValue(value: unknown): boolean {
     return text.length > 0 && text !== "—" && text !== "-";
 }
 
-export function InstanceHeaderDescription({instanceId, applicationInstance}: Props) {
+export function InstanceHeaderDescription({instanceId, documentDossierInstance}: Props) {
     const {t, l} = useTranslate("workflow");
     const {data: instance, isLoading} = instancesEndpoints.getInstance.useQuery(instanceId ?? "", {
         skip: !instanceId,
     });
 
-    const resolved = applicationInstance ?? instance;
+    const resolved = documentDossierInstance ?? instance;
 
     if (!instanceId || !resolved) return null;
-    if (isLoading && !applicationInstance) {
+    if (isLoading && !documentDossierInstance) {
         return <LoadingSpinner size="xs" />;
     }
 
@@ -60,9 +60,9 @@ export function InstanceHeaderDescription({instanceId, applicationInstance}: Pro
             parts.push(`${title}: ${value}`);
         });
 
-    if (applicationInstance) {
-        const releases = collectReleasedDocumentVersions(applicationInstance);
-        const workingLabel = resolveWorkingDocumentLabel(applicationInstance, releases);
+    if (documentDossierInstance) {
+        const releases = collectReleasedDocumentVersions(documentDossierInstance);
+        const workingLabel = resolveWorkingDocumentLabel(documentDossierInstance, releases);
         const latestLabel = resolveLatestReleasedDocumentLabel(releases);
         const unchanged = workingMatchesLatestRelease(workingLabel, releases);
 

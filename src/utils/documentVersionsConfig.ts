@@ -20,3 +20,16 @@ export function instanceUsesDocumentVersionHistory(
 export function usesDocumentVersionDossierUx(instance: WorkflowInstance | undefined): boolean {
     return instanceUsesDocumentVersionHistory(instance);
 }
+
+/**
+ * Pre-`documentVersions` sidebar register (entity name only). Retired once IBP config is on structured history.
+ */
+export function usesLegacyDocumentRegisterWorkflow(
+    instance: WorkflowInstance | undefined,
+): boolean {
+    if (!instance) return false;
+    return (
+        !instanceUsesDocumentVersionHistory(instance) &&
+        instance.workflowDefinition.name === "Application"
+    );
+}

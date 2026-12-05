@@ -26,6 +26,7 @@ export type DocumentVersionsSettings = {
     historyHiddenProperties: string[];
     historyHideBareEvents: string[];
     historyHideFormSubmissions: string[];
+    pdfApprovalEvents?: string[];
 };
 
 export type WorkflowDefinition = {
