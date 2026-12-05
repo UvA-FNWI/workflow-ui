@@ -23,6 +23,7 @@ export const propertiesInstance = {
     canImpersonate: false,
     viewerRoles: ["Coordinator"],
     infoCards: [],
+    relatedScreens: [],
 };
 
 export const propertiesInstanceNonAdmin = {

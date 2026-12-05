@@ -1,6 +1,6 @@
 import {type ReactElement, type ReactNode} from "react";
 
-import {useOutletContext} from "react-router";
+import {type To, useOutletContext} from "react-router";
 
 import {Container, Tab, TabList, TabPanel, TabPanels, Tabs} from "@uva-fnwi/datanose-ui";
 
@@ -10,26 +10,35 @@ import {useTranslate} from "~/hooks/useTranslate";
 
 type HomePageProps = {
     title: ReactNode;
+    description?: ReactNode;
     coordinatorTabLabel?: ReactNode;
     personalContent?: ReactNode;
     isLoading?: boolean;
     toolbar?: ReactNode;
     alternateContent?: ReactElement;
     children: ReactNode;
+    /** Hub-only back link (e.g. search results → register overview). */
+    backLabel?: ReactNode;
+    backTo?: To;
 };
 
 export function HomePage({
     title,
+    description,
     coordinatorTabLabel,
     personalContent,
     isLoading = false,
     toolbar,
     alternateContent,
     children,
+    backLabel: backLabelProp,
+    backTo: backToProp,
 }: HomePageProps) {
     const navigation = useOutletContext<HomeLayoutContext | undefined>();
     const {t} = useTranslate("workflow");
     const showRoleTabs = navigation?.showRoleTabs;
+    const backLabel = backLabelProp ?? (navigation?.showBackToChoices ? t("home") : undefined);
+    const backTo = backToProp ?? "/";
     const body = showRoleTabs ? (
         <Tabs activeIndex={navigation.activeTab} onTabChange={navigation.onTabChange}>
             <TabList className="mb-6">
@@ -49,8 +58,9 @@ export function HomePage({
         <Container maxWidth={1280}>
             <PageHeader
                 title={title}
-                backLabel={navigation?.showBackToChoices ? t("home") : undefined}
-                backTo="/"
+                description={description}
+                backLabel={backLabel}
+                backTo={backTo}
                 className={showRoleTabs ? "mb-2" : undefined}
                 isLoading={isLoading}
             />

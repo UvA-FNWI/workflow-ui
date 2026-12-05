@@ -23,6 +23,7 @@
     "read_only_description": "Alle eigenschappen van deze instantie. Je kunt ze alleen bekijken.",
     "title": "Gegevens"
   },
+  "app_name": "Workflow",
   "are_you_sure": "Weet je het zeker?",
   "cancel": "Annuleren",
   "change_selection": "Wijzig keuze",
@@ -89,6 +90,7 @@
   },
   "home": "Home",
   "home_search": {
+    "back_to_overview": "Terug naar overzicht",
     "empty": "Geen personen of workflows gevonden.",
     "error": "Zoeken naar personen is mislukt. Probeer het opnieuw.",
     "label": "Zoek personen en workflows",
@@ -133,10 +135,15 @@
       "summary_open_one": "{{count}} open",
       "summary_open_other": "{{count}} open"
     },
+    "parent": "Terug naar bovenliggend dossier",
     "shared_loading": "Gedeeld werk laden…",
     "shared_restricted": "Je hebt geen toestemming om dit gedeelde werk te bekijken.",
     "shared_step": "Gedeelde stap",
     "shared_unavailable": "Gedeeld werk is niet beschikbaar. Controleer de gekoppelde instantie.",
+    "subject": {
+      "description": "Deze workflow hoort bij het bovenliggende dossier hieronder.",
+      "title": "Bovenliggende workflow"
+    },
     "summary": {
       "change_version": "Versie {{version}}",
       "change_version_in_progress": "Versie {{version}} (in behandeling)",
@@ -186,10 +193,12 @@
   "next": "Volgende",
   "optional": "* Niet verplicht",
   "overview": {
-    "choose_course_title": "Kies je vak",
-    "coordinator_view": "Alle vakken",
+    "coordinator_view": "Coördinatorweergave",
+    "hub_title": "Registers",
     "load_error": "De startpagina kon niet worden geladen. Probeer het later opnieuw.",
-    "personal_view": "Mijn overzicht"
+    "no_access": "Je hebt geen toegang tot registers.",
+    "page_title": "Overzicht",
+    "personal_view": "Persoonlijke weergave"
   },
   "previous": "Vorige",
   "progress": {

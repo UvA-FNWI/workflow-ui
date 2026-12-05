@@ -9,7 +9,9 @@ import {CorrespondenceCard} from "~/components/instance/CorrespondenceCard.tsx";
 import {HistoryCard} from "~/components/instance/HistoryCard.tsx";
 import {InfoCards} from "~/components/instance/InfoCard.tsx";
 import {InstanceHeader} from "~/components/instance/InstanceHeader";
+import {ParentSubjectCard} from "~/components/instance/ParentSubjectCard";
 import {ProgressCard} from "~/components/instance/ProgressCard";
+import {RelatedScreens} from "~/components/instance/RelatedScreens";
 import {useDocumentTitle} from "~/hooks/useDocumentTitle";
 import {instancesEndpoints} from "~/store/api/instancesApi";
 import {getLocalStringField, getStringField} from "~/utils/fieldUtils";
@@ -46,6 +48,7 @@ function Instance() {
             <InstanceHeader
                 courseName={courseName}
                 instanceId={id}
+                parentId={instance?.parentId}
                 pinnedActions={instance?.pinnedActions ?? []}
                 isLoading={isLoading}
             />
@@ -70,6 +73,13 @@ function Instance() {
                     )}
                 </GridItem>
                 <GridItem span={{base: 12, md: 3}} className="flex flex-col gap-6">
+                    {instance?.parentId && <ParentSubjectCard parentId={instance.parentId} />}
+                    {instance?.parentId && instance.relatedScreens.length > 0 && (
+                        <RelatedScreens
+                            parentId={instance.parentId}
+                            screens={instance.relatedScreens}
+                        />
+                    )}
                     <InfoCards cards={infoCards} instanceId={id ?? ""} isLoading={isLoading} />
                     {(instance?.canUseAdminTools || instance?.canImpersonate) && (
                         <AdminCard

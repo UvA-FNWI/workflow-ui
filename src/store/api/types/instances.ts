@@ -26,6 +26,7 @@ export type WorkflowInstance = {
     title: string | null;
     workflowDefinition: WorkflowDefinition;
     currentStep: string | null;
+    parentId: string | null;
     fields: WorkflowInstanceField[];
     steps: WorkflowStep[];
     submissions: Submission[];
@@ -37,6 +38,13 @@ export type WorkflowInstance = {
     viewerRoles: string[];
     infoCards: InfoCard[];
     stopMessage: LocalString | null;
+    relatedScreens: RelatedScreen[];
+};
+
+export type RelatedScreen = {
+    workflowDefinition: string;
+    screenName: string;
+    title: LocalString;
 };
 
 /**
@@ -108,6 +116,8 @@ export type WorkflowStep = {
     hasSubmission: boolean;
     hierarchyMode: StepHierarchyMode;
     childrenLayout: StepChildrenLayout;
+    /** Dossier section id from Step YAML (`group`); defaults to `general` when omitted. */
+    group?: string;
     undoCandidate?: UndoCandidate | null;
     importStatus?: "Available" | "Unavailable" | "Restricted" | null;
     importedFrom?: {
@@ -128,6 +138,7 @@ export type Action = {
     id: string;
     type: ActionType;
     form?: string;
+    property?: string;
     title: LocalString;
     mail?: string;
     steps: string[];
@@ -136,7 +147,7 @@ export type Action = {
     autoOpenForm?: boolean;
 };
 
-export type ActionType = "SubmitForm" | "Execute";
+export type ActionType = "SubmitForm" | "Execute" | "CreateInstance";
 export type ActionIntent = "Primary" | "Secondary" | "Destructive";
 
 export type Role = {

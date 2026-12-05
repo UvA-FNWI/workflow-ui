@@ -55,7 +55,10 @@ export const instancesApi = baseApi.injectEndpoints({
                 "Screen",
             ],
         }),
-        createInstance: builder.mutation<WorkflowInstance, {workflowDefinition: string}>({
+        createInstance: builder.mutation<
+            WorkflowInstance,
+            {workflowDefinition: string; parentId?: string}
+        >({
             query: (body) => ({
                 url: "/WorkflowInstances",
                 method: "POST",
