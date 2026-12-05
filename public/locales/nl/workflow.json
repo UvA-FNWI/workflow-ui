@@ -53,6 +53,17 @@
     "select_definition": "Kies een definitie",
     "title": "Ontwikkelen"
   },
+  "document_versions": {
+    "loading_approver": "Goedkeurder laden…",
+    "release_reason": "Reden van vrijgave",
+    "released_heading": "Vrijgegeven versies",
+    "released_version": "Vrijgave {{label}}",
+    "releases_unavailable": "Vrijgavedetails zijn niet uit dit dossier geladen. Gebruik Geschiedenis voor het auditspoor, of open Vrijgave & goedkeuring voor een nieuwe vrijgave.",
+    "status": "Status",
+    "title": "Documentversies",
+    "working_heading": "Huidig werkexemplaar",
+    "working_label": "Label {{label}}"
+  },
   "email": "E-mailadres",
   "external_user_add": {
     "back_to_search": "Terug naar zoeken",
@@ -83,7 +94,18 @@
   "form_load_failed": "Het formulier kon niet worden geladen. Probeer het opnieuw.",
   "history": {
     "by": "Door",
+    "document_version": "Documentversie",
     "empty": "Er is nog geen geschiedenis",
+    "group_draft": "Vóór eerste vrijgave",
+    "group_entry_count_one": "{{count}} regel",
+    "group_entry_count_other": "{{count}} regels",
+    "group_released": "Vrijgegeven {{version}}",
+    "group_released_at": "Vrijgegeven {{date}}",
+    "group_released_at_label": "Vrijgegeven",
+    "group_released_by": "Door {{name}}",
+    "group_release_note_missing": "Er is geen vrijgavenotitie vastgelegd voor deze versie.",
+    "group_working": "Werkversie {{version}}",
+    "group_working_unknown": "Werkversie",
     "status": "Status",
     "title": "Geschiedenis",
     "undo_reason_empty": "Er is geen reden voor ongedaan maken opgegeven"
@@ -112,7 +134,19 @@
       "grading_incomplete": "Beoordeling nog niet volledig"
     },
     "deadline_passed": "De deadline is verstreken. Je kunt dit formulier niet meer indienen.",
+    "document": {
+      "latest_release": "Laatste vrijgave: {{version}}",
+      "working_copy": "Werkversie: {{version}}",
+      "working_unchanged": "Werkversie is gelijk aan laatste vrijgave"
+    },
     "empty_step": "Er is nog niets ingeleverd.",
+    "export": {
+      "description": "Download opgeslagen antwoorden van dit dossier. Niet-opgeslagen wijzigingen in open formulieren worden niet meegenomen.",
+      "pdf": "Exporteer PDF",
+      "pdf_error": "PDF exporteren is mislukt. Probeer het opnieuw.",
+      "pdf_forbidden": "Je hebt geen rechten om dit dossier te exporteren.",
+      "title": "Exporteren"
+    },
     "messages": {
       "add": "{{termTitle}} toevoegen",
       "close_conversation": "Gesprek archiveren",
@@ -136,6 +170,10 @@
       "summary_open_other": "{{count}} open"
     },
     "parent": "Terug naar bovenliggend dossier",
+    "related_assessments": {
+      "create": "Nieuwe gerelateerde beoordeling",
+      "title": "Gerelateerde beoordelingen"
+    },
     "shared_loading": "Gedeeld werk laden…",
     "shared_restricted": "Je hebt geen toestemming om dit gedeelde werk te bekijken.",
     "shared_step": "Gedeelde stap",
@@ -228,6 +266,7 @@
   },
   "search_and_select": {
     "add_new": "Voeg toe",
+    "directory_unavailable": "De directory is niet beschikbaar. Probeer het opnieuw.",
     "no_results": "Geen resultaten gevonden",
     "search_hint": "Typ om te zoeken",
     "search_placeholder": "Zoeken..."
@@ -279,6 +318,7 @@
     "title": "Actie ongedaan maken"
   },
   "user_picker": {
+    "directory_unavailable": "De gebruikersdirectory is niet beschikbaar. Probeer het opnieuw.",
     "no_results": "Geen medewerkers gevonden",
     "not_in_list": "Niet in lijst",
     "search_hint_one": "Zoek een medewerker",
@@ -293,6 +333,7 @@
     "phone": "Vul een geldig telefoonnummer in"
   },
   "version_card": {
+    "document_version": "Documentversie {{label}}",
     "no_answer": "Geen antwoord gegeven",
     "version_nr": "Versie {{versionNumber}}"
   }

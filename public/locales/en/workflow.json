@@ -53,6 +53,17 @@
     "select_definition": "Select a definition",
     "title": "Develop"
   },
+  "document_versions": {
+    "loading_approver": "Loading approver…",
+    "release_reason": "Release reason",
+    "released_heading": "Released versions",
+    "released_version": "Release {{label}}",
+    "releases_unavailable": "Release details could not be loaded from this dossier. Use History for the audit trail, or open Release & approval if you need to release again.",
+    "status": "Status",
+    "title": "Document versions",
+    "working_heading": "Current working copy",
+    "working_label": "Label {{label}}"
+  },
   "email": "Email address",
   "external_user_add": {
     "back_to_search": "Back to search",
@@ -83,7 +94,18 @@
   "form_load_failed": "The form could not be loaded. Please try again.",
   "history": {
     "by": "By",
+    "document_version": "Document version",
     "empty": "There is no history yet",
+    "group_draft": "Before first release",
+    "group_entry_count_one": "{{count}} entry",
+    "group_entry_count_other": "{{count}} entries",
+    "group_released": "Released {{version}}",
+    "group_released_at": "Released {{date}}",
+    "group_released_at_label": "Released",
+    "group_released_by": "By {{name}}",
+    "group_release_note_missing": "No release note was recorded for this version.",
+    "group_working": "Working copy {{version}}",
+    "group_working_unknown": "Working copy",
     "status": "Status",
     "title": "History",
     "undo_reason_empty": "There is no reason provided for this undo action"
@@ -112,7 +134,19 @@
       "grading_incomplete": "Grading not yet complete"
     },
     "deadline_passed": "The deadline has passed. You can no longer submit this form.",
+    "document": {
+      "latest_release": "Latest release: {{version}}",
+      "working_copy": "Working copy: {{version}}",
+      "working_unchanged": "Working copy matches latest release"
+    },
     "empty_step": "Nothing has been submitted yet.",
+    "export": {
+      "description": "Downloads saved answers from this dossier. Unsaved changes in open forms are not included.",
+      "pdf": "Export PDF",
+      "pdf_error": "Could not export PDF. Please try again.",
+      "pdf_forbidden": "You do not have permission to export this dossier.",
+      "title": "Export"
+    },
     "messages": {
       "add": "Add {{term}}",
       "close_conversation": "Archive thread",
@@ -136,6 +170,10 @@
       "summary_open_other": "{{count}} open"
     },
     "parent": "Back to parent",
+    "related_assessments": {
+      "create": "New related assessment",
+      "title": "Related assessments"
+    },
     "shared_loading": "Loading shared work…",
     "shared_restricted": "You do not have permission to view this shared work.",
     "shared_step": "Shared step",
@@ -228,6 +266,7 @@
   },
   "search_and_select": {
     "add_new": "Add",
+    "directory_unavailable": "The directory is unavailable. Try again.",
     "no_results": "No results found",
     "search_hint": "Type to search",
     "search_placeholder": "Search..."
@@ -279,6 +318,7 @@
     "title": "Undo operation"
   },
   "user_picker": {
+    "directory_unavailable": "The user directory is unavailable. Try again.",
     "no_results": "No users found",
     "not_in_list": "Not in list",
     "search_hint_one": "Search for a user",
@@ -293,6 +333,7 @@
     "phone": "Please enter a valid phone number"
   },
   "version_card": {
+    "document_version": "Document version {{label}}",
     "no_answer": "No answer provided",
     "version_nr": "Version {{versionNumber}}"
   }

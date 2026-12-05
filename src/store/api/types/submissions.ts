@@ -241,7 +241,8 @@ export type RoleAction =
     | "ViewCorrespondence"
     | "ViewHistory"
     | "AddMessages"
-    | "ViewMessages";
+    | "ViewMessages"
+    | "ExportInstancePdf";
 export type DataType =
     | "File"
     | "Date"

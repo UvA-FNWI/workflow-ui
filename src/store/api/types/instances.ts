@@ -20,6 +20,14 @@ export type WorkflowInstanceField = {
     order?: number;
 };
 
+export type DocumentVersionRelease = {
+    majorVersion: number;
+    versionLabel: string;
+    releaseNote: string | null;
+    releasedAt: string | null;
+    releasedBy: string | null;
+};
+
 export type WorkflowInstance = {
     id: string;
     /** Rendered title, not a localized template. */
@@ -39,6 +47,7 @@ export type WorkflowInstance = {
     infoCards: InfoCard[];
     stopMessage: LocalString | null;
     relatedScreens: RelatedScreen[];
+    documentVersionReleases?: DocumentVersionRelease[] | null;
 };
 
 export type RelatedScreen = {
@@ -248,6 +257,8 @@ export type InstanceHistoryItem = {
     user: UserSearchResult;
     propertyHistory?: PropertyHistory;
     undoHistory?: UndoHistory;
+    /** Form name when this row is a form submission event. */
+    sourceForm?: string | null;
 };
 
 export type PropertyHistory = {

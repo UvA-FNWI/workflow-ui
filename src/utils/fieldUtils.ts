@@ -9,6 +9,16 @@ export function getFieldValue(fields: WorkflowInstanceField[] | undefined, key: 
     return findFieldValue(fields, key);
 }
 
+export function getNumericField(
+    fields: WorkflowInstanceField[] | undefined,
+    key: string,
+): number | undefined {
+    const value = findFieldValue(fields, key);
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+    if (typeof value === "string" && /^\d+$/.test(value.trim())) return Number(value);
+    return undefined;
+}
+
 export function getStringField(
     fields: WorkflowInstanceField[] | undefined,
     key: string,
@@ -16,6 +26,9 @@ export function getStringField(
     const value = findFieldValue(fields, key);
     if (typeof value === "string") {
         return value;
+    }
+    if (typeof value === "number" || typeof value === "boolean") {
+        return String(value);
     }
     if (value !== undefined && value !== null) {
         console.warn(`Expected string for field "${key}", got ${typeof value}`);

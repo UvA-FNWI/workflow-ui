@@ -1,47 +1,21 @@
 import {
   CalendarDate,
-  CalendarDateTime,
   DateValue,
   fromDate,
   getLocalTimeZone,
   toCalendarDate,
 } from '@internationalized/date';
 
-export type DateGranularity = 'day' | 'hour' | 'minute' | 'second';
-
 /**
- * Converts a JavaScript Date to a react-aria DateValue.
- * Returns a CalendarDate for 'day' granularity, or a CalendarDateTime
- * for 'hour' | 'minute' | 'second' granularity.
+ * Converts a JavaScript Date to a react-aria CalendarDate
  */
 export function dateToDateValue(
-  date: Date | null | undefined,
-  granularity: DateGranularity = 'day'
-): DateValue | null {
+  date: Date | null | undefined
+): CalendarDate | null {
   if (!date || !(date instanceof Date) || isNaN(date.getTime())) {
     return null;
   }
-
-  const calendarDate = toCalendarDate(fromDate(date, getLocalTimeZone()));
-
-  if (granularity === 'day') {
-    return calendarDate;
-  }
-
-  return new CalendarDateTime(
-    calendarDate.year,
-    calendarDate.month,
-    calendarDate.day,
-    granularity === 'hour' ||
-      granularity === 'minute' ||
-      granularity === 'second'
-      ? date.getHours()
-      : 0,
-    granularity === 'minute' || granularity === 'second'
-      ? date.getMinutes()
-      : 0,
-    granularity === 'second' ? date.getSeconds() : 0
-  );
+  return toCalendarDate(fromDate(date, getLocalTimeZone()));
 }
 
 /**
@@ -68,8 +42,8 @@ export interface DateRange {
  * Internal DateValue range type
  */
 export interface DateValueRange {
-  start: DateValue;
-  end: DateValue;
+  start: CalendarDate;
+  end: CalendarDate;
 }
 
 /**
