@@ -1,3 +1,76 @@
+const columns = [
+    {
+        id: 0,
+        title: {
+            en: "Summary",
+            nl: "Samenvatting",
+        },
+        property: null,
+        filterType: "None",
+        displayType: "Normal",
+        defaultSort: "Descending",
+        link: false,
+        isCurrentStep: false,
+        dataType: "String",
+    },
+    {
+        id: 1,
+        title: {
+            en: "Working title",
+            nl: "Werktitel",
+        },
+        property: "Title",
+        filterType: "None",
+        displayType: "Normal",
+        defaultSort: null,
+        link: true,
+        isCurrentStep: false,
+        dataType: "String",
+    },
+    {
+        id: 2,
+        title: {
+            en: "Course",
+            nl: "Vak",
+        },
+        property: "Course.Name",
+        filterType: "None",
+        displayType: "Normal",
+        defaultSort: null,
+        link: false,
+        isCurrentStep: false,
+        dataType: "Reference",
+    },
+    {
+        id: 3,
+        title: {
+            en: "Start",
+            nl: "Start",
+        },
+        property: "StartEvent",
+        filterType: "None",
+        displayType: "Normal",
+        defaultSort: null,
+        link: false,
+        isCurrentStep: false,
+        dataType: "DateTime",
+    },
+    {
+        id: 4,
+        title: {
+            en: "Step",
+            nl: "Step",
+        },
+        property: null,
+        filterType: "Pick",
+        displayType: "Normal",
+        defaultSort: null,
+        link: false,
+        isCurrentStep: true,
+        dataType: "LocalString",
+    },
+];
+
 export const projectsScreen = {
     name: "Projects",
     workflowDefinition: {
@@ -7,78 +80,8 @@ export const projectsScreen = {
         },
     },
     entityType: "Project",
-    columns: [
-        {
-            id: 0,
-            title: {
-                en: "Summary",
-                nl: "Samenvatting",
-            },
-            property: null,
-            filterType: "None",
-            displayType: "Normal",
-            defaultSort: "Descending",
-            link: false,
-            isCurrentStep: false,
-            dataType: "String",
-        },
-        {
-            id: 1,
-            title: {
-                en: "Working title",
-                nl: "Werktitel",
-            },
-            property: "Title",
-            filterType: "None",
-            displayType: "Normal",
-            defaultSort: null,
-            link: true,
-            isCurrentStep: false,
-            dataType: "String",
-        },
-        {
-            id: 2,
-            title: {
-                en: "Course",
-                nl: "Vak",
-            },
-            property: "Course.Name",
-            filterType: "None",
-            displayType: "Normal",
-            defaultSort: null,
-            link: false,
-            isCurrentStep: false,
-            dataType: "Reference",
-        },
-        {
-            id: 3,
-            title: {
-                en: "Start",
-                nl: "Start",
-            },
-            property: "StartEvent",
-            filterType: "None",
-            displayType: "Normal",
-            defaultSort: null,
-            link: false,
-            isCurrentStep: false,
-            dataType: "DateTime",
-        },
-        {
-            id: 4,
-            title: {
-                en: "Step",
-                nl: "Step",
-            },
-            property: null,
-            filterType: "Pick",
-            displayType: "Normal",
-            defaultSort: null,
-            link: false,
-            isCurrentStep: true,
-            dataType: "LocalString",
-        },
-    ],
+    columns: [],
+    rows: [],
     groups: [
         {
             name: "assign-subject",
@@ -86,6 +89,7 @@ export const projectsScreen = {
                 en: "Assign Subject",
                 nl: "Onderwerp toewijzen",
             },
+            columns,
             rows: [
                 {
                     id: "68f3745e1931cb9f06e3c5d8",
@@ -195,6 +199,7 @@ export const projectsScreen = {
                 en: "Thesis in Progress",
                 nl: "Scriptie in behandeling",
             },
+            columns,
             rows: [
                 {
                     id: "68f50c205111fde2a9f14678",
@@ -254,6 +259,7 @@ export const projectsScreen = {
                 en: "Completed",
                 nl: "Voltooid",
             },
+            columns,
             rows: [],
         },
     ],

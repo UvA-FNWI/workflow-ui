@@ -23,7 +23,7 @@ import {useDocumentTitle} from "~/hooks/useDocumentTitle.ts";
 import {useTranslate} from "~/hooks/useTranslate";
 import {PersonalContent} from "~/pages/Personal";
 import {useGetScreenQuery} from "~/store/api/screensApi";
-import type {BulkAction, ScreenRow} from "~/store/api/types/screens";
+import type {BulkAction, ScreenColumn, ScreenRow} from "~/store/api/types/screens";
 
 function getScreenTabStorageKey(workflowDefinition = "", screenName = "") {
     return ["workflow", "screen", workflowDefinition, screenName, "active-tab"]
@@ -46,6 +46,7 @@ const ScreenContent = () => {
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
     const [bulkSelection, setBulkSelection] = useState<{
         action: BulkAction;
+        columns: ScreenColumn[];
         rows: ScreenRow[];
     } | null>(null);
     const {activeIndex: activeTab, onTabChange: setActiveTab} = useTabsWithLocalStorage({
@@ -86,7 +87,12 @@ const ScreenContent = () => {
     const toolbarBulkProps = {
         bulkActions,
         selectedCount: selectedRows.length,
-        onBulkAction: (action: BulkAction) => setBulkSelection({action, rows: selectedRows}),
+        onBulkAction: (action: BulkAction) =>
+            setBulkSelection({
+                action,
+                columns: screen?.groups?.[activeTab]?.columns ?? columns,
+                rows: selectedRows,
+            }),
     } satisfies Partial<ComponentProps<typeof ScreenTableToolbar>>;
 
     const filterProps = {
@@ -145,7 +151,7 @@ const ScreenContent = () => {
                             {screen.groups.map((group, index) => (
                                 <TabPanel key={group.name}>
                                     <ScreenTable
-                                        columns={screen.columns}
+                                        columns={group.columns ?? columns}
                                         rows={filteredGroupRows[index]}
                                         {...selectionProps}
                                     />
@@ -155,7 +161,7 @@ const ScreenContent = () => {
                     </Tabs>
                 ) : (
                     <ScreenTable
-                        columns={screen.columns}
+                        columns={columns}
                         rows={filteredGroupRows[0]}
                         {...selectionProps}
                     />
@@ -166,7 +172,7 @@ const ScreenContent = () => {
                     workflowDefinition={workflowDefinition}
                     screenName={screenName}
                     action={bulkSelection.action}
-                    columns={screen.columns}
+                    columns={bulkSelection.columns}
                     rows={bulkSelection.rows}
                     onClose={() => setBulkSelection(null)}
                     onComplete={() => setRowSelection({})}
