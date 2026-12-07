@@ -1,4 +1,4 @@
-import {type ReactNode, useId, useRef, useState} from "react";
+import React, {type ReactNode, useId, useRef, useState} from "react";
 
 import {
     Button,
@@ -206,20 +206,11 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
 
 function PreviewStepIndicator() {
     const {t} = useTranslate("workflow");
-    const [isOpen, setIsOpen] = useState(false);
     const label = t("form_preview.available");
 
     return (
-        <Tooltip content={label} isOpen={isOpen} onOpenChange={setIsOpen}>
-            <Icon
-                name="visible-line"
-                size="sm"
-                color="current"
-                label={label}
-                tabIndex={0}
-                onFocus={() => setIsOpen(true)}
-                onBlur={() => setIsOpen(false)}
-            />
+        <Tooltip content={label}>
+            <Icon name="visible-line" size="sm" color="current" label={label} />
         </Tooltip>
     );
 }
