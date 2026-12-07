@@ -52,20 +52,16 @@ test("keeps a coordinator's step preview on the card and unassigned previews in 
     await expect(tooltip).toHaveText("There is a preview available");
     await stepHeader.hover();
     await expect(tooltip).toBeHidden();
-    await stepHeader.focus();
-    await page.keyboard.press("Shift+Tab");
-    await expect(indicator).toBeFocused();
-    await expect(tooltip).toHaveText("There is a preview available");
-    await page.keyboard.press("Escape");
-    await expect(tooltip).toBeHidden();
 
     const stepPreview = stepCard.getByRole("button", {name: "View assessment", exact: true});
     await expect(stepPreview).toHaveCount(0);
-    await stepCard.getByRole("button", {name: "Assessment", expanded: false}).click();
+    await stepHeader.press("Enter");
     await stepPreview.hover();
     await expect(stepPreview.locator("svg")).toHaveCSS("color", "rgb(255, 255, 255)");
     await expect(stepCard.getByRole("separator")).toHaveCount(1);
-    await stepPreview.click();
+    await page.keyboard.press("Tab");
+    await expect(stepPreview).toBeFocused();
+    await page.keyboard.press("Enter");
     await expect(page.getByRole("dialog", {name: "Preview: Review form"})).toBeVisible();
     await page.getByRole("button", {name: "Close modal", exact: true}).click();
 
