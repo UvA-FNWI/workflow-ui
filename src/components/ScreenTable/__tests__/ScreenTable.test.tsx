@@ -56,19 +56,19 @@ it.each([
             <ScreenTable
                 columns={screenColumns}
                 rows={[
-                    {name: "Paused", eventId: "Pause"},
+                    {name: "Paused", event: "Pause"},
                     {name: "Zulu"},
-                    {name: "Stopped", eventId: stoppedEventId},
+                    {name: "Stopped", event: stoppedEventId},
                     {name: "Alpha"},
-                ].map(({name, eventId}) => {
+                ].map(({name, event}) => {
                     const progress = {
                         text: {en: name, nl: name},
-                        color: eventId === undefined ? "Green" : "Red",
-                        eventId,
+                        color: event === undefined ? "Green" : "Red",
+                        event,
                     };
                     return {
                         id: name,
-                        stoppedProgress: eventId === undefined ? null : progress,
+                        stoppedProgress: event === undefined ? null : progress,
                         values: {
                             0: `${name} student`,
                             1: `${name} title`,

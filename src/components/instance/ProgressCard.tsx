@@ -37,7 +37,7 @@ export function ProgressCard({
     if (card === undefined || card.type !== "Progress") return null;
 
     const message = l(stoppedProgress?.text);
-    const variant = stoppedProgress?.eventId === "Pause" ? "grey" : "red";
+    const variant = stoppedProgress?.event === "Pause" ? "grey" : "red";
 
     return (
         <Card>

@@ -20,7 +20,7 @@ type ScreenTableProps = {
 };
 
 function isStoppedRow({stoppedProgress}: ScreenRow): boolean {
-    return isStopped(stoppedProgress != null, stoppedProgress?.eventId);
+    return isStopped(stoppedProgress != null, stoppedProgress?.event);
 }
 
 export const ScreenTable = ({

@@ -69,7 +69,7 @@ export function PersonalDisclosure({
                                         placeLast={(instance) =>
                                             isStopped(
                                                 instance.workflowStopped,
-                                                instance.progress.eventId,
+                                                instance.progress.event,
                                             )
                                         }
                                         emptyNode={
