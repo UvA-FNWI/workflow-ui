@@ -66,7 +66,7 @@ export const InputControl = ({
     propertyPath,
     value,
     question,
-    ariaLabel,
+    ariaLabel: label,
     localPreview = false,
     choices,
     choicesLoading,
@@ -79,6 +79,7 @@ export const InputControl = ({
     errorMessage,
 }: InputControlProps) => {
     const {t, l, i18n} = useTranslate("workflow");
+    const ariaLabel = label ?? (l(question.text)?.trim() || question.name);
 
     const save = useCallback(
         (value: unknown) => {
@@ -340,7 +341,7 @@ export const InputControl = ({
             return (
                 <ComboBox
                     selectionMode={question.isArray ? "multiple" : "single"}
-                    aria-label={l(question.text)?.trim() || question.name}
+                    aria-label={ariaLabel}
                     value={comboBoxValue}
                     onChange={immediateChange}
                     placeholder={t("select")}

@@ -7,8 +7,8 @@ import {useTranslate} from "~/hooks/useTranslate.ts";
 import type {RubricEntry} from "~/store/api/types/submissions.ts";
 
 interface RubricSelectProps {
-    label?: string;
     ariaLabel?: string;
+    label?: string;
     rubrics: RubricEntry[];
     onChange?: (selected: string) => void;
     value?: string;
@@ -18,8 +18,8 @@ interface RubricSelectProps {
 }
 
 export function RubricSelect({
-    label,
     ariaLabel,
+    label,
     rubrics,
     onChange,
     value,
@@ -41,8 +41,8 @@ export function RubricSelect({
 
     const {state, labelProps, triggerProps, valueProps} = useSelectControl(
         {
-            label,
             "aria-label": ariaLabel,
+            label,
             placeholder: t("select"),
             value: value ?? null,
             onChange: (key) => handleGradeSelect(key as string),

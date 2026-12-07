@@ -7,31 +7,37 @@ import {MarkdownRenderer} from "~/components/MarkdownRenderer.tsx";
 import {useTranslate} from "~/hooks/useTranslate";
 import type {AnswerInput} from "~/store/api/types/params";
 import type {SaveAnswerResult} from "~/store/api/types/returnTypes";
-import type {Answer, PageElement as PageElementType} from "~/store/api/types/submissions";
+import type {Answer, Choice, PageElement as PageElementType} from "~/store/api/types/submissions";
 import {isWeightedQuestion} from "~/utils/submissionUtils.ts";
 
 type PageElementProps = {
     instanceId?: string;
     submissionId?: string;
-    preview?: boolean;
-    onSave?: (answer: AnswerInput) => Promise<SaveAnswerResult>;
+    localPreview?: boolean;
     element: PageElementType;
     showCompact?: boolean;
     answer?: Answer;
     formControl?: Control<FieldValues>;
     showPercentages?: boolean;
+    onSave?: (answer: AnswerInput) => Promise<SaveAnswerResult>;
+    onChange?: (answer: AnswerInput) => void;
+    choices?: Choice[];
+    preview?: boolean;
 };
 
 export const PageElement = ({
     instanceId,
     submissionId,
     element,
-    preview = false,
-    onSave,
+    localPreview = false,
     showCompact = false,
     answer,
     formControl,
     showPercentages = false,
+    onSave,
+    onChange,
+    choices,
+    preview = false,
 }: PageElementProps) => {
     const {l, t, i18n} = useTranslate("workflow");
 
@@ -62,7 +68,7 @@ export const PageElement = ({
                 !element.question ||
                 !formControl ||
                 element.question.type === "File" ||
-                (!preview && !answer?.isVisible)
+                (!localPreview && !answer?.isVisible)
             )
                 return null;
             const question = element.question;
@@ -120,13 +126,18 @@ export const PageElement = ({
                                         instanceId={instanceId}
                                         submissionId={submissionId}
                                         value={field.value}
-                                        onChange={field.onChange}
-                                        question={question}
-                                        onSave={onSave}
-                                        localPreview={preview}
-                                        ariaLabel={
-                                            preview ? l(question.text) || question.name : undefined
+                                        onChange={(value) => {
+                                            field.onChange(value);
+                                            onChange?.({questionName: question.name, value});
+                                        }}
+                                        question={
+                                            preview && question.type === "User"
+                                                ? {...question, allowsExternalUsers: false}
+                                                : question
                                         }
+                                        onSave={onSave}
+                                        localPreview={localPreview}
+                                        choices={choices}
                                         visibleChoices={answer?.visibleChoices}
                                         errorMessage={errorMessage}
                                         isValid={!errorMessage}

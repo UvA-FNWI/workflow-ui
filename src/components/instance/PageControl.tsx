@@ -187,7 +187,7 @@ export const PageControl = ({
                                         instanceId={instanceId}
                                         submissionId={submissionId}
                                         element={element}
-                                        preview={!!preview}
+                                        localPreview={!!preview}
                                         onSave={preview ? undefined : save}
                                         showCompact={
                                             (preview?.layout ?? submission?.form.layout) ===
