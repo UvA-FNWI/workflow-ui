@@ -211,16 +211,15 @@ function PreviewStepIndicator() {
 
     return (
         <Tooltip content={label} isOpen={isOpen} onOpenChange={setIsOpen}>
-            <span
-                role="img"
-                aria-label={label}
+            <Icon
+                name="visible-line"
+                size="sm"
+                color="current"
+                label={label}
                 tabIndex={0}
-                className="inline-flex"
                 onFocus={() => setIsOpen(true)}
                 onBlur={() => setIsOpen(false)}
-            >
-                <Icon name="visible-line" size="sm" color="current" decorative />
-            </span>
+            />
         </Tooltip>
     );
 }
