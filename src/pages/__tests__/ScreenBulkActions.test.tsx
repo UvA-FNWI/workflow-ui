@@ -222,7 +222,7 @@ it("selects only filtered rows when using select all while searching", async () 
     expect(previewCall?.[0].body.instanceIds).toEqual(["alice"]);
 });
 
-it("keeps selection when changing tabs and when returning to the original tab", async () => {
+it("keeps selection and previews the selected group's columns when changing tabs", async () => {
     const supervisorColumn = {
         ...data.columns[0],
         id: 1,
@@ -257,7 +257,49 @@ it("keeps selection when changing tabs and when returning to the original tab", 
     fireEvent.click(screen.getByRole("button", {name: "Approve proposals"}));
     const modal = within(await screen.findByRole("dialog"));
     expect(await modal.findByText("Alice")).toBeInTheDocument();
-    expect(modal.getByRole("columnheader", {name: "Supervisor"})).toBeInTheDocument();
+    expect(modal.queryByRole("columnheader", {name: "Supervisor"})).not.toBeInTheDocument();
+});
+
+it("previews the columns and values from every selected group", async () => {
+    const [nameColumn] = data.columns;
+    const proposalColumn = {...nameColumn, id: 1, title: {en: "Proposal", nl: "Voorstel"}};
+    const gradeColumn = {...nameColumn, id: 2, title: {en: "Grade", nl: "Cijfer"}};
+    data.rows[0].values[proposalColumn.id] = "Research proposal";
+    data.rows[1].values[gradeColumn.id] = "Passed";
+    data.groups = [
+        {
+            name: "active",
+            title: {en: "Active", nl: "Actief"},
+            columns: [nameColumn, proposalColumn],
+            rows: [data.rows[0]],
+        },
+        {
+            name: "completed",
+            title: {en: "Completed", nl: "Afgerond"},
+            columns: [nameColumn, gradeColumn],
+            rows: [data.rows[1]],
+        },
+    ];
+    data.columns = [];
+    data.rows = [];
+    await openScreen();
+    fireEvent.click(screen.getByRole("checkbox", {name: "Select row 1"}));
+    fireEvent.click(screen.getByRole("tab", {name: /Completed/}));
+    fireEvent.click(screen.getByRole("checkbox", {name: "Select row 1"}));
+    fireEvent.click(screen.getByRole("button", {name: "Approve proposals"}));
+
+    const modal = within(await screen.findByRole("dialog"));
+    const eligible = within(await modal.findByRole("region", {name: "Will be applied"}));
+    const unavailable = within(modal.getByRole("region", {name: "Currently unavailable"}));
+    for (const section of [eligible, unavailable]) {
+        expect(section.getAllByRole("columnheader").map((header) => header.textContent)).toEqual([
+            "Name",
+            "Proposal",
+            "Grade",
+        ]);
+    }
+    expect(eligible.getByText("Research proposal")).toBeInTheDocument();
+    expect(unavailable.getByText("Passed")).toBeInTheDocument();
 });
 
 it("uses each tab's columns for display, search, filters, and bulk previews", async () => {

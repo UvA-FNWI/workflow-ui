@@ -13,6 +13,7 @@ import {
     Tabs,
     useTabsWithLocalStorage,
 } from "@uva-fnwi/datanose-ui";
+import {uniqBy} from "lodash-es";
 
 import {HomePage} from "~/components/HomePage";
 import {ScreenTable} from "~/components/ScreenTable";
@@ -87,12 +88,22 @@ const ScreenContent = () => {
     const toolbarBulkProps = {
         bulkActions,
         selectedCount: selectedRows.length,
-        onBulkAction: (action: BulkAction) =>
+        onBulkAction: (action: BulkAction) => {
+            const selectedGroups = screen?.groups?.filter((group) =>
+                group.rows.some((row) => rowSelection[row.id]),
+            );
+            const bulkColumns = selectedGroups
+                ? uniqBy(
+                      selectedGroups.flatMap((group) => group.columns ?? columns),
+                      "id",
+                  ).sort((a, b) => a.id - b.id)
+                : columns;
             setBulkSelection({
                 action,
-                columns: screen?.groups?.[activeTab]?.columns ?? columns,
+                columns: bulkColumns,
                 rows: selectedRows,
-            }),
+            });
+        },
     } satisfies Partial<ComponentProps<typeof ScreenTableToolbar>>;
 
     const filterProps = {
