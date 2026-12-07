@@ -1,5 +1,5 @@
 import {useTranslate} from "~/hooks/useTranslate";
-import type {OverviewUiSettings} from "~/store/api/types/settings";
+import type {UiSettings} from "~/store/api/types/settings";
 
 /**
  * Overview page copy.
@@ -7,9 +7,9 @@ import type {OverviewUiSettings} from "~/store/api/types/settings";
  * Deployment-specific strings come from workflow-config `Settings.yaml` → `ui.overview`
  * via GET /Settings. workflow-ui provides generic fallbacks when settings are absent.
  */
-export function useOverviewCopy(overview?: OverviewUiSettings | null) {
+export function useOverviewCopy(ui?: UiSettings | null) {
     const {t, l} = useTranslate("workflow");
-
+    const overview = ui?.overview;
     const configuredSubtitle = overview?.subtitle ? l(overview.subtitle) : undefined;
 
     return {
@@ -18,5 +18,12 @@ export function useOverviewCopy(overview?: OverviewUiSettings | null) {
         /** Shown under the page title when set in Settings.yaml; omit the key to hide. */
         subtitle: configuredSubtitle,
         noAccess: (overview?.noAccess && l(overview.noAccess)) || t("overview.no_access"),
+        coordinatorTab:
+            (overview?.coordinatorTab && l(overview.coordinatorTab)) ||
+            t("overview.coordinator_view"),
+        personalTab:
+            (overview?.personalTab && l(overview.personalTab)) ||
+            (ui?.personalPage?.title && l(ui.personalPage.title)) ||
+            t("overview.personal_view"),
     };
 }

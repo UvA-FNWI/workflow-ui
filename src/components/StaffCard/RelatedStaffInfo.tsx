@@ -65,6 +65,8 @@ export function RelatedStaffInfo({
         setRemovingUser(null);
     };
 
+    const openAdd = () => onAddUser?.(allowsExternalUsers, {name: role, title}, true);
+
     if (canEdit && users.length === 0 && allowsAssignment) {
         return (
             <div className="flex min-w-0 flex-col items-start gap-2 pb-8">
@@ -73,7 +75,7 @@ export function RelatedStaffInfo({
                     intent="secondary"
                     variant="destructive"
                     leftIcon={<Icon name="plus-solid" color="current" />}
-                    onClick={() => onAddUser?.(allowsExternalUsers, {name: role, title}, true)}
+                    onClick={openAdd}
                 >
                     {t("add")}
                 </Button>
@@ -81,8 +83,8 @@ export function RelatedStaffInfo({
         );
     }
 
-    if (!users) {
-        return;
+    if (!users.length && !canEdit) {
+        return null;
     }
 
     const canBeRemoved = canRemoveRelatedUser({
@@ -93,91 +95,90 @@ export function RelatedStaffInfo({
 
     return (
         <>
-            {users.map((user, index) => (
-                <div key={index} className="flex w-full min-w-0 flex-col pb-8">
-                    <UserAvatar userName={user.displayName} picture={user.picture} />
-                    {index === 0 && (
-                        <div className="flex min-w-0 gap-1">
-                            <Text fontWeight="semibold">{l(title)}</Text>
-                            <div className="flex flex-row items-center gap-1">
-                                {canEdit && (
-                                    <Button
-                                        intent="ghost"
-                                        size="small"
-                                        shape="circular"
-                                        className="ui:ml-1 ui:border-0 ui:px-1 ui:align-middle ui:hover:enabled:bg-grey-100 ui:dark:hover:enabled:bg-grey-800"
-                                        onClick={() =>
-                                            onAddUser?.(
-                                                allowsExternalUsers,
-                                                {name: role, title},
-                                                true,
-                                            )
-                                        }
-                                    >
-                                        <Icon
-                                            name={allowsMultipleUsers ? "plus-line" : "edit-line"}
-                                            size="xs"
-                                            color="danger"
-                                        />
-                                    </Button>
-                                )}
-                            </div>
-                        </div>
-                    )}
-                    <div className="flex min-w-0 gap-1">
-                        <Text className="wrap-anywhere">{user.displayName}</Text>
-                        {canBeRemoved && (
-                            <Button
-                                intent="ghost"
-                                size="small"
-                                shape="circular"
-                                className="ui:ml-1 ui:border-0 ui:px-1 ui:align-middle ui:hover:enabled:bg-grey-100 ui:dark:hover:enabled:bg-grey-800"
-                                onClick={() => setRemovingUser(user)}
-                            >
-                                <Icon name="trash-line" size="xs" color="danger" />
-                            </Button>
-                        )}
-                    </div>
-                    {user.organization && (
-                        <Text className="wrap-anywhere">{user.organization?.name}</Text>
-                    )}
-                    <div className="flex flex-row items-center gap-1">
-                        <div className="flex min-w-0 flex-row items-center gap-2 overflow-hidden">
+            <div className="flex min-w-0 flex-col border-b border-grey-200 pb-8 last:border-b-0 dark:border-grey-700">
+                <div className="mb-3 flex min-w-0 items-center gap-1">
+                    <Text fontWeight="semibold">{l(title)}</Text>
+                    {canEdit && allowsAssignment && (
+                        <Button
+                            intent="ghost"
+                            size="small"
+                            shape="circular"
+                            className="ui:ml-1 ui:border-0 ui:px-1 ui:align-middle ui:hover:enabled:bg-grey-100 ui:dark:hover:enabled:bg-grey-800"
+                            onClick={openAdd}
+                            aria-label={t("staff_card.add_modal.title")}
+                        >
                             <Icon
-                                className="flex-none"
-                                name="email-line"
-                                color="current"
-                                size="md"
+                                name={allowsMultipleUsers ? "plus-line" : "edit-line"}
+                                size="xs"
+                                color="danger"
                             />
-
-                            <Tooltip
-                                content={user.email}
-                                triggerClassName="min-w-0 overflow-hidden"
-                            >
-                                <Link
-                                    underline
-                                    className="block max-w-full truncate"
-                                    href={`mailto:${user.email}`}
-                                >
-                                    {user.email}
-                                </Link>
-                            </Tooltip>
-                        </div>
-                        {canEdit && user.isExternal && user.isEmailEditable && (
-                            <Button
-                                intent="ghost"
-                                size="small"
-                                shape="circular"
-                                className="ui:ml-1 ui:border-0 ui:px-1 ui:align-middle ui:hover:enabled:bg-grey-100 ui:dark:hover:enabled:bg-grey-800"
-                                onClick={() => setEditingUser(user)}
-                                aria-label={t("instance.summary.edit_answer")}
-                            >
-                                <Icon name="edit-line" size="xs" color="danger" />
-                            </Button>
-                        )}
-                    </div>
+                        </Button>
+                    )}
                 </div>
-            ))}
+                {users.map((user) => (
+                    <div
+                        key={user.id || user.userName || user.email}
+                        className="flex w-full min-w-0 flex-col pb-6 last:pb-0"
+                    >
+                        <UserAvatar userName={user.displayName} picture={user.picture} />
+                        <div className="flex min-w-0 gap-1">
+                            <Text className="wrap-anywhere">{user.displayName}</Text>
+                            {canBeRemoved && (
+                                <Button
+                                    intent="ghost"
+                                    size="small"
+                                    shape="circular"
+                                    className="ui:ml-1 ui:border-0 ui:px-1 ui:align-middle ui:hover:enabled:bg-grey-100 ui:dark:hover:enabled:bg-grey-800"
+                                    onClick={() => setRemovingUser(user)}
+                                    aria-label={t("staff_card.remove_staff_title", {
+                                        name: user.displayName,
+                                    })}
+                                >
+                                    <Icon name="trash-line" size="xs" color="danger" />
+                                </Button>
+                            )}
+                        </div>
+                        {user.organization && (
+                            <Text className="wrap-anywhere">{user.organization?.name}</Text>
+                        )}
+                        <div className="flex flex-row items-center gap-1">
+                            <div className="flex min-w-0 flex-row items-center gap-2 overflow-hidden">
+                                <Icon
+                                    className="flex-none"
+                                    name="email-line"
+                                    color="current"
+                                    size="md"
+                                />
+
+                                <Tooltip
+                                    content={user.email}
+                                    triggerClassName="min-w-0 overflow-hidden"
+                                >
+                                    <Link
+                                        underline
+                                        className="block max-w-full truncate"
+                                        href={`mailto:${user.email}`}
+                                    >
+                                        {user.email}
+                                    </Link>
+                                </Tooltip>
+                            </div>
+                            {canEdit && user.isExternal && user.isEmailEditable && (
+                                <Button
+                                    intent="ghost"
+                                    size="small"
+                                    shape="circular"
+                                    className="ui:ml-1 ui:border-0 ui:px-1 ui:align-middle ui:hover:enabled:bg-grey-100 ui:dark:hover:enabled:bg-grey-800"
+                                    onClick={() => setEditingUser(user)}
+                                    aria-label={t("instance.summary.edit_answer")}
+                                >
+                                    <Icon name="edit-line" size="xs" color="danger" />
+                                </Button>
+                            )}
+                        </div>
+                    </div>
+                ))}
+            </div>
             {editingUser && (
                 <EditEmailModal
                     isOpen={!!editingUser}

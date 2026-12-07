@@ -12,6 +12,7 @@ type HomePageProps = {
     title: ReactNode;
     description?: ReactNode;
     coordinatorTabLabel?: ReactNode;
+    personalTabLabel?: ReactNode;
     personalContent?: ReactNode;
     isLoading?: boolean;
     toolbar?: ReactNode;
@@ -26,6 +27,7 @@ export function HomePage({
     title,
     description,
     coordinatorTabLabel,
+    personalTabLabel,
     personalContent,
     isLoading = false,
     toolbar,
@@ -43,7 +45,7 @@ export function HomePage({
         <Tabs activeIndex={navigation.activeTab} onTabChange={navigation.onTabChange}>
             <TabList className="mb-6">
                 <Tab>{coordinatorTabLabel ?? t("overview.coordinator_view")}</Tab>
-                <Tab>{t("overview.personal_view")}</Tab>
+                <Tab>{personalTabLabel ?? t("overview.personal_view")}</Tab>
             </TabList>
             <TabPanels>
                 <TabPanel>{children}</TabPanel>

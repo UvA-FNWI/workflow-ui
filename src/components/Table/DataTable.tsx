@@ -90,7 +90,9 @@ export function DataTable<TData>({
         getRowId,
     });
     const leafColumns = table.getVisibleLeafColumns();
-    const isFixed = leafColumns.some((column) => column.columnDef.size !== undefined);
+    const isFixed =
+        leafColumns.length > 0 &&
+        leafColumns.every((column) => column.columnDef.size !== undefined);
     const rows = table.getRowModel().rows;
 
     if (rows.length === 0 && emptyNode !== undefined) {

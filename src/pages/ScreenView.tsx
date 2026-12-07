@@ -21,9 +21,11 @@ import {BulkActionModal} from "~/components/ScreenTable/BulkActionModal";
 import {filterScreenRows} from "~/components/ScreenTable/filterScreenRows";
 import {ScreenTableToolbar} from "~/components/ScreenTable/ScreenTableToolbar.tsx";
 import {useDocumentTitle} from "~/hooks/useDocumentTitle.ts";
+import {useOverviewCopy} from "~/hooks/useOverviewCopy";
 import {useTranslate} from "~/hooks/useTranslate";
 import {PersonalContent} from "~/pages/Personal";
 import {useGetScreenQuery} from "~/store/api/screensApi";
+import {useGetSettingsQuery} from "~/store/api/settingsApi";
 import type {BulkAction, ScreenRow} from "~/store/api/types/screens";
 
 function getScreenTabStorageKey(workflowDefinition = "", screenName = "") {
@@ -39,6 +41,8 @@ export const ScreenView = () => {
 
 const ScreenContent = () => {
     const {l, i18n} = useTranslate("common");
+    const {data: settings} = useGetSettingsQuery();
+    const copy = useOverviewCopy(settings?.ui);
     const {workflowDefinition, screenName} = useParams();
     const {currentData: screen, isFetching} = useGetScreenQuery(
         {workflowDefinition: workflowDefinition ?? "", screenName: screenName ?? ""},
@@ -107,6 +111,7 @@ const ScreenContent = () => {
         <HomePage
             title={title}
             coordinatorTabLabel={title}
+            personalTabLabel={copy.personalTab}
             personalContent={<PersonalContent workflowDefinition={workflowDefinition} />}
         >
             <Card>

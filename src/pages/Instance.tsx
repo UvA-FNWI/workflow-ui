@@ -1,6 +1,6 @@
 import {Navigate, useParams} from "react-router";
 
-import {Container, Grid, GridItem} from "@uva-fnwi/datanose-ui";
+import {Container, Grid, GridItem, Heading} from "@uva-fnwi/datanose-ui";
 
 import {AdminCard} from "~/components/instance/AdminCard";
 import {CommentsCard} from "~/components/instance/CommentsCard";
@@ -14,13 +14,18 @@ import {ParentSubjectCard} from "~/components/instance/ParentSubjectCard";
 import {ProgressCard} from "~/components/instance/ProgressCard";
 import {RelatedScreens} from "~/components/instance/RelatedScreens";
 import {useDocumentTitle} from "~/hooks/useDocumentTitle";
+import {useTranslate} from "~/hooks/useTranslate";
 import {instancesEndpoints} from "~/store/api/instancesApi";
+import {useGetSettingsQuery} from "~/store/api/settingsApi";
+import {isApplicationWorkflow} from "~/utils/applicationContentSteps";
 import {usesDocumentVersionDossierUx} from "~/utils/documentVersionsConfig.ts";
 import {getLocalStringField, getStringField} from "~/utils/fieldUtils";
 import {instanceShowsParentInChrome} from "~/utils/instanceParentChrome.ts";
 
 function Instance() {
     const {id} = useParams<{id: string}>();
+    const {l} = useTranslate("workflow");
+    const {data: settings} = useGetSettingsQuery();
 
     const {data: instance, isLoading} = instancesEndpoints.getInstance.useQuery(id ?? "", {
         skip: !id,
@@ -50,6 +55,17 @@ function Instance() {
     const relatedParentId = instance?.parentId ?? id ?? "";
     const showRelatedScreens =
         Boolean(relatedParentId) && (instance?.relatedScreens.length ?? 0) > 0;
+    const showComments = Boolean(
+        instance?.permissions.includes("ViewMessages") && id && messagesCard,
+    );
+    const showCorrespondence = Boolean(instance?.permissions.includes("ViewCorrespondence") && id);
+    const showHistory = Boolean(instance?.permissions.includes("ViewHistory") && id);
+    const showDossierActivity =
+        Boolean(instance && isApplicationWorkflow(instance)) &&
+        (showComments || showCorrespondence || showHistory || showRelatedScreens);
+    const dossierActivityTitle =
+        l(settings?.ui?.groups?.meta?.title) ||
+        l({en: "Dossier activity", nl: "Dossieractiviteit"});
 
     // Export sits directly below the last user card; with no user card it stays at the top.
     const lastUserCardIndex = infoCards.reduce(
@@ -84,13 +100,16 @@ function Instance() {
                         stopMessage={instance?.stopMessage}
                     />
                     <ContentCard instance={instance} isLoading={isLoading} />
-                    {instance?.permissions.includes("ViewMessages") && id && messagesCard && (
+                    {showDossierActivity ? (
+                        <Heading as="h2" size="sm" className="text-grey-700">
+                            {dossierActivityTitle}
+                        </Heading>
+                    ) : null}
+                    {showComments && instance && messagesCard && (
                         <CommentsCard instance={instance} card={messagesCard} />
                     )}
-                    {instance?.permissions.includes("ViewCorrespondence") && id && (
-                        <CorrespondenceCard instanceId={id} />
-                    )}
-                    {instance?.permissions.includes("ViewHistory") && id && (
+                    {showCorrespondence && id && <CorrespondenceCard instanceId={id} />}
+                    {showHistory && id && instance && (
                         <HistoryCard instanceId={id} instance={instance} />
                     )}
                     {showRelatedScreens && instance && (

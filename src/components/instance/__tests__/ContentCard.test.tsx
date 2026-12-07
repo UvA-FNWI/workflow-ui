@@ -51,6 +51,7 @@ const makeStep = (id: string, group?: string): WorkflowStep => ({
 const baseInstance = {
     id: "instance-1",
     title: null,
+    workflowDefinition: {name: "Thesis", title: {en: "Thesis"}},
     steps: [] as WorkflowStep[],
 } as WorkflowInstance;
 
@@ -71,6 +72,35 @@ it("groups dossier steps under settings section headings", () => {
     expect(screen.getByRole("heading", {name: "Pilot section"})).toBeVisible();
     expect(screen.getByTestId("step-Start")).toBeVisible();
     expect(screen.getByTestId("step-Pilot")).toBeVisible();
+});
+
+it("expands parallel assurance parent into child step cards", () => {
+    const child = (id: string, group: string): WorkflowStep => makeStep(id, group);
+    render(
+        <ContentCard
+            isLoading={false}
+            instance={{
+                ...baseInstance,
+                workflowDefinition: {name: "Application", title: {en: "Application"}},
+                steps: [
+                    {
+                        ...makeStep("Assurance", "general"),
+                        hierarchyMode: "Parallel",
+                        children: [
+                            child("Security", "security"),
+                            child("Classification", "security"),
+                            child("Privacy", "privacy"),
+                        ],
+                    },
+                ],
+            }}
+        />,
+    );
+
+    expect(screen.queryByTestId("step-Assurance")).not.toBeInTheDocument();
+    expect(screen.getByTestId("step-Security")).toBeVisible();
+    expect(screen.getByTestId("step-Classification")).toBeVisible();
+    expect(screen.getByTestId("step-Privacy")).toBeVisible();
 });
 
 it("omits section headings when every step shares one group", () => {

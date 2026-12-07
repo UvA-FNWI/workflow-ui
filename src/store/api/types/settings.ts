@@ -27,6 +27,8 @@ export type OverviewUiSettings = {
     title?: LocalString | null;
     subtitle?: LocalString | null;
     noAccess?: LocalString | null;
+    coordinatorTab?: LocalString | null;
+    personalTab?: LocalString | null;
 };
 
 export type PersonalPageUiSettings = {

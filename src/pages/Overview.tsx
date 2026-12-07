@@ -73,7 +73,7 @@ function OverviewEntryRow({
 function Overview() {
     const {l, t} = useTranslate("workflow");
     const {data: settings} = useGetSettingsQuery();
-    const copy = useOverviewCopy(settings?.ui?.overview);
+    const copy = useOverviewCopy(settings?.ui);
     const navigate = useVersionedNavigate();
     const {input, query, setInput} = useHomeSearch();
     const {data: accessibleDefinitions} = useGetAccessibleWorkflowDefinitionsQuery();
@@ -141,7 +141,13 @@ function Overview() {
 
     if (!overviewEntries || !overviewGroups) {
         return (
-            <HomePage title={copy.title} personalContent={<PersonalContent />} isLoading>
+            <HomePage
+                title={copy.title}
+                coordinatorTabLabel={copy.coordinatorTab}
+                personalTabLabel={copy.personalTab}
+                personalContent={<PersonalContent />}
+                isLoading
+            >
                 {null}
             </HomePage>
         );
@@ -155,6 +161,8 @@ function Overview() {
         <HomePage
             title={pageTitle}
             description={!searching ? copy.subtitle : undefined}
+            coordinatorTabLabel={copy.coordinatorTab}
+            personalTabLabel={copy.personalTab}
             toolbar={!singleAccessible ? searchInput : undefined}
             alternateContent={searching ? searchFeedback : undefined}
             backLabel={searching ? t("home_search.back_to_overview") : undefined}

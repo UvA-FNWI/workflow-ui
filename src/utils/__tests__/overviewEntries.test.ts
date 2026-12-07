@@ -108,6 +108,43 @@ describe("buildOverviewEntries", () => {
             subtitle: "Projecten (RMSS)",
         });
     });
+
+    it("uses screen titles on multi-register workflows so hub rows stay distinct", () => {
+        const entries = buildOverviewEntries(
+            [
+                definition(
+                    "Application",
+                    [
+                        makeScreen("Applications", {
+                            title: {en: "Subjects (IB&P)", nl: "Subjects (IB&P)"},
+                            description: {en: "Dossiers", nl: "Dossiers"},
+                            index: 1,
+                        }),
+                        makeScreen("RoPA", {
+                            title: {en: "Register of processing activities", nl: "RoPA"},
+                            description: {en: "Art. 30 overview", nl: "Art. 30 overview"},
+                            index: 2,
+                        }),
+                    ],
+                    {
+                        title: {
+                            en: "Information security and privacy risk assessment",
+                            nl: "IB&P",
+                        },
+                        description: {en: "Shared workflow blurb", nl: "Shared workflow blurb"},
+                    },
+                ),
+            ],
+            l,
+        );
+
+        expect(entries.map((entry) => entry.title)).toEqual([
+            "Subjects (IB&P)",
+            "Register of processing activities",
+        ]);
+        expect(entries[0]?.subtitle).toBe("Dossiers");
+        expect(entries[1]?.subtitle).toBe("Art. 30 overview");
+    });
 });
 
 describe("groupOverviewEntries", () => {

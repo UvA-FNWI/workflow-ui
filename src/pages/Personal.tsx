@@ -16,6 +16,7 @@ import type {PersonalInstance, PersonalInstances} from "~/store/api/types/person
 import {
     groupPersonalInstancesByRole,
     partitionPersonalInstancesByStatus,
+    personalColumnVisibility,
 } from "~/utils/personalInstances";
 import {getComparableTableCellValue} from "~/utils/tableCellValues";
 
@@ -84,49 +85,98 @@ export function PersonalInstancesContent({
     const hasActive = activeRoleGroups.length > 0;
     const hasStopped = stoppedRoleGroups.length > 0;
     const hasRoleGroups = hasActive || completedRoleGroups.length > 0 || hasStopped;
+    const workflowInstances = workflowDefinition
+        ? instances.filter((instance) => instance.workflowDefinition === workflowDefinition)
+        : instances;
+    const columnVisibility = useMemo(
+        () => personalColumnVisibility(workflowInstances),
+        [workflowInstances],
+    );
     const columns = useMemo<ColumnDef<PersonalInstance>[]>(
         () => [
-            {
-                id: "student",
-                size: 180,
-                accessorFn: (instance) =>
-                    getComparableTableCellValue(instance.student, "String", i18n.language),
-                header: () => t("columns.student_name"),
-                cell: ({row}) => (
-                    <TableLinkCell to={`/instance/${row.original.id}`}>
-                        {row.original.student || "—"}
-                    </TableLinkCell>
-                ),
-                enableSorting: true,
-            },
-            {
-                id: "title",
-                size: 220,
-                accessorFn: (instance) =>
-                    getComparableTableCellValue(
-                        instance.title || l(instance.workflowDefinitionTitle) || instance.id,
-                        "String",
-                        i18n.language,
-                    ),
-                header: () => personalPage.primaryColumn,
-                cell: ({row}) => (
-                    <TableTextCell>
-                        {row.original.title ||
-                            l(row.original.workflowDefinitionTitle) ||
-                            row.original.id}
-                    </TableTextCell>
-                ),
-                enableSorting: true,
-            },
-            {
-                id: "course",
-                size: 170,
-                accessorFn: (instance) =>
-                    getComparableTableCellValue(instance.course, "String", i18n.language),
-                header: () => t("columns.course"),
-                cell: ({row}) => <TableTextCell>{row.original.course || "—"}</TableTextCell>,
-                enableSorting: true,
-            },
+            ...(columnVisibility.student
+                ? [
+                      {
+                          id: "student",
+                          size: 180,
+                          accessorFn: (instance: PersonalInstance) =>
+                              getComparableTableCellValue(
+                                  instance.student,
+                                  "String",
+                                  i18n.language,
+                              ),
+                          header: () => t("columns.student_name"),
+                          cell: ({row}: {row: {original: PersonalInstance}}) => (
+                              <TableLinkCell to={`/instance/${row.original.id}`}>
+                                  {row.original.student || "—"}
+                              </TableLinkCell>
+                          ),
+                          enableSorting: true,
+                      } satisfies ColumnDef<PersonalInstance>,
+                  ]
+                : [
+                      {
+                          id: "title",
+                          size: 220,
+                          accessorFn: (instance: PersonalInstance) =>
+                              getComparableTableCellValue(
+                                  instance.title ||
+                                      l(instance.workflowDefinitionTitle) ||
+                                      instance.id,
+                                  "String",
+                                  i18n.language,
+                              ),
+                          header: () => personalPage.primaryColumn,
+                          cell: ({row}: {row: {original: PersonalInstance}}) => (
+                              <TableLinkCell to={`/instance/${row.original.id}`}>
+                                  {row.original.title ||
+                                      l(row.original.workflowDefinitionTitle) ||
+                                      row.original.id}
+                              </TableLinkCell>
+                          ),
+                          enableSorting: true,
+                      } satisfies ColumnDef<PersonalInstance>,
+                  ]),
+            ...(columnVisibility.student
+                ? [
+                      {
+                          id: "title",
+                          size: 220,
+                          accessorFn: (instance: PersonalInstance) =>
+                              getComparableTableCellValue(
+                                  instance.title ||
+                                      l(instance.workflowDefinitionTitle) ||
+                                      instance.id,
+                                  "String",
+                                  i18n.language,
+                              ),
+                          header: () => personalPage.primaryColumn,
+                          cell: ({row}: {row: {original: PersonalInstance}}) => (
+                              <TableTextCell>
+                                  {row.original.title ||
+                                      l(row.original.workflowDefinitionTitle) ||
+                                      row.original.id}
+                              </TableTextCell>
+                          ),
+                          enableSorting: true,
+                      } satisfies ColumnDef<PersonalInstance>,
+                  ]
+                : []),
+            ...(columnVisibility.course
+                ? [
+                      {
+                          id: "course",
+                          size: 170,
+                          accessorFn: (instance: PersonalInstance) =>
+                              getComparableTableCellValue(instance.course, "String", i18n.language),
+                          header: () => t("columns.course"),
+                          cell: ({row}: {row: {original: PersonalInstance}}) => (
+                              <TableTextCell>{row.original.course || "—"}</TableTextCell>
+                          ),
+                          enableSorting: true,
+                      } satisfies ColumnDef<PersonalInstance>,
+                  ]
+                : []),
             {
                 id: "staff",
                 size: 200,
@@ -181,7 +231,7 @@ export function PersonalInstancesContent({
                 ),
             },
         ],
-        [i18n.language, l, navigate, personalPage.primaryColumn, t, workflowT],
+        [columnVisibility, i18n.language, l, navigate, personalPage.primaryColumn, t, workflowT],
     );
 
     return (

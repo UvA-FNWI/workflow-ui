@@ -37,14 +37,18 @@ export const ScreenTable = ({
         [columns, rows, globalFilter, i18n.language],
     );
 
+    const columnWidth = (title: string, col: ScreenColumn) => {
+        if (col.columnType === "CurrentStep" && col.dataType === "Object") return 220;
+        const label = title.length;
+        return Math.min(320, Math.max(140, label * 8));
+    };
+
     const tableColumns = useMemo<ColumnDef<ScreenRow>[]>(() => {
         const tableColumns = columns
             .filter((col) => col.displayType !== "ExportOnly")
             .map((col): ColumnDef<ScreenRow> => ({
                 id: String(col.id),
-                ...(col.columnType === "CurrentStep" && col.dataType === "Object"
-                    ? {size: 220}
-                    : {}),
+                size: columnWidth(l(col.title), col),
                 accessorFn: (row) => {
                     const value = row.values[col.id];
                     if (col.columnType === "RelatedUsers") {

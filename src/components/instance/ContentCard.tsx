@@ -6,6 +6,8 @@ import {StepCard} from "~/components/instance/StepCard";
 import {useTranslate} from "~/hooks/useTranslate";
 import {useGetSettingsQuery} from "~/store/api/settingsApi";
 import type {WorkflowInstance} from "~/store/api/types/instances";
+import {filterApplicationContentSteps} from "~/utils/applicationContentSteps";
+import {expandParallelStepsForDisplay} from "~/utils/expandParallelSteps";
 import {groupWorkflowSteps} from "~/utils/stepGroups";
 
 interface ContentCardProps {
@@ -20,7 +22,10 @@ export function ContentCard({instance, isLoading}: ContentCardProps) {
         () =>
             instance
                 ? groupWorkflowSteps(
-                      instance.steps,
+                      filterApplicationContentSteps(
+                          instance,
+                          expandParallelStepsForDisplay(instance.steps),
+                      ),
                       settings?.ui?.groups,
                       (groupId, configured) => (configured && l(configured)) || groupId,
                   )

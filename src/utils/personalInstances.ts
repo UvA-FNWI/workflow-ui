@@ -23,6 +23,16 @@ export function partitionPersonalInstancesByStatus(instances: PersonalInstance[]
     return {active, completed, stopped};
 }
 
+export function personalColumnVisibility(instances: PersonalInstance[]): {
+    student: boolean;
+    course: boolean;
+} {
+    return {
+        student: instances.some((instance) => Boolean(instance.student)),
+        course: instances.some((instance) => Boolean(instance.course)),
+    };
+}
+
 export function groupPersonalInstancesByRole(
     instances: PersonalInstance[],
     roles: PersonalRole[],

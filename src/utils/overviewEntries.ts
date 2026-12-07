@@ -62,26 +62,34 @@ export function primaryRegisterScreen(definition: WorkflowDefinition): WorkflowS
     });
 }
 
-/** Primary line — matches coordinator {@link ScreenLink} on main (course / workflow title). */
+/** Primary line — single-screen hubs use the workflow title; multi-register workflows use screen titles. */
 function entryLabel(
     def: WorkflowDefinition,
-    _screen: WorkflowScreen,
+    screen: WorkflowScreen,
     l: (value: LocalString | null | undefined) => string,
 ) {
+    if (def.screens.length > 1) {
+        return (screen.title && l(screen.title)) || screen.name;
+    }
     return l(def.title) || def.name;
 }
 
 /**
- * Secondary line — {@link ScreenLink} subtitle, with optional {@link WorkflowDefinition.description}
- * from hub metadata when the API provides it (IBP registers).
+ * Secondary line — screen description on multi-register workflows, otherwise workflow hub metadata
+ * ({@link WorkflowDefinition.description} / {@link ScreenLink} fallbacks).
  */
 function entryDescription(
     def: WorkflowDefinition,
     screen: WorkflowScreen,
     l: (value: LocalString | null | undefined) => string,
 ) {
+    if (def.screens.length > 1) {
+        if (screen.description && l(screen.description)) return l(screen.description);
+        if (def.description && l(def.description)) return l(def.description);
+        return screen.name;
+    }
     if (def.description && l(def.description)) return l(def.description);
-    return def.screens.length > 1 ? screen.name : l(def.titlePlural) || def.name;
+    return l(def.titlePlural) || def.name;
 }
 
 export function buildOverviewEntries(
