@@ -7,7 +7,12 @@ import {DataTable, TableLinkCell, TableProgressCell, TableTextCell} from "~/comp
 import {TableStaffCell} from "~/components/Table/TableStaffCell.tsx";
 import {useTranslate} from "~/hooks/useTranslate";
 import {useVersionedNavigate} from "~/hooks/useVersionedNavigate";
-import type {ScreenColumn, ScreenRelatedUser, ScreenRow} from "~/store/api/types/screens";
+import type {
+    ScreenCellStyle,
+    ScreenColumn,
+    ScreenRelatedUser,
+    ScreenRow,
+} from "~/store/api/types/screens";
 import {isProgressInformation} from "~/utils/progress";
 import {formatTableCellValue, getComparableTableCellValue} from "~/utils/tableCellValues";
 
@@ -19,8 +24,20 @@ type ScreenTableProps = {
     showInstanceLink?: boolean;
 };
 
+const stoppedStyleClasses: Record<ScreenCellStyle, string> = {
+    StrikeThrough: "line-through",
+    Bold: "font-bold",
+    Muted: "text-grey-700 dark:text-grey-300",
+};
+
 function isStoppedRow({stoppedProgress}: ScreenRow): boolean {
     return stoppedProgress != null && stoppedProgress.event !== "Pause";
+}
+
+function getCellClassName(row: ScreenRow, col: ScreenColumn) {
+    if (!isStoppedRow(row)) return undefined;
+
+    return col.whenStopped?.map((style) => stoppedStyleClasses[style]).join(" ") ?? "";
 }
 
 export const ScreenTable = ({
@@ -63,12 +80,7 @@ export const ScreenTable = ({
                 cell: (info) => {
                     const row = info.row.original;
                     const value = row.values[col.id];
-                    const textClassName =
-                        isStoppedRow(row) &&
-                        col.property !== "Student.DisplayName" &&
-                        col.columnType !== "CurrentStep"
-                            ? "line-through"
-                            : undefined;
+                    const textClassName = getCellClassName(row, col);
                     if (col.columnType === "RelatedUsers") {
                         const users = value as ScreenRelatedUser[];
                         if (!users.length) {
@@ -85,6 +97,7 @@ export const ScreenTable = ({
                                 <TableProgressCell
                                     progress={value}
                                     workflowStopped={row.stoppedProgress != null}
+                                    textClassName={textClassName}
                                 />
                             );
                         }

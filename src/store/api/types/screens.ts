@@ -40,6 +40,7 @@ export type BulkActionResult = {
 };
 
 export type ScreenColumnType = "Normal" | "CurrentStep" | "RelatedUsers";
+export type ScreenCellStyle = "StrikeThrough" | "Bold" | "Muted";
 
 export type ScreenColumn = {
     id: number;
@@ -51,6 +52,7 @@ export type ScreenColumn = {
     columnType: ScreenColumnType;
     link: boolean;
     dataType: DataType;
+    whenStopped?: ScreenCellStyle[] | null;
 };
 
 export type ScreenRow = {

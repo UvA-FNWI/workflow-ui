@@ -6,9 +6,14 @@ import type {ProgressInformation} from "~/store/api/types/progress";
 type TableProgressCellProps = {
     progress: ProgressInformation;
     workflowStopped?: boolean;
+    textClassName?: string;
 };
 
-export function TableProgressCell({progress, workflowStopped}: TableProgressCellProps) {
+export function TableProgressCell({
+    progress,
+    workflowStopped,
+    textClassName,
+}: TableProgressCellProps) {
     const {l} = useTranslate("workflow");
 
     const indicatorColor =
@@ -23,7 +28,9 @@ export function TableProgressCell({progress, workflowStopped}: TableProgressCell
                     !workflowStopped && `rounded-full ${indicatorColor}`,
                 )}
             />
-            <span className={workflowStopped ? "font-bold" : undefined}>{l(progress.text)}</span>
+            <span className={textClassName ?? (workflowStopped ? "font-bold" : undefined)}>
+                {l(progress.text)}
+            </span>
         </div>
     );
 }

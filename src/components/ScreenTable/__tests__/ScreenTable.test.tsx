@@ -30,10 +30,17 @@ const columns: ScreenColumn[] = [
         ...columnDefaults,
         id: 0,
         title: {en: "Student", nl: "Student"},
-        property: "Student.DisplayName",
+        property: "Participant.DisplayName",
         link: true,
     },
-    {...columnDefaults, id: 1, title: {en: "Title", nl: "Titel"}, property: "Title", link: true},
+    {
+        ...columnDefaults,
+        id: 1,
+        title: {en: "Title", nl: "Titel"},
+        property: "Title",
+        link: true,
+        whenStopped: ["StrikeThrough", "Bold"],
+    },
     {...columnDefaults, id: 2, title: {en: "Course", nl: "Vak"}, property: "Course.Name"},
     {
         ...columnDefaults,
@@ -41,6 +48,7 @@ const columns: ScreenColumn[] = [
         title: {en: "Progress", nl: "Voortgang"},
         dataType: "Object",
         columnType: "CurrentStep",
+        whenStopped: ["Muted"],
     },
 ];
 
@@ -83,18 +91,21 @@ it.each([
 
     for (const status of ["Paused", "Stopped"]) {
         expect(screen.getByText(`${status} student`).closest(".line-through")).toBeNull();
-        for (const field of ["title", "course"]) {
-            expect(!!screen.getByText(`${status} ${field}`).closest(".line-through")).toBe(
-                status === "Stopped",
-            );
-        }
+        expect(screen.getByText(`${status} course`).closest(".line-through")).toBeNull();
+        expect(!!screen.getByText(`${status} title`).closest(".line-through")).toBe(
+            status === "Stopped",
+        );
     }
 
+    expect(screen.getByText("Stopped title")).toHaveClass("line-through", "font-bold");
+    expect(screen.getByText("Paused title")).not.toHaveClass("font-bold");
     expect(screen.getByText("Alpha title").closest(".line-through")).toBeNull();
     if (withProgressColumn) {
+        expect(screen.getByText("Paused")).toHaveClass("font-bold");
+        expect(screen.getByText("Stopped")).toHaveClass("text-grey-700");
+        expect(screen.getByText("Stopped")).not.toHaveClass("font-bold");
         for (const status of ["Paused", "Stopped"]) {
             const progress = screen.getByText(status);
-            expect(progress).toHaveClass("font-bold");
             expect(progress.closest(".line-through")).toBeNull();
             expect(progress.closest("td")?.querySelector(".rounded-full")).toBeNull();
         }
@@ -127,4 +138,18 @@ it.each([
         "Alpha student",
         "Stopped student",
     ]);
+});
+
+it("leaves a stopped progress label unstyled when the column has no stopped styles", () => {
+    const progress = {text: {en: "Stopped", nl: "Gestopt"}, color: "Red", event: "Cancel"};
+    render(
+        <MemoryRouter>
+            <ScreenTable
+                columns={[{...columns[3], whenStopped: undefined}]}
+                rows={[{id: "stopped", stoppedProgress: progress, values: {3: progress}}]}
+            />
+        </MemoryRouter>,
+    );
+
+    expect(screen.getByText("Stopped")).not.toHaveClass("font-bold");
 });
