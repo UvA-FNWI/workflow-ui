@@ -16,13 +16,12 @@ import {
     groupPersonalInstancesByRole,
     partitionPersonalInstancesByStatus,
 } from "~/utils/personalInstances";
-import {isStopped} from "~/utils/progress";
 import {getComparableTableCellValue} from "~/utils/tableCellValues";
 
 const noInstances: PersonalInstance[] = [];
 
-function stoppedTextClassName(instance: PersonalInstance) {
-    return isStopped(instance.workflowStopped, instance.progress.event)
+function getRowClass(instance: PersonalInstance) {
+    return instance.workflowStopped === true && instance.progress.event !== "Pause"
         ? "line-through"
         : undefined;
 }
@@ -112,7 +111,7 @@ export function PersonalInstancesContent({
                     ),
                 header: () => t("columns.title"),
                 cell: ({row}) => (
-                    <TableTextCell className={stoppedTextClassName(row.original)}>
+                    <TableTextCell className={getRowClass(row.original)}>
                         {row.original.title ||
                             l(row.original.workflowDefinitionTitle) ||
                             row.original.id}
@@ -127,7 +126,7 @@ export function PersonalInstancesContent({
                     getComparableTableCellValue(instance.course, "String", i18n.language),
                 header: () => t("columns.course"),
                 cell: ({row}) => (
-                    <TableTextCell className={stoppedTextClassName(row.original)}>
+                    <TableTextCell className={getRowClass(row.original)}>
                         {row.original.course || "—"}
                     </TableTextCell>
                 ),
@@ -147,12 +146,10 @@ export function PersonalInstancesContent({
                     row.original.staff.length ? (
                         <TableStaffCell
                             users={row.original.staff}
-                            textClassName={stoppedTextClassName(row.original)}
+                            textClassName={getRowClass(row.original)}
                         />
                     ) : (
-                        <TableTextCell className={stoppedTextClassName(row.original)}>
-                            —
-                        </TableTextCell>
+                        <TableTextCell className={getRowClass(row.original)}>—</TableTextCell>
                     ),
                 enableSorting: true,
             },

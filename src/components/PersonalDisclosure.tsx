@@ -7,7 +7,6 @@ import {DataTable} from "~/components/Table";
 import {useTranslate} from "~/hooks/useTranslate";
 import type {PersonalInstance} from "~/store/api/types/personal";
 import type {PersonalRoleGroup} from "~/utils/personalInstances";
-import {isStopped} from "~/utils/progress";
 
 type PersonalDisclosureProps = {
     title: ReactNode;
@@ -67,10 +66,8 @@ export function PersonalDisclosure({
                                         getRowId={(instance) => instance.id}
                                         globalFilter={search}
                                         placeLast={(instance) =>
-                                            isStopped(
-                                                instance.workflowStopped,
-                                                instance.progress.event,
-                                            )
+                                            instance.workflowStopped === true &&
+                                            instance.progress.event !== "Pause"
                                         }
                                         emptyNode={
                                             <Text className="txt-center px-4 pb-4">

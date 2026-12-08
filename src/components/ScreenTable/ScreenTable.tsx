@@ -8,7 +8,7 @@ import {TableStaffCell} from "~/components/Table/TableStaffCell.tsx";
 import {useTranslate} from "~/hooks/useTranslate";
 import {useVersionedNavigate} from "~/hooks/useVersionedNavigate";
 import type {ScreenColumn, ScreenRelatedUser, ScreenRow} from "~/store/api/types/screens";
-import {isProgressInformation, isStopped} from "~/utils/progress";
+import {isProgressInformation} from "~/utils/progress";
 import {formatTableCellValue, getComparableTableCellValue} from "~/utils/tableCellValues";
 
 type ScreenTableProps = {
@@ -20,7 +20,7 @@ type ScreenTableProps = {
 };
 
 function isStoppedRow({stoppedProgress}: ScreenRow): boolean {
-    return isStopped(stoppedProgress != null, stoppedProgress?.event);
+    return stoppedProgress != null && stoppedProgress.event !== "Pause";
 }
 
 export const ScreenTable = ({
@@ -63,11 +63,12 @@ export const ScreenTable = ({
                 cell: (info) => {
                     const row = info.row.original;
                     const value = row.values[col.id];
-                    const strikeThrough =
+                    const textClassName =
                         isStoppedRow(row) &&
                         col.property !== "Student.DisplayName" &&
-                        col.columnType !== "CurrentStep";
-                    const textClassName = strikeThrough ? "line-through" : undefined;
+                        col.columnType !== "CurrentStep"
+                            ? "line-through"
+                            : undefined;
                     if (col.columnType === "RelatedUsers") {
                         const users = value as ScreenRelatedUser[];
                         if (!users.length) {
@@ -92,8 +93,8 @@ export const ScreenTable = ({
                     if (col.link) {
                         return (
                             <TableLinkCell to={`/instance/${row.id}`}>
-                                {strikeThrough ? (
-                                    <span className="line-through">{formattedValue}</span>
+                                {textClassName ? (
+                                    <span className={textClassName}>{formattedValue}</span>
                                 ) : (
                                     formattedValue
                                 )}
