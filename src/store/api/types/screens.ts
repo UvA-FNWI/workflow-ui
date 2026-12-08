@@ -39,8 +39,7 @@ export type BulkActionResult = {
     rows: {instanceId: string; status: "Eligible" | "Unavailable" | "Succeeded" | "Failed"}[];
 };
 
-export type ScreenColumnType = "Normal" | "CurrentStep" | "RelatedUsers";
-export type ScreenCellStyle = "StrikeThrough" | "Bold" | "Muted";
+export type ScreenColumnType = "Normal" | "CurrentStep" | "RelatedUsers" | "Identifier";
 
 export type ScreenColumn = {
     id: number;
@@ -52,7 +51,6 @@ export type ScreenColumn = {
     columnType: ScreenColumnType;
     link: boolean;
     dataType: DataType;
-    whenStopped?: ScreenCellStyle[] | null;
 };
 
 export type ScreenRow = {

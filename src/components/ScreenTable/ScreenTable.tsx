@@ -7,12 +7,7 @@ import {DataTable, TableLinkCell, TableProgressCell, TableTextCell} from "~/comp
 import {TableStaffCell} from "~/components/Table/TableStaffCell.tsx";
 import {useTranslate} from "~/hooks/useTranslate";
 import {useVersionedNavigate} from "~/hooks/useVersionedNavigate";
-import type {
-    ScreenCellStyle,
-    ScreenColumn,
-    ScreenRelatedUser,
-    ScreenRow,
-} from "~/store/api/types/screens";
+import type {ScreenColumn, ScreenRelatedUser, ScreenRow} from "~/store/api/types/screens";
 import {isProgressInformation} from "~/utils/progress";
 import {formatTableCellValue, getComparableTableCellValue} from "~/utils/tableCellValues";
 
@@ -24,22 +19,15 @@ type ScreenTableProps = {
     showInstanceLink?: boolean;
 };
 
-const stoppedStyleClasses: Record<ScreenCellStyle, string> = {
-    StrikeThrough: "line-through",
-    Bold: "font-bold",
-    Muted: "text-grey-700 dark:text-grey-300",
-};
-
 function isStoppedRow({stoppedProgress}: ScreenRow): boolean {
     return stoppedProgress != null && stoppedProgress.event !== "Pause";
 }
 
 function getCellClassName(row: ScreenRow, col: ScreenColumn) {
-    const applyStyles =
-        col.columnType === "CurrentStep" ? row.stoppedProgress != null : isStoppedRow(row);
-    if (!applyStyles) return undefined;
-
-    return col.whenStopped?.map((style) => stoppedStyleClasses[style]).join(" ");
+    if (col.columnType === "Identifier") return undefined;
+    if (col.columnType === "CurrentStep")
+        return row.stoppedProgress != null ? "font-bold" : undefined;
+    return isStoppedRow(row) ? "line-through" : undefined;
 }
 
 export const ScreenTable = ({
