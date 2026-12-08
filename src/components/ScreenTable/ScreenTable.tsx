@@ -35,9 +35,11 @@ function isStoppedRow({stoppedProgress}: ScreenRow): boolean {
 }
 
 function getCellClassName(row: ScreenRow, col: ScreenColumn) {
-    if (!isStoppedRow(row)) return undefined;
+    const applyStyles =
+        col.columnType === "CurrentStep" ? row.stoppedProgress != null : isStoppedRow(row);
+    if (!applyStyles) return undefined;
 
-    return col.whenStopped?.map((style) => stoppedStyleClasses[style]).join(" ") ?? "";
+    return col.whenStopped?.map((style) => stoppedStyleClasses[style]).join(" ");
 }
 
 export const ScreenTable = ({
@@ -94,11 +96,7 @@ export const ScreenTable = ({
                     if (col.columnType === "CurrentStep" && col.dataType === "Object") {
                         if (isProgressInformation(value)) {
                             return (
-                                <TableProgressCell
-                                    progress={value}
-                                    workflowStopped={row.stoppedProgress != null}
-                                    textClassName={textClassName}
-                                />
+                                <TableProgressCell progress={value} textClassName={textClassName} />
                             );
                         }
                     }

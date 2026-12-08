@@ -38,7 +38,7 @@ function project(name: string, event?: string): PersonalInstance {
         title: `${name} project`,
         currentStep: "Upload",
         workflowStopped: event !== undefined,
-        progress: {text: {en: name, nl: name}, color: "Red", event},
+        progress: {text: {en: name, nl: name}, color: event === undefined ? "Red" : "None", event},
         createdOn: "2026-01-01",
         roles: ["Supervisor"],
         student: `${name} student`,

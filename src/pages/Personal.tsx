@@ -162,7 +162,7 @@ export function PersonalInstancesContent({
                 cell: ({row}) => (
                     <TableProgressCell
                         progress={row.original.progress}
-                        workflowStopped={row.original.workflowStopped}
+                        textClassName={row.original.workflowStopped ? "font-bold" : undefined}
                     />
                 ),
                 enableSorting: true,

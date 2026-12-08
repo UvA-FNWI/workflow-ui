@@ -5,19 +5,14 @@ import type {ProgressInformation} from "~/store/api/types/progress";
 
 type TableProgressCellProps = {
     progress: ProgressInformation;
-    workflowStopped?: boolean;
     textClassName?: string;
 };
 
-export function TableProgressCell({
-    progress,
-    workflowStopped,
-    textClassName,
-}: TableProgressCellProps) {
+export function TableProgressCell({progress, textClassName}: TableProgressCellProps) {
     const {l} = useTranslate("workflow");
 
-    const indicatorColor =
-        progress.color?.toLowerCase() === "green" ? "bg-green-600" : "bg-red-600";
+    const color = progress.color?.toLowerCase();
+    const indicatorColor = color === "green" ? "bg-green-600" : "bg-red-600";
 
     return (
         <div className="flex items-baseline gap-2">
@@ -25,12 +20,10 @@ export function TableProgressCell({
                 aria-hidden="true"
                 className={cn(
                     "h-2 w-2 shrink-0",
-                    !workflowStopped && `rounded-full ${indicatorColor}`,
+                    color !== "none" && `rounded-full ${indicatorColor}`,
                 )}
             />
-            <span className={textClassName ?? (workflowStopped ? "font-bold" : undefined)}>
-                {l(progress.text)}
-            </span>
+            <span className={textClassName}>{l(progress.text)}</span>
         </div>
     );
 }
