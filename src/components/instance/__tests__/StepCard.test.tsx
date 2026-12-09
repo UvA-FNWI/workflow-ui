@@ -40,6 +40,12 @@ vi.mock("~/components/instance/StepCardBody.tsx", () => ({
     ),
 }));
 
+vi.mock("../FormPreviewModal", () => ({
+    FormPreviewModal: ({forms}: {forms: {name: string}[]}) => (
+        <div role="dialog">{forms.map((form) => form.name).join(",")}</div>
+    ),
+}));
+
 afterEach(cleanup);
 
 const deadline: StepDeadline = {
@@ -52,6 +58,7 @@ const deadline: StepDeadline = {
 const makeStep = (overrides: Partial<WorkflowStep> = {}): WorkflowStep => ({
     id: "Step",
     isAvailable: true,
+    isActive: true,
     title: {en: "Step", nl: "Stap"},
     icon: null,
     event: "Submit",
@@ -111,10 +118,43 @@ const makeInstance = (step: WorkflowStep, actions: Action[] = []): WorkflowInsta
     stopMessage: null,
 });
 
+it("opens a preview for a future step inside a collapsed group", () => {
+    const child = makeStep({
+        id: "Assessment",
+        title: {en: "Assessment", nl: "Beoordeling"},
+        isAvailable: false,
+        expectsSubmission: false,
+    });
+    const parent = makeStep({
+        children: [child],
+        childrenLayout: "CollapsibleRows",
+        isAvailable: false,
+        expectsSubmission: false,
+    });
+    const instance = {
+        ...makeInstance(parent),
+        currentStep: "Earlier",
+        previewableForms: [
+            {name: "Review", title: child.title, step: child.id},
+            {name: "Other", title: child.title, step: "OtherStep"},
+        ],
+    };
+    render(<StepCard step={parent} instance={instance} />);
+
+    fireEvent.click(screen.getByRole("button", {name: /^Step/}));
+    const assessment = screen.getByRole("group", {name: "Assessment"});
+    expect(
+        within(assessment).queryByRole("button", {name: "form_preview.entry_point"}),
+    ).not.toBeInTheDocument();
+    fireEvent.click(within(assessment).getByRole("button", {name: /^Assessment/}));
+    fireEvent.click(within(assessment).getByRole("button", {name: "form_preview.entry_point"}));
+    expect(screen.getByRole("dialog")).toHaveTextContent(/^Review$/);
+});
+
 it.each([false, true])(
     "uses backend availability even when the step order disagrees: %s",
     (isAvailable) => {
-        const step = makeStep({isAvailable});
+        const step = makeStep({isAvailable, isActive: isAvailable});
         const instance = makeInstance(step);
         const current = makeStep({id: "Other"});
         instance.steps = isAvailable ? [current, step] : [step, current];
@@ -125,6 +165,58 @@ it.each([false, true])(
         const header = screen.getByRole("button", {name: /^Step/});
         if (isAvailable) expect(header).toBeEnabled();
         else expect(header).toBeDisabled();
+    },
+);
+
+it.each([
+    {currentStep: "FinalEvaluation", isActive: true, showsDeadline: true},
+    {currentStep: "FinalReportPhase", isActive: true, showsDeadline: true},
+    {currentStep: "FinalEvaluation", isActive: false, showsDeadline: false},
+])(
+    "resolves the Final report deadline with currentStep=$currentStep and isActive=$isActive",
+    ({currentStep, isActive, showsDeadline}) => {
+        const report = makeStep({id: "FinalReport", isActive});
+        const phase = makeStep({
+            id: "FinalReportPhase",
+            title: {en: "Final report", nl: "Stageverslag"},
+            deadline: null,
+            children: [report],
+        });
+        const instance = makeInstance(phase);
+        instance.currentStep = currentStep;
+
+        render(<StepCard step={phase} instance={instance} />);
+
+        const header = screen.getByRole("button", {name: /^Final report/});
+        if (showsDeadline) expect(header).toHaveTextContent("progress.deadline");
+        else expect(header).not.toHaveTextContent("progress.deadline");
+    },
+);
+
+it.each([
+    {parentDate: null, expectedDate: "20/09/2026"},
+    {parentDate: "2026-09-22T00:00:00+02:00", expectedDate: "20/09/2026"},
+    {parentDate: "2026-09-19T00:00:00+02:00", expectedDate: "19/09/2026"},
+])(
+    "shows the earliest deadline in the parent header with parent deadline $parentDate",
+    ({parentDate, expectedDate}) => {
+        const later = makeStep({
+            id: "Later",
+            deadline: {...deadline, date: "2026-09-20T23:45:00-03:00"},
+        });
+        const earlier = makeStep({
+            id: "Earlier",
+            deadline: {...deadline, date: "2026-09-21T02:00:00+05:00"},
+        });
+        const inactive = makeStep({id: "Inactive", isActive: false});
+        const parent = makeStep({
+            deadline: parentDate ? {...deadline, date: parentDate} : null,
+            children: [later, earlier, inactive],
+        });
+
+        render(<StepCard step={parent} instance={makeInstance(parent)} />);
+
+        expect(screen.getByRole("button", {name: /^Step/})).toHaveTextContent(expectedDate);
     },
 );
 
@@ -314,6 +406,7 @@ it("shows future child headers but does not expand rows without content", () => 
     const future = makeStep({
         id: "Future",
         title: {en: "Future", nl: "Toekomstig"},
+        isActive: false,
         expectsSubmission: false,
         deadline: null,
     });
@@ -365,6 +458,7 @@ it("does not fade a completed child row without content", () => {
     const done = makeStep({
         id: "Report1",
         title: {en: "Report 1", nl: "Rapport 1"},
+        isActive: false,
         dateCompleted: "2026-09-20T12:00:00Z",
         expectsSubmission: false,
     });

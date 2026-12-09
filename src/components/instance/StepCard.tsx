@@ -8,11 +8,13 @@ import {
     Icon,
     Pill,
     type PillVariantProps,
+    Separator,
     Text,
     Tooltip,
 } from "@uva-fnwi/datanose-ui";
 import i18n from "i18next";
 
+import {FormPreviewButton} from "~/components/instance/FormPreviewButton";
 import {ImportedStepCard} from "~/components/instance/ImportedStepCard";
 import {
     getStepHierarchy,
@@ -62,6 +64,11 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
     const contentSteps = showChildRows ? [step] : fullHierarchy;
     const allStepIds = new Set(fullHierarchy.map((candidate) => candidate.id));
     const contentStepIds = showChildRows ? new Set([step.id]) : allStepIds;
+    const previews = instance.previewableForms ?? [];
+    const stepPreviews = previews.filter((form) => form.step && contentStepIds.has(form.step));
+    const childPreviews =
+        showChildRows &&
+        previews.some((form) => form.step && form.step !== step.id && allStepIds.has(form.step));
     const actions = instance.actions.filter((action) =>
         action.steps.some((actionStepId) => contentStepIds.has(actionStepId)),
     );
@@ -97,17 +104,23 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
         hasVersionHistory(step) ||
         step.resultsType !== "Normal" ||
         emptyStateMessage !== null;
-    const hasBodyContent = deadlineMessages.length > 0 || hasStepContent || childRows.length > 0;
+    const hasOtherContent =
+        (step.isAvailable &&
+            (deadlineMessages.length > 0 || hasStepContent || childRows.length > 0)) ||
+        childPreviews;
+    const hasPreview = stepPreviews.length > 0 || childPreviews;
+    const hasBodyContent = hasOtherContent || stepPreviews.length > 0;
     const isContentless = step.isAvailable && !hasBodyContent;
-    const isDisabled = !step.isAvailable || !hasBodyContent;
+    const isDisabled = !hasBodyContent;
     const [isExpanded, setIsExpanded] = useState(isCurrentStep && hasBodyContent);
 
-    const headerStatus = isDisabled
-        ? null
-        : showChildRows
-          ? step.headerStatus
-          : (step.headerStatus ??
-            fullHierarchy.find((c) => c.id === instance.currentStep)?.headerStatus);
+    const headerStatus =
+        !step.isAvailable || isDisabled
+            ? null
+            : showChildRows
+              ? step.headerStatus
+              : (step.headerStatus ??
+                fullHierarchy.find((c) => c.id === instance.currentStep)?.headerStatus);
 
     const undoControl = step.undoCandidate && (
         <UndoControl
@@ -139,7 +152,6 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
                 hasBodyContent={hasBodyContent}
                 isContentless={isContentless}
                 submissions={submissions}
-                currentStep={instance.currentStep}
                 headerStatus={headerStatus}
                 deadlinePassed={fullHierarchy.some((candidate) => candidate.deadline?.isPassed)}
                 leading={
@@ -147,20 +159,23 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
                         {sharedParticipants && (
                             <SharedStepIndicator participants={sharedParticipants} />
                         )}
+                        {hasPreview && <PreviewStepIndicator />}
                         {undoControl}
                     </>
                 }
             />
             {hasBodyContent && isExpanded && (
                 <Disclosure.Content padding={nested ? "none" : undefined}>
-                    {deadlineMessages.map((candidate) => (
-                        <div key={candidate.id} className="pt-4">
-                            <MarkdownRenderer>
-                                {l(candidate.deadline?.message) || t("instance.deadline_passed")}
-                            </MarkdownRenderer>
-                        </div>
-                    ))}
-                    {hasStepContent && (
+                    {step.isAvailable &&
+                        deadlineMessages.map((candidate) => (
+                            <div key={candidate.id} className="pt-4">
+                                <MarkdownRenderer>
+                                    {l(candidate.deadline?.message) ||
+                                        t("instance.deadline_passed")}
+                                </MarkdownRenderer>
+                            </div>
+                        ))}
+                    {step.isAvailable && hasStepContent && (
                         <StepCardBody
                             step={step}
                             showChildHistory={!showChildRows}
@@ -176,11 +191,28 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
                     {childRows.map((child) => (
                         <StepCard key={child.id} step={child} instance={instance} nested />
                     ))}
+                    {stepPreviews.length > 0 && (
+                        <div className={nested ? "py-4" : "pt-4"}>
+                            {hasOtherContent && <Separator className="mb-4" />}
+                            <FormPreviewButton instanceId={instance.id} forms={stepPreviews} />
+                        </div>
+                    )}
                 </Disclosure.Content>
             )}
         </Disclosure>
     );
 };
+
+function PreviewStepIndicator() {
+    const {t} = useTranslate("workflow");
+    const label = t("form_preview.available");
+
+    return (
+        <Tooltip content={label}>
+            <Icon name="visible-line" size="sm" color="current" label={label} />
+        </Tooltip>
+    );
+}
 
 function SharedStepIndicator({participants}: {participants: {displayName: string}[]}) {
     const {t} = useTranslate("workflow");
@@ -247,7 +279,6 @@ function StepCardHeader({
     hasBodyContent,
     isContentless,
     submissions,
-    currentStep,
     headerStatus,
     deadlinePassed,
     leading,
@@ -257,17 +288,17 @@ function StepCardHeader({
     hasBodyContent: boolean;
     isContentless: boolean;
     submissions: Submission[];
-    currentStep: WorkflowInstance["currentStep"];
     headerStatus?: StepHeaderStatus | null;
     deadlinePassed: boolean;
     leading?: ReactNode;
 }) {
     const {t, l} = useTranslate("workflow");
 
-    const shownDate = getHeaderDate(step, submissions, nested, currentStep);
+    const shownDate = getHeaderDate(step, submissions, nested);
 
     return (
         <Disclosure.Header
+            aria-label={l(step.title)}
             nested={nested}
             showChevron={hasBodyContent}
             className={isContentless ? "cursor-default!" : undefined}
@@ -315,12 +346,7 @@ function StepCardHeader({
     );
 }
 
-function getHeaderDate(
-    step: WorkflowStep,
-    submissions: Submission[],
-    nested: boolean,
-    currentStep: WorkflowInstance["currentStep"],
-) {
+function getHeaderDate(step: WorkflowStep, submissions: Submission[], nested: boolean) {
     // Outer cards retain their completion date; rows use visible submissions and history.
     const submissionDates = nested
         ? [
@@ -333,9 +359,13 @@ function getHeaderDate(
     const submittedDate = latestDate(submissionDates);
     if (submittedDate) return {date: submittedDate, submitted: true};
 
-    const deadlineDate =
-        step.deadline?.date ??
-        step.children?.find((child) => child.id === currentStep)?.deadline?.date;
+    const deadlineDate = (step.children ?? []).reduce((earliest, child) => {
+        const date = child.isActive ? child.deadline?.date : undefined;
+        if (date && (!earliest || Date.parse(date) < Date.parse(earliest))) {
+            return date;
+        }
+        return earliest;
+    }, step.deadline?.date);
     if (deadlineDate) return {date: deadlineDate, submitted: false};
 
     return null;
