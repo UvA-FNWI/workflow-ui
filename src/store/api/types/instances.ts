@@ -141,7 +141,7 @@ export type Action = {
 };
 
 export type ActionType = "SubmitForm" | "Execute";
-export type ActionIntent = "Primary" | "Secondary" | "Destructive";
+export type ActionIntent = "Primary" | "Secondary" | "Destructive" | "SecondaryDestructive";
 
 export type Role = {
     name: string;

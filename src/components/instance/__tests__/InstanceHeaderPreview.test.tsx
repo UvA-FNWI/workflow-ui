@@ -89,3 +89,28 @@ it("keeps preview hidden while the project is loading", () => {
         screen.queryByRole("button", {name: "form_preview.entry_point"}),
     ).not.toBeInTheDocument();
 });
+
+it("renders a secondary destructive pinned action with a red outline", () => {
+    render(
+        <InstanceHeader
+            instanceId="instance"
+            isLoading={false}
+            pinnedActions={[
+                {
+                    id: "PauseOrStopWorkflow",
+                    name: "PauseOrStopWorkflow",
+                    type: "SubmitForm",
+                    form: "PauseOrStopWorkflow",
+                    title: {en: "Pause/stop", nl: "Pauzeren/stoppen"},
+                    intent: "SecondaryDestructive",
+                    steps: [],
+                    formLayout: "Modal",
+                },
+            ]}
+        />,
+    );
+    expect(screen.getByRole("button", {name: "Pause/stop"})).toHaveClass(
+        "ui:border-red-600",
+        "ui:bg-white",
+    );
+});
