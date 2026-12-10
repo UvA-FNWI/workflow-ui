@@ -2,6 +2,7 @@ import type {IconType} from "@uva-fnwi/datanose-ui";
 
 import type {DataType} from "./submissions";
 import type {LocalString} from "~/hooks/useTranslate";
+import type {ProgressInformation} from "~/store/api/types/progress";
 import type {WorkflowDefinition} from "~/store/api/types/workflowDefinitions.ts";
 
 export type ScreenGroup = {
@@ -39,7 +40,7 @@ export type BulkActionResult = {
     rows: {instanceId: string; status: "Eligible" | "Unavailable" | "Succeeded" | "Failed"}[];
 };
 
-export type ScreenColumnType = "Normal" | "CurrentStep" | "RelatedUsers";
+export type ScreenColumnType = "Normal" | "CurrentStep" | "RelatedUsers" | "Identifier";
 
 export type ScreenColumn = {
     id: number;
@@ -56,6 +57,7 @@ export type ScreenColumn = {
 export type ScreenRow = {
     id: string;
     values: Record<number, unknown>;
+    stoppedProgress?: ProgressInformation | null;
 };
 
 export type ScreenRelatedUser = {

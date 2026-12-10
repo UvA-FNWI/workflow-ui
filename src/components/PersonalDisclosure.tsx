@@ -65,6 +65,10 @@ export function PersonalDisclosure({
                                         columns={columns}
                                         getRowId={(instance) => instance.id}
                                         globalFilter={search}
+                                        placeLast={(instance) =>
+                                            instance.workflowStopped === true &&
+                                            instance.progress.event !== "Pause"
+                                        }
                                         emptyNode={
                                             <Text className="txt-center px-4 pb-4">
                                                 {personOverview

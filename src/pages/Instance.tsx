@@ -73,7 +73,7 @@ function Instance() {
                         card={progressCard}
                         steps={instance?.steps ?? []}
                         currentStep={instance?.currentStep ?? ""}
-                        stopMessage={instance?.stopMessage}
+                        stoppedProgress={instance?.stoppedProgress}
                     />
                     <ContentCard key={previewViewer} instance={instance} isLoading={isLoading} />
                     {instance?.permissions.includes("ViewMessages") && id && messagesCard && (

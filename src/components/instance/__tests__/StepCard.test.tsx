@@ -114,7 +114,7 @@ const makeInstance = (step: WorkflowStep, actions: Action[] = []): WorkflowInsta
     canImpersonate: false,
     viewerRoles: [],
     infoCards: [],
-    stopMessage: null,
+    stoppedProgress: null,
 });
 
 it("opens a preview for a future step inside a collapsed group", () => {
