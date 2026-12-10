@@ -11,8 +11,9 @@ import type {Answer, Choice, PageElement as PageElementType} from "~/store/api/t
 import {isWeightedQuestion} from "~/utils/submissionUtils.ts";
 
 type PageElementProps = {
-    instanceId: string;
-    submissionId: string;
+    instanceId?: string;
+    submissionId?: string;
+    localPreview?: boolean;
     element: PageElementType;
     showCompact?: boolean;
     answer?: Answer;
@@ -28,6 +29,7 @@ export const PageElement = ({
     instanceId,
     submissionId,
     element,
+    localPreview = false,
     showCompact = false,
     answer,
     formControl,
@@ -64,10 +66,9 @@ export const PageElement = ({
         case "Question": {
             if (
                 !element.question ||
-                !answer ||
                 !formControl ||
-                element.question.type == "File" ||
-                !answer.isVisible
+                element.question.type === "File" ||
+                (!localPreview && !answer?.isVisible)
             )
                 return null;
             const question = element.question;
@@ -135,6 +136,7 @@ export const PageElement = ({
                                                 : question
                                         }
                                         onSave={onSave}
+                                        localPreview={localPreview}
                                         choices={choices}
                                         visibleChoices={answer?.visibleChoices}
                                         errorMessage={errorMessage}
