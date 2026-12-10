@@ -60,6 +60,7 @@ export interface ModalProps extends ModalVariantProps {
 
   // Accessibility
   role?: 'dialog' | 'alertdialog';
+  lang?: string;
   'aria-label'?: string;
   'aria-labelledby'?: string;
   'aria-describedby'?: string;
@@ -131,6 +132,7 @@ const ModalOverlay = ({
 type ModalDialogProps = {
   children: ReactNode;
   role?: 'dialog' | 'alertdialog';
+  lang?: string;
   'aria-label'?: string;
   'aria-labelledby'?: string;
   'aria-describedby'?: string;
@@ -139,6 +141,7 @@ type ModalDialogProps = {
 const ModalDialog = ({
   children,
   role = 'dialog',
+  lang,
   ...ariaProps
 }: ModalDialogProps) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -153,6 +156,7 @@ const ModalDialog = ({
   return (
     <div
       {...dialogProps}
+      lang={lang}
       ref={ref}
       className="ui:fixed ui:inset-0 ui:z-50 ui:flex ui:items-center ui:justify-center"
     >
@@ -182,6 +186,7 @@ const BaseModal = (props: ModalProps) => {
 
     // Accessibility
     role = 'dialog',
+    lang,
 
     // Behavior
     isDismissable = true,
@@ -210,6 +215,7 @@ const BaseModal = (props: ModalProps) => {
     >
       <ModalDialog
         role={role}
+        lang={lang}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}
@@ -235,11 +241,22 @@ BaseModal.displayName = 'Modal';
 type ModalHeaderProps = HTMLAttributes<HTMLElement> & {
   subTitle?: string;
   description?: string;
+  closeButtonLabel?: string;
 };
 
 // Sub-components for compound component pattern
 const ModalHeader = forwardRef<HTMLElement, ModalHeaderProps>(
-  ({ children, className, subTitle, description, ...props }, ref) => {
+  (
+    {
+      children,
+      className,
+      subTitle,
+      description,
+      closeButtonLabel = 'Close modal',
+      ...props
+    },
+    ref
+  ) => {
     const { onClose, showCloseButton } = useModalContext();
 
     return (
@@ -274,7 +291,7 @@ const ModalHeader = forwardRef<HTMLElement, ModalHeaderProps>(
             shape="circular"
             className="ui:ml-auto"
             onClick={onClose}
-            aria-label="Close modal"
+            aria-label={closeButtonLabel}
           >
             <Icon name="cross-line" size="sm" color="primary" />
           </Button>

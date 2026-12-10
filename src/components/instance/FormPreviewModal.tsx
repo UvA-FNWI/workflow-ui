@@ -29,7 +29,7 @@ import {isWeightedQuestion} from "~/utils/submissionUtils";
 type Props = {instanceId: string; forms: PreviewableForm[]; onClose: () => void};
 
 export function FormPreviewModal({instanceId, forms, onClose}: Props) {
-    const {t, l} = useTranslate("workflow");
+    const {t, l, language} = useTranslate("workflow");
     const [selected, setSelected] = useState(forms.length === 1 ? forms[0].name : null);
     const [session, setSession] = useState(0);
     const switchNoticeId = useId();
@@ -49,11 +49,12 @@ export function FormPreviewModal({instanceId, forms, onClose}: Props) {
 
     if (!form) {
         return (
-            <Modal isOpen onOpenChange={onClose} size="md" aria-label={title}>
+            <Modal isOpen onOpenChange={onClose} size="md" aria-label={title} lang={language}>
                 <div className={headerClass}>
                     <Modal.Header
                         className="ui:items-start"
                         description={t("form_preview.choose_form")}
+                        closeButtonLabel={t("form_preview.close")}
                     >
                         {heading}
                     </Modal.Header>
@@ -83,11 +84,12 @@ export function FormPreviewModal({instanceId, forms, onClose}: Props) {
     }
 
     return (
-        <Modal isOpen onOpenChange={onClose} size="xl" aria-label={title}>
+        <Modal isOpen onOpenChange={onClose} size="xl" aria-label={title} lang={language}>
             <div className={headerClass}>
                 <Modal.Header
                     className="ui:items-start"
                     description={t("form_preview.temporary_notice")}
+                    closeButtonLabel={t("form_preview.close")}
                 >
                     {heading}
                 </Modal.Header>
@@ -134,7 +136,7 @@ function PreviewSession({
     formName: string;
     onReset: () => void;
 }) {
-    const {t, l, i18n} = useTranslate("workflow");
+    const {t, l, language} = useTranslate("workflow");
     const [evaluate] = formPreviewsApi.useEvaluateFormPreviewMutation();
     const [preview, setPreview] = useState<FormPreview>();
     const [status, setStatus] = useState<"evaluating" | "done" | "failed" | "retrying">(
@@ -325,7 +327,7 @@ function PreviewSession({
                                                             >
                                                                 {t("form_preview.average", {
                                                                     value: result.weightedAverage.toLocaleString(
-                                                                        i18n.language,
+                                                                        language,
                                                                     ),
                                                                 })}
                                                             </Text>

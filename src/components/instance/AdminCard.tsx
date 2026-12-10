@@ -29,10 +29,12 @@ export function AdminCard({
     canUseAdminTools,
     canImpersonate,
     previewableForms = [],
+    previewLanguage,
 }: {
     canUseAdminTools: boolean;
     canImpersonate: boolean;
     previewableForms?: PreviewableForm[];
+    previewLanguage?: string;
 }) {
     const {id} = useParams<{id: string}>();
     const {t} = useTranslate("workflow");
@@ -69,7 +71,13 @@ export function AdminCard({
                         </VersionedLink>
                     </div>
                 )}
-                {id && <FormPreviewButton instanceId={id} forms={previewableForms} />}
+                {id && (
+                    <FormPreviewButton
+                        instanceId={id}
+                        forms={previewableForms}
+                        language={previewLanguage}
+                    />
+                )}
                 {canImpersonate && <ImpersonationControls />}
             </div>
         </Card>

@@ -17,6 +17,7 @@ interface InstanceHeaderProps {
     instanceId?: string;
     pinnedActions?: Action[];
     previewableForms?: PreviewableForm[];
+    previewLanguage?: string;
     isLoading: boolean;
 }
 
@@ -25,6 +26,7 @@ export function InstanceHeader({
     instanceId,
     pinnedActions = [],
     previewableForms = [],
+    previewLanguage,
     isLoading,
 }: InstanceHeaderProps) {
     const {t, l} = useTranslate("workflow");
@@ -60,6 +62,7 @@ export function InstanceHeader({
                                 <FormPreviewButton
                                     instanceId={instanceId}
                                     forms={previewableForms}
+                                    language={previewLanguage}
                                 />
                             )}
                         </div>

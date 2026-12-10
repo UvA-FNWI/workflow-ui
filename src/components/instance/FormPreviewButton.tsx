@@ -3,17 +3,20 @@ import {useState} from "react";
 import {Button, Icon} from "@uva-fnwi/datanose-ui";
 
 import {FormPreviewModal} from "./FormPreviewModal";
+import {TranslationLanguageContext} from "~/hooks/translationLanguage";
 import {useTranslate} from "~/hooks/useTranslate";
 import type {PreviewableForm} from "~/store/api/types/formPreviews";
 
 export function FormPreviewButton({
     instanceId,
     forms,
+    language,
 }: {
     instanceId: string;
     forms: PreviewableForm[];
+    language?: string;
 }) {
-    const {t, l} = useTranslate("workflow");
+    const {t, l} = useTranslate("workflow", {lng: language});
     const [open, setOpen] = useState(false);
 
     if (forms.length === 0) return null;
@@ -25,6 +28,7 @@ export function FormPreviewButton({
         <>
             <Button
                 intent="secondary"
+                lang={language}
                 aria-haspopup="dialog"
                 leftIcon={<Icon name="visible-line" size="sm" color="current" decorative />}
                 onClick={() => setOpen(true)}
@@ -32,11 +36,13 @@ export function FormPreviewButton({
                 {sharedLabel ?? t("form_preview.entry_point", {count: forms.length})}
             </Button>
             {open && (
-                <FormPreviewModal
-                    instanceId={instanceId}
-                    forms={forms}
-                    onClose={() => setOpen(false)}
-                />
+                <TranslationLanguageContext value={language}>
+                    <FormPreviewModal
+                        instanceId={instanceId}
+                        forms={forms}
+                        onClose={() => setOpen(false)}
+                    />
+                </TranslationLanguageContext>
             )}
         </>
     );
