@@ -93,8 +93,10 @@
     "reset": "Antwoorden wissen",
     "switch_notice": "Bij het wisselen van formulier worden je tijdelijke antwoorden gewist.",
     "temporary_notice": "Antwoorden worden niet opgeslagen.",
-    "title_one": "Voorbeeld: {{form}}",
+    "title_one": "{{form}}",
     "title_other": "Formulieren bekijken",
+    "title_prefix_one": "Voorbeeld:",
+    "title_prefix_other": "",
     "update_failed": "Het voorbeeld kon niet worden bijgewerkt. Pas je antwoorden aan of probeer het opnieuw.",
     "updating": "Berekening wordt bijgewerkt...",
     "uploads_unavailable": "Bestanden uploaden is niet beschikbaar in het voorbeeld."

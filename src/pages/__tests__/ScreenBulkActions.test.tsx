@@ -222,11 +222,29 @@ it("selects only filtered rows when using select all while searching", async () 
     expect(previewCall?.[0].body.instanceIds).toEqual(["alice"]);
 });
 
-it("keeps selection when changing tabs and when returning to the original tab", async () => {
+it("keeps selection and previews the selected group's columns when changing tabs", async () => {
+    const supervisorColumn = {
+        ...data.columns[0],
+        id: 1,
+        title: {en: "Supervisor", nl: "Begeleider"},
+        columnType: "RelatedUsers" as const,
+    };
+    data.rows[1].values[supervisorColumn.id] = [];
     data.groups = [
-        {name: "active", title: {en: "Active", nl: "Actief"}, rows: [data.rows[0]]},
-        {name: "completed", title: {en: "Completed", nl: "Afgerond"}, rows: [data.rows[1]]},
+        {
+            name: "active",
+            title: {en: "Active", nl: "Actief"},
+            columns: data.columns,
+            rows: [data.rows[0]],
+        },
+        {
+            name: "completed",
+            title: {en: "Completed", nl: "Afgerond"},
+            columns: [...data.columns, supervisorColumn],
+            rows: [data.rows[1]],
+        },
     ];
+    data.columns = [];
     data.rows = [];
     await openScreen();
     fireEvent.click(screen.getByRole("checkbox", {name: "Select all rows"}));
@@ -235,7 +253,123 @@ it("keeps selection when changing tabs and when returning to the original tab", 
     expect(screen.getByRole("checkbox", {name: "Select row 1"})).not.toBeChecked();
     fireEvent.click(screen.getByRole("tab", {name: /Active/}));
     expect(screen.getByRole("checkbox", {name: "Select row 1"})).toBeChecked();
-    expect(screen.getByRole("button", {name: "Approve proposals"})).toBeEnabled();
+    fireEvent.click(screen.getByRole("tab", {name: /Completed/}));
+    fireEvent.click(screen.getByRole("button", {name: "Approve proposals"}));
+    const modal = within(await screen.findByRole("dialog"));
+    expect(await modal.findByText("Alice")).toBeInTheDocument();
+    expect(modal.queryByRole("columnheader", {name: "Supervisor"})).not.toBeInTheDocument();
+});
+
+it("previews the columns and values from every selected group", async () => {
+    const [nameColumn] = data.columns;
+    const proposalColumn = {...nameColumn, id: 1, title: {en: "Proposal", nl: "Voorstel"}};
+    const gradeColumn = {...nameColumn, id: 2, title: {en: "Grade", nl: "Cijfer"}};
+    data.rows[0].values[proposalColumn.id] = "Research proposal";
+    data.rows[1].values[gradeColumn.id] = "Passed";
+    data.groups = [
+        {
+            name: "active",
+            title: {en: "Active", nl: "Actief"},
+            columns: [nameColumn, proposalColumn],
+            rows: [data.rows[0]],
+        },
+        {
+            name: "completed",
+            title: {en: "Completed", nl: "Afgerond"},
+            columns: [nameColumn, gradeColumn],
+            rows: [data.rows[1]],
+        },
+    ];
+    data.columns = [];
+    data.rows = [];
+    await openScreen();
+    fireEvent.click(screen.getByRole("checkbox", {name: "Select row 1"}));
+    fireEvent.click(screen.getByRole("tab", {name: /Completed/}));
+    fireEvent.click(screen.getByRole("checkbox", {name: "Select row 1"}));
+    fireEvent.click(screen.getByRole("button", {name: "Approve proposals"}));
+
+    const modal = within(await screen.findByRole("dialog"));
+    const eligible = within(await modal.findByRole("region", {name: "Will be applied"}));
+    const unavailable = within(modal.getByRole("region", {name: "Currently unavailable"}));
+    for (const section of [eligible, unavailable]) {
+        expect(section.getAllByRole("columnheader").map((header) => header.textContent)).toEqual([
+            "Name",
+            "Proposal",
+            "Grade",
+        ]);
+    }
+    expect(eligible.getByText("Research proposal")).toBeInTheDocument();
+    expect(unavailable.getByText("Passed")).toBeInTheDocument();
+});
+
+it("uses each tab's columns for display, search, filters, and bulk previews", async () => {
+    const [nameColumn] = data.columns;
+    const gradeColumn = {
+        ...nameColumn,
+        id: 1,
+        title: {en: "Grade", nl: "Cijfer"},
+        filterType: "Pick" as const,
+    };
+    const supervisorColumn = {...nameColumn, id: 2, title: {en: "Supervisor", nl: "Begeleider"}};
+    const proposalColumn = {...nameColumn, id: 3, title: {en: "Proposal", nl: "Voorstel"}};
+    data.rows[1].values[gradeColumn.id] = "Passed";
+    data.groups = [
+        {
+            name: "active",
+            title: {en: "Active", nl: "Actief"},
+            columns: [nameColumn, supervisorColumn, proposalColumn],
+            rows: [data.rows[0]],
+        },
+        {
+            name: "completed",
+            title: {en: "Completed", nl: "Afgerond"},
+            columns: [nameColumn, gradeColumn, supervisorColumn],
+            rows: [data.rows[1], {id: "carol", values: {0: "Carol", 1: "Pending"}}],
+        },
+        {
+            name: "archived",
+            title: {en: "Archived", nl: "Gearchiveerd"},
+            columns: [nameColumn],
+            rows: [],
+        },
+    ];
+    data.columns = [];
+    data.rows = [];
+    await openScreen();
+
+    expect(screen.getByRole("columnheader", {name: "Name"})).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", {name: "Supervisor"})).toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", {name: "Grade"})).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", {name: "Type a search query"}), {
+        target: {value: "Passed"},
+    });
+    expect(screen.queryByText("Alice")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", {name: /Archived/}));
+    expect(within(screen.getByRole("tabpanel")).getByText("No theses found")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", {name: /Completed/}));
+    expect(screen.getByRole("columnheader", {name: "Grade"})).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", {name: "Supervisor"})).toBeInTheDocument();
+    expect(screen.getByText("Bob")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", {name: "Type a search query"}), {
+        target: {value: ""},
+    });
+    expect(screen.getByText("Carol")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", {name: "Show filters"}));
+    fireEvent.click(screen.getByRole("button", {name: "Grade"}));
+    const gradeFilter = within(await screen.findByRole("dialog", {name: "Grade"}));
+    expect(gradeFilter.queryByRole("checkbox", {name: "—"})).not.toBeInTheDocument();
+    fireEvent.click(gradeFilter.getByRole("checkbox", {name: "Passed"}));
+    fireEvent.click(gradeFilter.getByRole("button", {name: "Done"}));
+    expect(screen.queryByText("Carol")).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", {name: /Completed.*1\/2/})).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("checkbox", {name: "Select all rows"}));
+    fireEvent.click(screen.getByRole("button", {name: "Approve proposals"}));
+    const modal = within(await screen.findByRole("dialog"));
+    expect(await modal.findByRole("columnheader", {name: "Grade"})).toBeInTheDocument();
+    expect(modal.queryByRole("columnheader", {name: "Proposal"})).not.toBeInTheDocument();
 });
 
 it("drops selected rows that are removed by a live refresh", async () => {

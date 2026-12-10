@@ -8,6 +8,7 @@ import type {WorkflowDefinition} from "~/store/api/types/workflowDefinitions.ts"
 export type ScreenGroup = {
     name: string;
     title: LocalString;
+    columns: ScreenColumn[];
     rows: ScreenRow[];
 };
 
@@ -17,7 +18,7 @@ export type ScreenData = {
     isBulkEditEnabled: boolean;
     columns: ScreenColumn[];
     rows: ScreenRow[];
-    // Present when the screen defines a grouping configuration; rows are then empty.
+    // Present when the screen defines a grouping configuration. Top-level columns and rows are then empty.
     groups?: ScreenGroup[];
     bulkActions?: BulkAction[];
 };
