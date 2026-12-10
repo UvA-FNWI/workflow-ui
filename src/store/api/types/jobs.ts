@@ -1,6 +1,6 @@
 export type JobSource = "Action" | "Submit" | "Save";
 
-export type JobStatus = "Pending" | "Completed" | "Failed" | "Running";
+export type JobStatus = "Pending" | "Completed" | "Failed" | "Running" | "Cancelled" | "Skipped";
 
 export type JobStep = {
     identifier: string | null;
