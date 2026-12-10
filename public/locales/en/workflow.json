@@ -93,8 +93,10 @@
     "reset": "Reset answers",
     "switch_notice": "Switching forms clears your temporary answers.",
     "temporary_notice": "Answers aren't saved.",
-    "title_one": "Preview: {{form}}",
-    "title_other": "Preview forms",
+    "title_one": "{{form}}",
+    "title_other": "forms",
+    "title_prefix_one": "Preview:",
+    "title_prefix_other": "Preview",
     "update_failed": "Couldn't update the preview. Adjust your answers or try again.",
     "updating": "Updating calculation...",
     "uploads_unavailable": "File uploads are unavailable in preview."
