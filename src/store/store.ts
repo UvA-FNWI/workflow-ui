@@ -12,6 +12,7 @@ import errorReducer from "./errorSlice";
 import homeNavigationReducer from "./homeNavigationSlice";
 import {impersonationPersistMiddleware} from "./impersonation";
 import openFormReducer from "./openFormSlice";
+import {persistHomeNavigation} from "~/store/homeNavigationPersistence.ts";
 
 const listenerMiddleware = createListenerMiddleware();
 
@@ -48,6 +49,8 @@ export const store = configureStore({
             .concat(impersonationPersistMiddleware)
             .concat(baseApi.middleware as Middleware),
 });
+
+persistHomeNavigation(store);
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
