@@ -37,7 +37,7 @@ export const PageElement = ({
     choices,
     preview = false,
 }: PageElementProps) => {
-    const {l, t, i18n} = useTranslate("workflow");
+    const {l, t, language} = useTranslate("workflow");
 
     switch (element.kind) {
         case "Text":
@@ -94,7 +94,7 @@ export const PageElement = ({
                                                     {isWeightedQuestion(question) &&
                                                         question.percentage != null &&
                                                         showPercentages &&
-                                                        ` (${question.percentage.toLocaleString(i18n.language)}%)`}
+                                                        ` (${question.percentage.toLocaleString(language)}%)`}
                                                 </InputLabel>
                                                 {!question.isRequired && (
                                                     <Text

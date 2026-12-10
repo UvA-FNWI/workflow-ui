@@ -1,4 +1,8 @@
+import {useContext} from "react";
+
 import {useTranslation} from "react-i18next";
+
+import {TranslationLanguageContext} from "./translationLanguage";
 
 export interface LocalString {
     en: string;
@@ -7,13 +11,20 @@ export interface LocalString {
 
 export type UseTranslationParams = Parameters<typeof useTranslation>;
 
-export const useTranslate = (...params: UseTranslationParams) => {
-    const {t, i18n} = useTranslation(...params);
+export const useTranslate = (
+    namespace?: UseTranslationParams[0],
+    options?: UseTranslationParams[1],
+) => {
+    const scopedLanguage = useContext(TranslationLanguageContext);
+    const lng = options?.lng ?? scopedLanguage;
+    const {t, i18n} = useTranslation(namespace, lng ? {...options, lng} : options);
+    const language = lng ?? i18n.language;
 
     return {
         t,
         l: (localString?: LocalString | null) =>
-            i18n.language === "nl" ? localString?.nl : localString?.en,
+            language === "nl" ? localString?.nl : localString?.en,
         i18n,
+        language,
     };
 };

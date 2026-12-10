@@ -85,6 +85,7 @@
     "average": "Average: {{value}}",
     "calculation_progress": "{{answered}} of {{total}} values entered",
     "choose_form": "Choose a form to preview.",
+    "close": "Close modal",
     "complete_calculation": "Enter the remaining values to see the result.",
     "entry_point_one": "Preview form",
     "entry_point_other": "Preview forms",
