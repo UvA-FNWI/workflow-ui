@@ -257,6 +257,51 @@ it("applies draft form settings through the existing save flow", async () => {
     });
 });
 
+it("protects conditional and callout tabs while allowing ordinary tabs to be deleted", async () => {
+    const form =
+        originalForm +
+        `  - name: PrimaryData
+    title: Primary data
+    condition:
+      value: {property: Feedback, equal: =Yes}
+    elements: []
+  - name: Rules
+    elements:
+      - callout: {variant: warning, text: Read first}
+`;
+    const initial = {...original, files: {...original.files, [formPath]: form}};
+    render(<WorkflowDraftEditor project={project} initial={initial} {...draftProps} />);
+
+    const tabs = within(screen.getByRole("navigation", {name: "pages"}));
+    const deleteTab = (name: string) =>
+        within(tabs.getByRole("button", {name}).closest("li")!).getByRole("button", {
+            name: "delete_page",
+        });
+    for (const name of ["Primary data", "Rules"]) {
+        expect(deleteTab(name)).toBeDisabled();
+        expect(deleteTab(name)).toHaveAccessibleDescription("delete_page_protected");
+        fireEvent.click(deleteTab(name));
+    }
+    expect(screen.queryByText("authoring_unsaved_changes")).not.toBeInTheDocument();
+
+    fireEvent.click(deleteTab("Details"));
+    await screen.findByText("authoring_unsaved_changes");
+    expect(tabs.queryByRole("button", {name: "Details"})).not.toBeInTheDocument();
+    expect(deleteTab("Primary data")).toBeDisabled();
+    expect(deleteTab("Rules")).toBeDisabled();
+});
+
+it("protects the last draft tab until another tab is added", async () => {
+    const form = originalForm.split("  - name: Details")[0];
+    const initial = {...original, files: {...original.files, [formPath]: form}};
+    render(<WorkflowDraftEditor project={project} initial={initial} {...draftProps} />);
+    const remove = screen.getByRole("button", {name: "delete_page"});
+    expect(remove).toBeDisabled();
+    expect(remove).toHaveAccessibleDescription("delete_page_last");
+    fireEvent.click(screen.getByRole("button", {name: "add_page"}));
+    await waitFor(() => expect(remove).toBeEnabled());
+});
+
 it("shows the callout drag handle and expands to its editor and live preview", () => {
     const formWithCallout = originalForm.replace(
         "      - question: Feedback",

@@ -31,6 +31,12 @@ export function FormEditorWorkspace({
     const pages = readPages(docs, formPath);
     const page = pages[Math.min(activePage, pages.length - 1)];
 
+    function deletionHint(hasProtectedContent: boolean) {
+        if (!localPreview) return;
+        if (hasProtectedContent) return t("delete_page_protected");
+        if (pages.length === 1) return t("delete_page_last");
+    }
+
     return (
         <FormEditorLayout
             sidebar={
@@ -42,32 +48,36 @@ export function FormEditorWorkspace({
                         {pageTools}
                     </div>
                     <ul className="flex flex-row gap-1 overflow-x-auto md:flex-col">
-                        {pages.map((item, index) => (
-                            <li key={item.name} className="flex items-center gap-1">
-                                <FormEditorPageButton
-                                    active={index === activePage}
-                                    onClick={() => setActivePage(index)}
-                                >
-                                    {l(item.title) || item.name}
-                                </FormEditorPageButton>
-                                <Button
-                                    intent="ghost"
-                                    size="square"
-                                    disabled={localPreview && pages.length === 1}
-                                    aria-label={t("delete_page", {
-                                        title: l(item.title) || item.name,
-                                    })}
-                                    onClick={() => {
-                                        apply(() => deletePage(docs, formPath, item.name));
-                                        setActivePage((current) =>
-                                            Math.max(0, Math.min(current, pages.length - 2)),
-                                        );
-                                    }}
-                                >
-                                    <Icon name="trash-line" size="sm" decorative />
-                                </Button>
-                            </li>
-                        ))}
+                        {pages.map((item, index) => {
+                            const deleteHint = deletionHint(item.hasProtectedContent);
+                            return (
+                                <li key={item.name} className="flex items-center gap-1">
+                                    <FormEditorPageButton
+                                        active={index === activePage}
+                                        onClick={() => setActivePage(index)}
+                                    >
+                                        {l(item.title) || item.name}
+                                    </FormEditorPageButton>
+                                    <Button
+                                        intent="ghost"
+                                        size="square"
+                                        disabled={deleteHint !== undefined}
+                                        title={deleteHint}
+                                        aria-label={t("delete_page", {
+                                            title: l(item.title) || item.name,
+                                        })}
+                                        onClick={() => {
+                                            apply(() => deletePage(docs, formPath, item.name));
+                                            setActivePage((current) =>
+                                                Math.max(0, Math.min(current, pages.length - 2)),
+                                            );
+                                        }}
+                                    >
+                                        <Icon name="trash-line" size="sm" decorative />
+                                    </Button>
+                                </li>
+                            );
+                        })}
                     </ul>
                     <Button
                         intent="secondary"

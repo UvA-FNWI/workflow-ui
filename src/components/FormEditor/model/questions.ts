@@ -95,15 +95,24 @@ function elementQuestionName(item: unknown): string | null {
 export function readPages(
     docs: ConfigDocs,
     formPath: string,
-): {name: string; title: LocalText | null}[] {
+): {name: string; title: LocalText | null; hasProtectedContent: boolean}[] {
     const pages = pagesSeq(requireDoc(docs, formPath));
     if (!pages) {
         return [];
     }
     return pages.items.filter(isMap).map((page) => {
         const title = page.get("title");
+        const elements = page.get("elements");
+        // DraftWorkspace.PagesAllowed protects non-editor fields and preserves each page's callouts.
+        const hasProtectedContent =
+            page.items.some(
+                ({key}) =>
+                    !isScalar(key) || !["name", "title", "elements"].includes(String(key.value)),
+            ) ||
+            (isSeq(elements) && elements.items.some((item) => isMap(item) && item.has("callout")));
         return {
             name: String(page.get("name") ?? ""),
+            hasProtectedContent,
             title:
                 title === undefined || title === null
                     ? null

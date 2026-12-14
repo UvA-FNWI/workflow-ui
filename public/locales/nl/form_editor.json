@@ -185,6 +185,8 @@
   "delete_everywhere_one": "Vraag verwijderen (op 1 pagina gebruikt)",
   "delete_everywhere_other": "Vraag verwijderen (op {{count}} pagina's gebruikt)",
   "delete_page": "Tabblad {{title}} verwijderen",
+  "delete_page_last": "Een formulier heeft minstens één tabblad nodig.",
+  "delete_page_protected": "Dit tabblad bevat een voorwaarde, een melding of andere beveiligde instellingen.",
   "description": "Omschrijving",
   "drag_cancel": "Verplaatsen geannuleerd.",
   "drag_handle": "{{label}} verplaatsen",

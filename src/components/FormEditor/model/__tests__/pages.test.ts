@@ -58,6 +58,7 @@ describe("page mutations", () => {
         });
         expect(readPages(docs, FORM_PATH).at(-1)).toEqual({
             name: "NieuwTabblad",
+            hasProtectedContent: false,
             title: {nl: "Nieuw tabblad", en: "Nieuw tabblad"},
         });
         expect(docs.get(FORM_PATH)?.toString()).toContain("elements: []");

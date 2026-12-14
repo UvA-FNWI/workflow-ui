@@ -185,6 +185,8 @@
   "delete_everywhere_one": "Delete question (used on 1 page)",
   "delete_everywhere_other": "Delete question (used on {{count}} pages)",
   "delete_page": "Delete tab {{title}}",
+  "delete_page_last": "A form needs at least one tab.",
+  "delete_page_protected": "This tab contains a condition, a callout or other protected settings.",
   "description": "Description",
   "drag_cancel": "Move canceled.",
   "drag_handle": "Move {{label}}",
