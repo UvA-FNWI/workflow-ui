@@ -41,10 +41,9 @@ export const ScreenTable = ({
                 accessorFn: (row) => {
                     const value = row.values[col.id];
                     if (col.columnType === "RelatedUsers") {
+                        const users = value as ScreenRelatedUser[] | undefined;
                         return getComparableTableCellValue(
-                            (value as ScreenRelatedUser[])
-                                .map((user) => user.displayName)
-                                .join(", "),
+                            users?.map((user) => user.displayName).join(", ") ?? "",
                             "String",
                             i18n.language,
                         );
@@ -59,8 +58,8 @@ export const ScreenTable = ({
                 cell: (info) => {
                     const value = info.row.original.values[col.id];
                     if (col.columnType === "RelatedUsers") {
-                        const users = value as ScreenRelatedUser[];
-                        if (!users.length) {
+                        const users = value as ScreenRelatedUser[] | undefined;
+                        if (!users?.length) {
                             return <TableTextCell>—</TableTextCell>;
                         }
                         return <TableStaffCell users={users} />;

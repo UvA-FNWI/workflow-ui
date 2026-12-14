@@ -62,7 +62,9 @@ test("keeps a coordinator's step preview on the card and unassigned previews in 
     await page.keyboard.press("Tab");
     await expect(stepPreview).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("dialog", {name: "Preview: Review form"})).toBeVisible();
+    const previewDialog = page.getByRole("dialog", {name: "Preview: Review form"});
+    await expect(previewDialog).toBeVisible();
+    await expect(previewDialog.getByRole("heading").locator("span")).toHaveText("Preview:");
     await page.getByRole("button", {name: "Close modal", exact: true}).click();
 
     const adminCard = page.getByRole("heading", {name: "Admin", exact: true}).locator("..");
@@ -142,6 +144,9 @@ test("preview interacts, navigates and resets without any mutation requests", as
     await expect(dialog.getByText("Answers aren't saved.")).toBeVisible();
     await expect(dialog.getByText("View rubric", {exact: true})).toHaveCount(0);
     const header = dialog.locator("header");
+    const headingBounds = (await header.getByRole("heading").boundingBox())!;
+    const closeBounds = (await header.getByRole("button", {name: "Close modal"}).boundingBox())!;
+    expect(closeBounds.y).toBeCloseTo(headingBounds.y, 0);
     const headerTop = (await header.boundingBox())!.y;
     const panel = header.locator("..").locator("..");
     await panel.evaluate((element) => {

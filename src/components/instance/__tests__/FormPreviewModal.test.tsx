@@ -19,12 +19,18 @@ vi.mock("~/hooks/useTranslate", () => ({
         t: (
             key: string,
             options?: {answered?: number; total?: number; form?: string; count?: number},
-        ) =>
-            key === "form_preview.calculation_progress"
-                ? `${options?.answered} of ${options?.total} values entered`
-                : key === "form_preview.title" && options?.count === 1
-                  ? `Preview: ${options?.form}`
-                  : key,
+        ) => {
+            if (key === "form_preview.calculation_progress") {
+                return `${options?.answered} of ${options?.total} values entered`;
+            }
+            if (key === "form_preview.title_prefix") {
+                return options?.count === 1 ? "Preview:" : "Preview";
+            }
+            if (key === "form_preview.title") {
+                return options?.count === 1 ? (options?.form ?? "") : "forms";
+            }
+            return key;
+        },
         l: (value?: {en: string} | null) => value?.en ?? "",
         i18n: {language: "en"},
     }),
@@ -179,7 +185,7 @@ it("uses one title and lets the tabs identify each section", async () => {
     fireEvent.click(screen.getByRole("button", {name: "Review form"}));
     await screen.findByRole("textbox", {name: "Answer"});
 
-    expect(screen.getByRole("heading", {name: "form_preview.title"})).toBeVisible();
+    expect(screen.getByRole("heading", {name: "Preview forms"})).toBeVisible();
     expect(screen.queryByRole("heading", {name: "Review form"})).not.toBeInTheDocument();
     expect(screen.getByRole("tab", {name: "First"})).toBeVisible();
     expect(screen.queryByRole("heading", {name: "First"})).not.toBeInTheDocument();

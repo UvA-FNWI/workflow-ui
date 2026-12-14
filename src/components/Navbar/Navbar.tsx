@@ -140,6 +140,7 @@ function Navbar() {
                 {isAuthenticated && user && (
                     <NavbarUser
                         displayName={userImpersonation?.targetDisplayName ?? user.displayName}
+                        picture={user.picture ?? undefined}
                         showVersionPicker={canAccessGlobalAdminTools}
                         onStartImpersonation={
                             canImpersonateUsers && !isImpersonating

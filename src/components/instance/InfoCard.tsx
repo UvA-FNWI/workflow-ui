@@ -100,9 +100,9 @@ function Field({field}: {field: InfoCardField}) {
     const value = displayValue(field.value, l);
     return (
         <div className="flex items-center gap-2">
-            {field.icon && <Icon name={field.icon} />}
+            {field.icon && <Icon name={field.icon} className="shrink-0" />}
             {field.href ? (
-                <Link href={field.href} underline>
+                <Link href={field.href} underline className="wrap-anywhere">
                     {value}
                 </Link>
             ) : (
@@ -137,6 +137,7 @@ function LinksCard({card}: {card: Extract<InfoCardData, {type: "Links"}>}) {
                         href={l(link.url)}
                         underline
                         target="_blank"
+                        className="wrap-anywhere"
                         {...(link.type === "Download" && {download: true})}
                     >
                         {l(link.text)}
