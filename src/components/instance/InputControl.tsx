@@ -42,6 +42,7 @@ const toDate = (value: unknown) => {
 interface InputControlProps {
     instanceId?: string;
     submissionId?: string;
+    propertyPath?: string;
     value?: unknown;
     question: Question;
     choices?: Choice[];
@@ -60,6 +61,7 @@ interface InputControlProps {
 export const InputControl = ({
     instanceId = "",
     submissionId = "",
+    propertyPath,
     value,
     question,
     choices,
@@ -73,6 +75,7 @@ export const InputControl = ({
     errorMessage,
 }: InputControlProps) => {
     const {t, l, i18n} = useTranslate("workflow");
+    const ariaLabel = l(question.text)?.trim() || question.name;
 
     const save = useCallback(
         (value: unknown) => {
@@ -117,6 +120,7 @@ export const InputControl = ({
         if (question.isArray) {
             return (
                 <TagInput
+                    aria-label={ariaLabel}
                     value={Array.isArray(value) ? value.map((item) => String(item)) : []}
                     onChange={(value) => debouncedChange(value)}
                     maxLength={question.maxLength ?? undefined}
@@ -132,6 +136,7 @@ export const InputControl = ({
         if (control === "Email") {
             return (
                 <EmailInput
+                    aria-label={ariaLabel}
                     value={(value as string) || ""}
                     onChange={(value) => debouncedChange(value)}
                     isValid={isValid}
@@ -143,6 +148,7 @@ export const InputControl = ({
         if (control === "Phone") {
             return (
                 <PhoneInput
+                    aria-label={ariaLabel}
                     value={(value as string) || ""}
                     onChange={(value) => debouncedChange(value)}
                     isValid={isValid}
@@ -177,6 +183,7 @@ export const InputControl = ({
 
         return (
             <StringField
+                aria-label={ariaLabel}
                 value={(value as string) || ""}
                 onChange={(value) => {
                     debouncedChange(value);
@@ -195,6 +202,7 @@ export const InputControl = ({
         const isInt = question.type === "Int";
         return (
             <NumberInput
+                aria-label={ariaLabel}
                 value={Number.isFinite(value) ? (value as number) : undefined}
                 step={isInt ? 1 : 0.1}
                 minValue={isInt ? -2_147_483_648 : undefined}
@@ -213,6 +221,7 @@ export const InputControl = ({
     if (question.type === "Date") {
         return (
             <DatePicker
+                aria-label={ariaLabel}
                 value={toDate(value)}
                 onChange={(newValue) => debouncedChange(newValue)}
                 isValid={isValid}
@@ -221,11 +230,18 @@ export const InputControl = ({
         );
     }
     if (question.type === "User") {
+        const property = propertyPath ?? question.name;
         return (
             <UserPicker
+                key={JSON.stringify([instanceId, submissionId, property])}
                 value={value as UserSearchResult | UserSearchResult[] | null | undefined}
                 onChange={(newValue) => debouncedChange(newValue)}
                 allowsExternalUsers={question.allowsExternalUsers}
+                field={
+                    instanceId
+                        ? {instanceId, submissionId: submissionId || undefined, property}
+                        : undefined
+                }
                 onCreateExternalUser={handleCreateExternalUser}
                 selectionMode={question.isArray ? "multiple" : "single"}
             />
@@ -253,6 +269,7 @@ export const InputControl = ({
                 const selectedValues = Array.isArray(value) ? value.map((v) => String(v)) : [];
                 return (
                     <Select
+                        aria-label={ariaLabel}
                         selectionMode="multiple"
                         value={selectedValues}
                         onChange={(selectedValue) => {
@@ -278,6 +295,7 @@ export const InputControl = ({
 
             return (
                 <Select
+                    aria-label={ariaLabel}
                     value={typeof value === "string" ? value : null}
                     onChange={(selectedValue) => {
                         immediateChange(selectedValue != null ? String(selectedValue) : null);
@@ -305,7 +323,7 @@ export const InputControl = ({
             return (
                 <ComboBox
                     selectionMode={question.isArray ? "multiple" : "single"}
-                    aria-label={l(question.text)?.trim() || question.name}
+                    aria-label={ariaLabel}
                     value={comboBoxValue}
                     onChange={immediateChange}
                     placeholder={t("select")}
@@ -325,6 +343,7 @@ export const InputControl = ({
         if (question.control == "Rubric") {
             return (
                 <RubricSelect
+                    ariaLabel={ariaLabel}
                     value={typeof value === "string" ? value : undefined}
                     onChange={(selectedValue) => {
                         immediateChange(selectedValue != null ? String(selectedValue) : null);
@@ -364,6 +383,7 @@ export const InputControl = ({
         // RadioGroup for single select
         return (
             <RadioGroup
+                aria-label={ariaLabel}
                 value={(value as string) || ""}
                 onChange={(selectedValue: string) => {
                     immediateChange(selectedValue);

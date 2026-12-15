@@ -7,6 +7,7 @@ import {useTranslate} from "~/hooks/useTranslate";
 
 interface NavbarUserProps {
     displayName: string;
+    picture?: string;
     showVersionPicker?: boolean;
     onStartImpersonation?: () => void;
     onStopImpersonation?: () => void;
@@ -15,6 +16,7 @@ interface NavbarUserProps {
 
 export function NavbarUser({
     displayName,
+    picture,
     showVersionPicker = false,
     onStartImpersonation,
     onStopImpersonation,
@@ -52,8 +54,8 @@ export function NavbarUser({
                     className={"h-auto max-w-72 gap-2 p-1"}
                 >
                     <div className="flex flex-row items-center gap-2">
-                        {isImpersonating == false && (
-                            <UserAvatar userName={displayName} size="small" />
+                        {!isImpersonating && (
+                            <UserAvatar userName={displayName} picture={picture} size="small" />
                         )}
                         <span className="min-w-0 truncate">
                             {isImpersonating ? (

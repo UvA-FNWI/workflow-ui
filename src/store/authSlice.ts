@@ -9,7 +9,9 @@ export type CurrentUser = {
     userName: string;
     displayName: string;
     email: string;
+    picture: string | null;
     isSuperAdmin: boolean;
+    canImpersonateUsers?: boolean;
 };
 
 export type AuthState = {

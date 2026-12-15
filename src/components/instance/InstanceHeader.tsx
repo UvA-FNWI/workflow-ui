@@ -3,10 +3,12 @@ import {useState} from "react";
 import {Button} from "@uva-fnwi/datanose-ui";
 
 import {ActionModal} from "~/components/instance/ActionModal";
+import {FormPreviewButton} from "~/components/instance/FormPreviewButton";
 import {InstanceHeaderDescription} from "~/components/instance/InstanceHeaderDescription.tsx";
 import {PageHeader} from "~/components/PageHeader";
 import {useExportInstancePdf} from "~/hooks/useExportInstancePdf.ts";
 import {type LocalString, useTranslate} from "~/hooks/useTranslate";
+import type {PreviewableForm} from "~/store/api/types/formPreviews";
 import type {Action, WorkflowInstance} from "~/store/api/types/instances";
 import {useAppSelector} from "~/store/store";
 import {actionIntentToButtonProps} from "~/utils/actionIntentToButtonProps";
@@ -22,6 +24,7 @@ interface InstanceHeaderProps {
     documentDossierInstance?: WorkflowInstance;
     /** Full instance for export action in the header (IB&P and others with PDF export). */
     instance?: WorkflowInstance;
+    previewableForms?: PreviewableForm[];
     isLoading: boolean;
 }
 
@@ -33,6 +36,7 @@ export function InstanceHeader({
     pinnedActions = [],
     documentDossierInstance,
     instance,
+    previewableForms = [],
     isLoading,
 }: InstanceHeaderProps) {
     const {t, l} = useTranslate("workflow");
@@ -66,7 +70,7 @@ export function InstanceHeader({
                 isLoading={isLoading}
                 actions={
                     instanceId &&
-                    (pinnedActions.length > 0 || canExportPdf) && (
+                    (pinnedActions.length > 0 || canExportPdf || previewableForms.length > 0) && (
                         <div className="flex flex-wrap gap-2">
                             {pinnedActions.map((action) => (
                                 <Button
@@ -85,6 +89,12 @@ export function InstanceHeader({
                                 >
                                     {t("instance.export.pdf")}
                                 </Button>
+                            )}
+                            {!isLoading && (
+                                <FormPreviewButton
+                                    instanceId={instanceId}
+                                    forms={previewableForms}
+                                />
                             )}
                         </div>
                     )
