@@ -146,6 +146,7 @@ const ScreenContent = () => {
                     canEdit={screen.isBulkEditEnabled}
                     canCreate={screen.workflowDefinition.canCreateInstance}
                     workflowDefinition={workflowDefinition}
+                    screenName={screenName}
                     {...toolbarBulkProps}
                     {...filterProps}
                 />

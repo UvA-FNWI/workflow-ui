@@ -16,6 +16,7 @@ type ScreenTableToolbarProps = {
     canEdit: boolean;
     canCreate: boolean;
     workflowDefinition: string;
+    screenName?: string;
     bulkActions?: BulkAction[];
     selectedCount?: number;
     onBulkAction?: (action: BulkAction) => void;
@@ -31,6 +32,7 @@ export const ScreenTableToolbar = ({
     canEdit,
     canCreate,
     workflowDefinition,
+    screenName,
     bulkActions = [],
     selectedCount = 0,
     onBulkAction,
@@ -47,7 +49,7 @@ export const ScreenTableToolbar = ({
     const [createInstance, {isLoading: isCreating}] = useCreateInstanceMutation();
 
     const handleCreate = async () => {
-        const result = await createInstance({workflowDefinition});
+        const result = await createInstance({workflowDefinition, screenName});
         if (result.data) {
             navigate(`/instance/${result.data.id}`);
         }
