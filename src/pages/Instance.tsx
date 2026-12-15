@@ -57,7 +57,7 @@ function Instance() {
     }
     const unplacedPreviews = instance?.previewableForms?.filter((form) => !form.step) ?? [];
     const unplacedPreviewsInAdminCard = instance?.canUseAdminTools && !isRoleImpersonating;
-    const previewViewer = `${id}/${viewer}/${instance?.viewerRoles.join(",")}`;
+    const previewViewer = `${id}/${viewer}/${instance?.viewerRoles?.join(",") ?? ""}`;
     const courseName = getLocalStringField(instance?.fields, "Course.Name");
     const progressCard = instance?.infoCards?.find((card) => card.type === "Progress");
     const messagesCard = instance?.infoCards?.find((card) => card.type === "Messages");
@@ -69,7 +69,7 @@ function Instance() {
     const showParentInChrome = instanceShowsParentInChrome(instance);
     const relatedParentId = instance?.parentId ?? id ?? "";
     const showRelatedScreens =
-        Boolean(relatedParentId) && (instance?.relatedScreens.length ?? 0) > 0;
+        Boolean(relatedParentId) && (instance?.relatedScreens?.length ?? 0) > 0;
     const showComments = Boolean(
         instance?.permissions.includes("ViewMessages") && id && messagesCard,
     );

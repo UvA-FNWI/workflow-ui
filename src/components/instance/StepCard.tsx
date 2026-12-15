@@ -145,7 +145,7 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
             role="group"
             aria-label={l(step.title)}
             tabIndex={-1}
-            isDisabled={!step.isAvailable || !hasBodyContent}
+            isDisabled={!hasBodyContent}
             shadow={nested ? "none" : undefined}
             border={nested ? "none" : undefined}
             className={cn(

@@ -634,5 +634,11 @@ export const formSubmitted = {
     ],
     submissions,
     permissions: ["ViewAdminTools"],
+    canUseAdminTools: true,
+    canImpersonate: false,
+    viewerRoles: ["Coordinator"],
+    relatedScreens: [],
+    parentId: null,
+    stopMessage: null,
     infoCards: [],
 };
