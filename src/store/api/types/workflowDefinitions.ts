@@ -55,4 +55,5 @@ export type WorkflowDefinition = {
         callout?: Callout | null;
     };
     documentVersions?: DocumentVersionsSettings | null;
+    pdfExportEnabled?: boolean;
 };

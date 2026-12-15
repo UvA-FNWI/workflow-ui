@@ -47,6 +47,8 @@ const baseInstance: WorkflowInstance = {
     workflowDefinition: {
         name: "Project",
         title: null,
+        description: null,
+        icon: null,
         titlePlural: {en: "Projects", nl: "Projecten"},
         index: null,
         isAlwaysVisible: true,
@@ -76,6 +78,9 @@ const baseInstance: WorkflowInstance = {
             hasSubmission: true,
             hierarchyMode: "Sequential",
             childrenLayout: "Combined",
+            isAvailable: true,
+            isActive: true,
+            submissions: [],
         },
     ],
     submissions: [],
@@ -86,6 +91,9 @@ const baseInstance: WorkflowInstance = {
     canImpersonate: false,
     viewerRoles: [],
     infoCards: [],
+    parentId: null,
+    relatedScreens: [],
+    stopMessage: null,
 };
 
 describe("ExportPdfButton", () => {
@@ -142,8 +150,21 @@ describe("ExportPdfButton", () => {
                                         {
                                             id: "sub-1",
                                             permissions: [],
-                                            answers: [{question: "Title", value: "Thesis"}],
-                                            form: {name: "Start", title: null, pages: []},
+                                            answers: [
+                                                {
+                                                    id: "a1",
+                                                    questionName: "Title",
+                                                    value: "Thesis",
+                                                    isVisible: true,
+                                                    files: [],
+                                                },
+                                            ],
+                                            form: {
+                                                name: "Start",
+                                                title: {en: "Start", nl: "Start"},
+                                                layout: "Normal",
+                                                pages: [],
+                                            },
                                         },
                                     ],
                                 },

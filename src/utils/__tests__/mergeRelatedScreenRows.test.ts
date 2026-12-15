@@ -37,7 +37,7 @@ describe("mergeRelatedScreenRows", () => {
                     columns: [
                         {
                             id: 10,
-                            title: {en: "Name"},
+                            title: {en: "Name", nl: "Name"},
                             filterType: "None",
                             displayType: "Normal",
                             columnType: "Normal",
@@ -46,7 +46,7 @@ describe("mergeRelatedScreenRows", () => {
                         },
                         {
                             id: 11,
-                            title: {en: "Progress"},
+                            title: {en: "Progress", nl: "Voortgang"},
                             filterType: "None",
                             displayType: "Normal",
                             columnType: "CurrentStep",
@@ -75,7 +75,7 @@ describe("mergeRelatedScreenRows", () => {
                     columns: [
                         {
                             id: 20,
-                            title: {en: "Name"},
+                            title: {en: "Name", nl: "Name"},
                             filterType: "None",
                             displayType: "Normal",
                             columnType: "Normal",

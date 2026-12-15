@@ -85,7 +85,7 @@ export function InstanceHeader({
                                 <Button
                                     intent="secondary"
                                     onClick={exportPdfFile}
-                                    isDisabled={exportLoading}
+                                    disabled={exportLoading}
                                 >
                                     {t("instance.export.pdf")}
                                 </Button>

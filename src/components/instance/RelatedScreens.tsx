@@ -90,7 +90,7 @@ function UnifiedRelatedAssessments({
     const [search, setSearch] = useState("");
     const dataByKey = useRelatedScreenData(parentId, screens);
 
-    const resolveTitle = useCallback((title: {en?: string; nl?: string}) => l(title), [l]);
+    const resolveTitle = useCallback((title: Parameters<typeof l>[0]) => l(title) ?? "", [l]);
 
     const rows = useMemo(
         () => mergeRelatedScreenRows(screens, dataByKey, resolveTitle),

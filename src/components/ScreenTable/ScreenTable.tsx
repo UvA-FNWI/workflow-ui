@@ -48,7 +48,7 @@ export const ScreenTable = ({
             .filter((col) => col.displayType !== "ExportOnly")
             .map((col): ColumnDef<ScreenRow> => ({
                 id: String(col.id),
-                size: columnWidth(l(col.title), col),
+                size: columnWidth(l(col.title) ?? "", col),
                 accessorFn: (row) => {
                     const value = row.values[col.id];
                     if (col.columnType === "RelatedUsers") {

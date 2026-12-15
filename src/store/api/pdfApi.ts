@@ -43,7 +43,7 @@ export const pdfApi = baseApi.injectEndpoints({
             query: ({instanceId, language}) => ({
                 url: `/Pdf/${instanceId}/Document`,
                 params: {language},
-                responseHandler: async (response) => {
+                responseHandler: async (response: Response) => {
                     const blob = await response.blob();
                     const filename =
                         filenameFromContentDisposition(

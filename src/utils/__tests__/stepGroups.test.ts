@@ -7,6 +7,7 @@ const makeStep = (id: string, group?: string): WorkflowStep => ({
     id,
     group,
     isAvailable: true,
+    isActive: true,
     title: {en: id, nl: id},
     icon: null,
     event: "Done",

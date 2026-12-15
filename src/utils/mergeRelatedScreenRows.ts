@@ -34,6 +34,7 @@ export const unifiedRelatedColumns: ScreenColumn[] = [
         displayType: "Normal",
         columnType: "CurrentStep",
         dataType: "Object",
+        link: false,
     },
 ];
 

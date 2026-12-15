@@ -42,9 +42,15 @@ function event(
         type: "Event",
         title: {en: titleEn, nl: titleEn},
         timestamp,
-        user: {userName: "u", displayName: "User", email: "", sources: [], isExternal: false},
-        propertyHistory: null,
-        undoHistory: null,
+        user: {
+            userName: "u",
+            displayName: "User",
+            email: "",
+            isExternal: false,
+            isPending: false,
+        },
+        propertyHistory: undefined,
+        undoHistory: undefined,
         sourceForm,
     };
 }

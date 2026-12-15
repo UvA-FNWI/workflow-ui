@@ -29,7 +29,7 @@ export function hasExportableContent(instance: WorkflowInstance): boolean {
 
 export function canExportInstancePdf(instance: WorkflowInstance): boolean {
     return (
-        instance.workflowDefinition.pdfExportEnabled &&
+        instance.workflowDefinition.pdfExportEnabled === true &&
         instance.permissions.includes("ExportInstancePdf") &&
         hasExportableContent(instance)
     );

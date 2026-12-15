@@ -139,7 +139,7 @@ function Instance() {
                     )}
                 </GridItem>
                 <GridItem span={{base: 12, md: 3}} className="flex flex-col gap-6">
-                    {showParentInChrome && instance.parentId && (
+                    {showParentInChrome && instance?.parentId && (
                         <ParentSubjectCard parentId={instance.parentId} />
                     )}
                     <InfoCards

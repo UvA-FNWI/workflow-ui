@@ -32,7 +32,8 @@ const makeStep = (id: string, group?: string): WorkflowStep => ({
     id,
     group,
     isAvailable: true,
-    title: {en: id},
+    isActive: true,
+    title: {en: id, nl: id},
     icon: null,
     event: "Done",
     dateCompleted: null,
@@ -81,7 +82,10 @@ it("expands parallel assurance parent into child step cards", () => {
             isLoading={false}
             instance={{
                 ...baseInstance,
-                workflowDefinition: {name: "Application", title: {en: "Application"}},
+                workflowDefinition: {
+                    name: "Application",
+                    title: {en: "Application", nl: "Application"},
+                } as WorkflowInstance["workflowDefinition"],
                 steps: [
                     {
                         ...makeStep("Assurance", "general"),

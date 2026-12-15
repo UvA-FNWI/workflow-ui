@@ -1,9 +1,7 @@
 import type {WorkflowInstance, WorkflowStepVersion} from "~/store/api/types/instances.ts";
 import type {Submission} from "~/store/api/types/submissions.ts";
-import {
-    type DocumentVersionsSettings,
-    getDocumentVersionsSettings,
-} from "~/utils/documentVersionsConfig.ts";
+import type {DocumentVersionsSettings} from "~/store/api/types/workflowDefinitions.ts";
+import {getDocumentVersionsSettings} from "~/utils/documentVersionsConfig.ts";
 import {getNumericField, getStringField} from "~/utils/fieldUtils.ts";
 import {findWorkflowStep} from "~/utils/findWorkflowStep.ts";
 import {parseReleaseLogEntries, resolveReleaseLogNote} from "~/utils/releaseLog.ts";

@@ -33,7 +33,12 @@ const releaseSubmission = (reason: string, date: string): Submission =>
         answers: [
             {id: "1", questionName: "ReleaseReason", value: reason, isVisible: true, files: []},
         ],
-        form: {name: "DocumentRelease", title: {en: "Release"}, layout: "Normal", pages: []},
+        form: {
+            name: "DocumentRelease",
+            title: {en: "Release", nl: "Release"},
+            layout: "Normal",
+            pages: [],
+        },
     }) as Submission;
 
 const reviewStep = (versions: WorkflowStep["versions"]): WorkflowStep =>

@@ -24,7 +24,7 @@ export function ExportPdfButton({instance}: Props) {
             <Text className="text-muted-foreground mt-2 text-sm">
                 {t("instance.export.description")}
             </Text>
-            <Button className="mt-3" onClick={exportPdfFile} isDisabled={isLoading}>
+            <Button intent="primary" className="mt-3" onClick={exportPdfFile} disabled={isLoading}>
                 {t("instance.export.pdf")}
             </Button>
         </Card>
