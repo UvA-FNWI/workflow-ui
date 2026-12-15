@@ -45,6 +45,8 @@ interface InputControlProps {
     propertyPath?: string;
     value?: unknown;
     question: Question;
+    ariaLabel?: string;
+    localPreview?: boolean;
     choices?: Choice[];
     choicesLoading?: boolean;
     choicesError?: boolean;
@@ -64,6 +66,8 @@ export const InputControl = ({
     propertyPath,
     value,
     question,
+    ariaLabel: label,
+    localPreview = false,
     choices,
     choicesLoading,
     choicesError,
@@ -75,7 +79,7 @@ export const InputControl = ({
     errorMessage,
 }: InputControlProps) => {
     const {t, l, i18n} = useTranslate("workflow");
-    const ariaLabel = l(question.text)?.trim() || question.name;
+    const ariaLabel = label ?? (l(question.text)?.trim() || question.name);
 
     const save = useCallback(
         (value: unknown) => {
@@ -115,6 +119,10 @@ export const InputControl = ({
         onChange?.(value);
         save(value);
     };
+
+    if (localPreview && (question.type === "User" || question.type === "Reference")) {
+        return <Input aria-label={ariaLabel} placeholder={t("select")} isDisabled />;
+    }
 
     if (question.type === "String") {
         if (question.isArray) {
@@ -377,7 +385,11 @@ export const InputControl = ({
             };
 
             return (
-                <div className="flex flex-col gap-4">
+                <div
+                    className="flex flex-col gap-4"
+                    role={ariaLabel ? "group" : undefined}
+                    aria-label={ariaLabel}
+                >
                     {choices.map((choice) => (
                         <Checkbox
                             key={choice.name}
