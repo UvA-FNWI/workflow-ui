@@ -1,3 +1,5 @@
+import {useState} from "react";
+
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {afterEach, expect, it, vi} from "vitest";
 
@@ -24,8 +26,27 @@ vi.mock("~/components/PageHeader", () => ({
         </div>
     ),
 }));
-vi.mock("../HighlightedFields.tsx", () => ({HighlightedFields: () => <p>Project details</p>}));
+vi.mock("~/hooks/useExportInstancePdf.ts", () => ({
+    useExportInstancePdf: () => ({enabled: false, isLoading: false, exportPdfFile: vi.fn()}),
+}));
+vi.mock("../InstanceHeaderDescription.tsx", () => ({
+    InstanceHeaderDescription: () => <p>Project details</p>,
+}));
 vi.mock("../ActionModal", () => ({ActionModal: () => null}));
+vi.mock("../FormPreviewButton", () => ({
+    FormPreviewButton: ({forms}: {forms: {name: string}[]}) => {
+        const [open, setOpen] = useState(false);
+        if (forms.length === 0) return null;
+        return (
+            <>
+                <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+                    form_preview.entry_point
+                </button>
+                {open ? <div role="dialog">Preview</div> : null}
+            </>
+        );
+    },
+}));
 vi.mock("../FormPreviewModal", () => ({FormPreviewModal: () => <div role="dialog">Preview</div>}));
 afterEach(cleanup);
 

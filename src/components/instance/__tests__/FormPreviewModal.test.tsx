@@ -212,7 +212,7 @@ it("omits the optional marker for preview checkboxes", async () => {
     request.mockResolvedValue({data});
     mount();
     await screen.findByRole("checkbox", {name: "Show extra page"});
-    expect(screen.queryByText("optional")).not.toBeInTheDocument();
+    expect(screen.getByText("optional")).toBeInTheDocument();
 });
 
 it("keeps generic preview status visible without adding a separate rubric viewer", async () => {

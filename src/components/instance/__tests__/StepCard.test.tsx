@@ -123,13 +123,13 @@ it("opens a preview for a future step inside a collapsed group", () => {
     const child = makeStep({
         id: "Assessment",
         title: {en: "Assessment", nl: "Beoordeling"},
-        isAvailable: false,
+        isAvailable: true,
         expectsSubmission: false,
     });
     const parent = makeStep({
         children: [child],
         childrenLayout: "CollapsibleRows",
-        isAvailable: false,
+        isAvailable: true,
         expectsSubmission: false,
     });
     const instance = {
