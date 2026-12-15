@@ -18,7 +18,7 @@ export type AuthState = {
     accessToken: string | null;
     currentUser: CurrentUser | null;
     showSessionExpiredModal: boolean;
-    /** Instance-scoped role impersonation token. Replaced when impersonating elsewhere. Persisted to localStorage. */
+    /** Instance-scoped role token. Draft previews keep a separate role per tab and snapshot. */
     roleImpersonation: RoleImpersonationResult | null;
     /** Global user impersonation (super admin). Persisted to localStorage. */
     userImpersonation: UserImpersonation | null;

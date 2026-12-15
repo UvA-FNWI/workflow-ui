@@ -22,11 +22,12 @@ import {
 import {selectConfigStreamConnected} from "~/store/effectsSlice";
 import {triggerApiError} from "~/store/errorSlice";
 import {useAppDispatch, useAppSelector} from "~/store/store";
+import {draftPreviewVersion} from "~/utils/draftPreview";
 
 function Navbar() {
     const {i18n, t} = useTranslate("common");
     const [params] = useSearchParams();
-    const isDraftPreview = params.get("version")?.startsWith("draft-preview-");
+    const isDraftPreview = draftPreviewVersion(params) !== null;
     const {isAuthenticated, surfLogout} = useAuth();
     const swaggerUrl = `${VITE_WEBAPI_URL.replace(/\/$/, "")}/swagger`;
     const dispatch = useAppDispatch();
@@ -34,7 +35,7 @@ function Navbar() {
     const user = useAppSelector(selectCurrentUser);
     const configStreamConnected = useAppSelector(selectConfigStreamConnected);
     const canAccessGlobalAdminTools = user?.isSuperAdmin ?? false;
-    const canImpersonateUsers = user?.canImpersonateUsers ?? false;
+    const canImpersonateUsers = !isDraftPreview && user?.canImpersonateUsers;
 
     // Keep the stop control available while viewing the target's account.
     const userImpersonation = useAppSelector(selectUserImpersonation);
