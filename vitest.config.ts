@@ -8,8 +8,10 @@ export default defineConfig({
         },
     },
     test: {
+        // Let jsdom provide localStorage in the test workers.
+        execArgv: ["--no-experimental-webstorage"],
         environment: "jsdom",
         include: ["src/**/*.test.{ts,tsx}"],
-        setupFiles: ["./src/test-setup.ts"],
+        setupFiles: ["@testing-library/jest-dom/vitest"],
     },
 });
