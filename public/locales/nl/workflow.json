@@ -85,6 +85,7 @@
     "average": "Gemiddelde: {{value}}",
     "calculation_progress": "{{answered}} van {{total}} waarden ingevuld",
     "choose_form": "Kies een formulier om te bekijken.",
+    "close": "Voorbeeld sluiten",
     "complete_calculation": "Vul de resterende waarden in om het resultaat te zien.",
     "entry_point_one": "Formulier bekijken",
     "entry_point_other": "Formulieren bekijken",
