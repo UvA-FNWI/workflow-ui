@@ -32,7 +32,7 @@ export const FileUploadTable = ({
     onFileSelect,
     onRemoveStoredFile,
 }: FileUploadTableProps) => {
-    const {t, l, i18n} = useTranslate("workflow");
+    const {t, l, language} = useTranslate("workflow");
     const toast = useToast();
     const [uploadErrors, setUploadErrors] = useState<Record<string, string>>({});
     const [uploadingFiles, setUploadingFiles] = useState<Record<string, boolean>>({});
@@ -145,7 +145,7 @@ export const FileUploadTable = ({
                             : undefined;
                         const allowedFileTypesText = formatAllowedFileTypes(
                             question.allowedFileTypes,
-                            i18n.language,
+                            language,
                         );
                         const allowedFileSizeText = formatAllowedFileSize(question.allowedFileSize);
 
