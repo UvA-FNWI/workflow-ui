@@ -21,8 +21,13 @@ jobs:
                   NPM_TOKEN: ${{ secrets.FA_NPM_TOKEN }}
               run: |
                   set -euxo pipefail
-                  docker build -f Dockerfile --build-arg npm_token=${NPM_TOKEN} -t "datanosecr.azurecr.io/workflow-ui:latest" .
-                  docker push "datanosecr.azurecr.io/workflow-ui:latest"
+                  if [[ "${GITHUB_REF}" == "refs/heads/sidetrack/ibp" ]]; then
+                      IMAGE_TAG=ibp
+                  else
+                      IMAGE_TAG=latest
+                  fi
+                  docker build -f Dockerfile --build-arg npm_token=${NPM_TOKEN} -t "datanosecr.azurecr.io/workflow-ui:${IMAGE_TAG}" .
+                  docker push "datanosecr.azurecr.io/workflow-ui:${IMAGE_TAG}"
 
             - name: Push chart and deploy
               env:
