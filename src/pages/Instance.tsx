@@ -22,6 +22,7 @@ import {isApplicationWorkflow} from "~/utils/applicationContentSteps";
 import {usesDocumentVersionDossierUx} from "~/utils/documentVersionsConfig.ts";
 import {getLocalStringField, getStringField} from "~/utils/fieldUtils";
 import {instanceShowsParentInChrome} from "~/utils/instanceParentChrome.ts";
+import {relatedScreensScopeParentId} from "~/utils/relatedScreensScope.ts";
 
 function Instance() {
     const {id} = useParams<{id: string}>();
@@ -67,7 +68,7 @@ function Instance() {
         ) ?? [];
 
     const showParentInChrome = instanceShowsParentInChrome(instance);
-    const relatedParentId = instance?.parentId ?? id ?? "";
+    const relatedParentId = relatedScreensScopeParentId(instance, id ?? "");
     const showRelatedScreens =
         Boolean(relatedParentId) && (instance?.relatedScreens?.length ?? 0) > 0;
     const showComments = Boolean(

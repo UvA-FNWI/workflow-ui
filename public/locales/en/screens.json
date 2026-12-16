@@ -30,7 +30,7 @@
   },
   "completed": "Completed",
   "create_new": "New",
-  "empty_title": "No theses found",
+  "empty_title": "No results found",
   "filters": {
     "choose": "Make a choice",
     "clear_all": "Clear all filters",
@@ -65,8 +65,8 @@
     "title": "Import",
     "upload_file": "Upload file"
   },
-  "load_error": "Your theses could not be loaded. Please try again.",
-  "no_instances_found": "No theses found for '{{search}}'",
+  "load_error": "Results could not be loaded. Please try again.",
+  "no_instances_found": "No results found for '{{search}}'",
   "open_instance": "Open {{title}}",
   "person": {
     "back_to_home": "Back to home",

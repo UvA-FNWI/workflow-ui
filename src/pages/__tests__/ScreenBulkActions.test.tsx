@@ -352,7 +352,7 @@ it("uses each tab's columns for display, search, filters, and bulk previews", as
     expect(screen.queryByText("Alice")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("tab", {name: /Archived/}));
-    expect(within(screen.getByRole("tabpanel")).getByText("No theses found")).toBeInTheDocument();
+    expect(within(screen.getByRole("tabpanel")).getByText("No results found")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("tab", {name: /Completed/}));
     expect(screen.getByRole("columnheader", {name: "Grade"})).toBeInTheDocument();

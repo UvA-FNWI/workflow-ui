@@ -183,9 +183,9 @@ it.each([
 it.each([
     {path: "/", visible: true},
     {path: "/personal", visible: true},
-    {path: "/screens/project/overview", visible: true},
+    {path: "/screens/project/overview", visible: false},
 ])(
-    "shows role tabs on hub and register routes when both views exist ($path)",
+    "shows role tabs on hub and personal routes, not register screens ($path)",
     ({path, visible}) => {
         getDefinitions.mockReturnValue({data: [project, thesis], isError: false});
         getPersonal.mockReturnValue({data: personal, isLoading: false});

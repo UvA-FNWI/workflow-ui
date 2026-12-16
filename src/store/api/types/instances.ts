@@ -36,6 +36,7 @@ export type WorkflowInstance = {
     workflowDefinition: WorkflowDefinition;
     currentStep: string | null;
     parentId: string | null;
+    showParentInChrome: boolean;
     fields: WorkflowInstanceField[];
     steps: WorkflowStep[];
     submissions: Submission[];
@@ -56,6 +57,7 @@ export type RelatedScreen = {
     workflowDefinition: string;
     screenName: string;
     title: LocalString;
+    matchProperty?: string | null;
 };
 
 /**

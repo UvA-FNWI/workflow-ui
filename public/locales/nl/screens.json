@@ -30,7 +30,7 @@
   },
   "completed": "Afgerond",
   "create_new": "Nieuw",
-  "empty_title": "Geen scripties gevonden",
+  "empty_title": "Geen resultaten gevonden",
   "filters": {
     "choose": "Maak een keuze",
     "clear_all": "Alle filters wissen",
@@ -65,8 +65,8 @@
     "title": "Importeren",
     "upload_file": "Upload document"
   },
-  "load_error": "Je scripties konden niet worden geladen. Probeer het opnieuw.",
-  "no_instances_found": "Geen scripties gevonden voor '{{search}}'",
+  "load_error": "De resultaten konden niet worden geladen. Probeer het opnieuw.",
+  "no_instances_found": "Geen resultaten gevonden voor '{{search}}'",
   "open_instance": "Open {{title}}",
   "person": {
     "back_to_home": "Terug naar de startpagina",

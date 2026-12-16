@@ -30,4 +30,14 @@ describe("instanceShowsParentInChrome", () => {
             } as WorkflowInstance),
         ).toBe(true);
     });
+
+    it("prefers showParentInChrome from the API", () => {
+        expect(
+            instanceShowsParentInChrome({
+                parentId: "parent-1",
+                showParentInChrome: false,
+                workflowDefinition: {isEmbedded: false},
+            } as WorkflowInstance),
+        ).toBe(false);
+    });
 });
