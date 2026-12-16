@@ -27,7 +27,7 @@ import {resolveInstanceDisplayTitle} from "~/utils/resolveInstanceDisplayTitle.t
 
 function Instance() {
     const {id} = useParams<{id: string}>();
-    const {l} = useTranslate("workflow");
+    const {l, t} = useTranslate("workflow");
     const {data: settings} = useGetSettingsQuery();
     const viewer = useAppSelector((state) =>
         [
@@ -45,6 +45,7 @@ function Instance() {
         skip: !id,
     });
 
+    const courseName = getLocalStringField(instance?.fields, "Course.Name");
     const studentName = getStringField(instance?.fields, "Student.DisplayName");
     const documentTitle =
         studentName ||
@@ -71,7 +72,6 @@ function Instance() {
     const unplacedPreviews = instance?.previewableForms?.filter((form) => !form.step) ?? [];
     const unplacedPreviewsInAdminCard = instance?.canUseAdminTools && !isRoleImpersonating;
     const previewViewer = `${id}/${viewer}/${instance?.viewerRoles?.join(",") ?? ""}`;
-    const courseName = getLocalStringField(instance?.fields, "Course.Name");
     const progressCard = instance?.infoCards?.find((card) => card.type === "Progress");
     const messagesCard = instance?.infoCards?.find((card) => card.type === "Messages");
     const infoCards =

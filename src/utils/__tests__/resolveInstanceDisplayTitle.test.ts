@@ -11,7 +11,7 @@ describe("resolveInstanceDisplayTitle", () => {
         expect(
             resolveInstanceDisplayTitle({
                 instanceTitle: "  CRM system  ",
-                workflowDefinition: {title: {en: "Subject"}},
+                workflowDefinition: {title: {en: "Subject", nl: "Subject"}},
                 t,
                 l,
             }),
@@ -23,7 +23,10 @@ describe("resolveInstanceDisplayTitle", () => {
             resolveInstanceDisplayTitle({
                 instanceTitle: "",
                 workflowDefinition: {
-                    title: {en: "Information security and privacy risk assessment"},
+                    title: {
+                        en: "Information security and privacy risk assessment",
+                        nl: "Information security and privacy risk assessment",
+                    },
                 },
                 t,
                 l,

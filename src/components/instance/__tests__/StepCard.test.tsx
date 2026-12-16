@@ -118,6 +118,7 @@ const makeInstance = (step: WorkflowStep, actions: Action[] = []): WorkflowInsta
     infoCards: [],
     stopMessage: null,
     parentId: null,
+    showParentInChrome: false,
     relatedScreens: [],
 });
 

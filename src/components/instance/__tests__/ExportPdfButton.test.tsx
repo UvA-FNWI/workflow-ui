@@ -92,6 +92,7 @@ const baseInstance: WorkflowInstance = {
     viewerRoles: [],
     infoCards: [],
     parentId: null,
+    showParentInChrome: false,
     relatedScreens: [],
     stopMessage: null,
 };
