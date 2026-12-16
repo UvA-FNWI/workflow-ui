@@ -14,6 +14,10 @@
   "impersonate_modal_title": "Select a user to impersonate",
   "impersonate_target_not_found": "This user has no Milestones account yet, so they can't be impersonated.",
   "impersonating_as": "Impersonating as",
+  "instance": {
+    "untitled": "$TODO$",
+    "untitled_workflow": "$TODO$"
+  },
   "language": "Language",
   "language_en": "English",
   "language_nl": "Dutch",

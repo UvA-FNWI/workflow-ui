@@ -212,10 +212,7 @@
       "title": "Summary",
       "view_changes": "View changes"
     },
-    "unauthorized_submission": "You are not authorized to see this submission",
-    "untitled": "Untitled dossier",
-    "untitled_workflow": "Untitled {{workflow}}",
-    "workflowInstance": "Workflow Instance"
+    "unauthorized_submission": "You are not authorized to see this submission"
   },
   "make_a_choice": "Make a choice",
   "migrations": {

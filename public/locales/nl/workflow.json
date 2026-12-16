@@ -212,10 +212,7 @@
       "title": "Samenvatting",
       "view_changes": "Wijzigingen bekijken"
     },
-    "unauthorized_submission": "Je hebt geen rechten om dit in te zien",
-    "untitled": "Naamloos dossier",
-    "untitled_workflow": "Naamloze {{workflow}}",
-    "workflowInstance": "Workflow"
+    "unauthorized_submission": "Je hebt geen rechten om dit in te zien"
   },
   "make_a_choice": "Maak een keuze",
   "migrations": {
