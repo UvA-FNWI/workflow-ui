@@ -47,6 +47,8 @@ function Instance() {
     }
     const unplacedPreviews = instance?.previewableForms?.filter((form) => !form.step) ?? [];
     const unplacedPreviewsInAdminCard = instance?.canUseAdminTools && !isRoleImpersonating;
+    const languages = instance?.workflowDefinition.languages;
+    const previewLanguage = languages?.length === 1 ? languages[0] : undefined;
     const previewViewer = `${id}/${viewer}/${instance?.viewerRoles.join(",")}`;
     const courseName = getLocalStringField(instance?.fields, "Course.Name");
     const progressCard = instance?.infoCards?.find((card) => card.type === "Progress");
@@ -64,6 +66,7 @@ function Instance() {
                 instanceId={id}
                 pinnedActions={instance?.pinnedActions ?? []}
                 previewableForms={unplacedPreviewsInAdminCard ? [] : unplacedPreviews}
+                previewLanguage={previewLanguage}
                 isLoading={isLoading}
             />
             <Grid>
@@ -92,6 +95,7 @@ function Instance() {
                         <AdminCard
                             key={previewViewer}
                             previewableForms={unplacedPreviewsInAdminCard ? unplacedPreviews : []}
+                            previewLanguage={previewLanguage}
                             canUseAdminTools={instance.canUseAdminTools}
                             canImpersonate={instance.canImpersonate}
                         />
