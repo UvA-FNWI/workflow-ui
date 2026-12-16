@@ -8,6 +8,7 @@ import {useTranslate} from "~/hooks/useTranslate.ts";
 import {submissionsEndpoints} from "~/store/api/submissionsApi.ts";
 import type {SubmitSubmissionResult} from "~/store/api/types/returnTypes.ts";
 import type {Submission} from "~/store/api/types/submissions.ts";
+import {getApiErrorMessage} from "~/utils/apiErrorMessage.ts";
 
 type Props = {
     instanceId: string;
@@ -37,15 +38,15 @@ export const FormSubmitButton = ({
             instanceId,
             submissionId: submission.id,
         });
-        const errorResult = (res.error as FetchBaseQueryError)?.data as SubmitSubmissionResult;
+        const fetchError = res.error as FetchBaseQueryError | undefined;
+        const errorResult = fetchError?.data as SubmitSubmissionResult | undefined;
         if (errorResult?.validationErrors?.length) {
             // TODO: validation (DN-3424)
-            const question = errorResult.validationErrors[0];
-            alert(`Not valid! ${question.questionName}: ${l(question.validationMessage)}`);
+            toast.error(getApiErrorMessage(fetchError, t("action_failed"), l));
             return;
         }
         if (res.error) {
-            toast.error(t("action_failed"));
+            toast.error(getApiErrorMessage(fetchError, t("action_failed"), l));
             return;
         }
         onSubmit();
