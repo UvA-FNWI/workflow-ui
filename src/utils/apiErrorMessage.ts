@@ -12,12 +12,12 @@ type ApiErrorBody = {
 export function getApiErrorMessage(
     error: FetchBaseQueryError | undefined,
     fallback: string,
-    l?: (value: LocalString) => string,
+    l?: (value?: LocalString | null) => string | undefined,
 ): string {
     const data = error?.data as ApiErrorBody | undefined;
     if (data?.validationErrors?.length && l) {
         const question = data.validationErrors[0];
-        return `${question.questionName}: ${l(question.validationMessage)}`;
+        return `${question.questionName}: ${l(question.validationMessage) ?? ""}`;
     }
     if (typeof data?.message === "string" && data.message.length > 0) {
         return data.message;
