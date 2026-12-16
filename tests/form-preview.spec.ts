@@ -13,6 +13,48 @@ const assessmentStep = {
     submissions: [],
 };
 
+test("uses Dutch preview controls for a Dutch-only workflow in the English app", async ({page}) => {
+    await page.addInitScript(() => localStorage.setItem("i18nextLng", "en"));
+    const title = {en: "Beoordelingsformulier", nl: "Beoordelingsformulier"};
+    await page.route(/\/WorkflowInstances\/form-preview(?:\?.*)?$/, (route) =>
+        route.fulfill({
+            json: {
+                ...propertiesInstanceNonAdmin,
+                id: "form-preview",
+                previewableForms: [{name: "Review", title, step: assessmentStep.id}],
+                steps: [assessmentStep],
+                workflowDefinition: {
+                    ...propertiesInstanceNonAdmin.workflowDefinition,
+                    isPropertyOnly: false,
+                    languages: ["nl"],
+                },
+            },
+        }),
+    );
+    const preview = formPreview("Review", {});
+    preview.form.title = title;
+    const question = preview.form.pages[0].elements[0].question!;
+    question.text = {en: "Voorsteltitel", nl: "Voorsteltitel"};
+    question.isRequired = false;
+    await page.route("**/FormPreviews/form-preview/Review", (route) =>
+        route.fulfill({json: preview}),
+    );
+
+    await page.goto("instance/form-preview");
+    await expect(page.getByRole("heading", {name: "Workflow Instance", exact: true})).toBeVisible();
+    await page.getByRole("button", {name: "Assessment", expanded: false}).click();
+    await page.getByRole("button", {name: "Formulier bekijken", exact: true}).click();
+
+    const dialog = page.getByRole("dialog", {name: "Voorbeeld: Beoordelingsformulier"});
+    await expect(dialog).toHaveAttribute("lang", "nl");
+    await expect(dialog.getByRole("textbox", {name: "Voorsteltitel"})).toBeVisible();
+    await expect(dialog.getByText("* Niet verplicht").first()).toBeVisible();
+    await expect(dialog.getByText("Antwoorden worden niet opgeslagen.")).toBeVisible();
+    await expect(dialog.getByRole("button", {name: "Antwoorden wissen"})).toBeVisible();
+    await dialog.getByRole("button", {name: "Voorbeeld sluiten"}).click();
+    await expect(page.getByRole("heading", {name: "Workflow Instance", exact: true})).toBeVisible();
+});
+
 test("keeps a coordinator's step preview on the card and unassigned previews in Admin", async ({
     page,
 }) => {
@@ -62,7 +104,9 @@ test("keeps a coordinator's step preview on the card and unassigned previews in 
     await page.keyboard.press("Tab");
     await expect(stepPreview).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("dialog", {name: "Preview: Review form"})).toBeVisible();
+    const previewDialog = page.getByRole("dialog", {name: "Preview: Review form"});
+    await expect(previewDialog).toBeVisible();
+    await expect(previewDialog.getByRole("heading").locator("span")).toHaveText("Preview:");
     await page.getByRole("button", {name: "Close modal", exact: true}).click();
 
     const adminCard = page.getByRole("heading", {name: "Admin", exact: true}).locator("..");
@@ -142,6 +186,9 @@ test("preview interacts, navigates and resets without any mutation requests", as
     await expect(dialog.getByText("Answers aren't saved.")).toBeVisible();
     await expect(dialog.getByText("View rubric", {exact: true})).toHaveCount(0);
     const header = dialog.locator("header");
+    const headingBounds = (await header.getByRole("heading").boundingBox())!;
+    const closeBounds = (await header.getByRole("button", {name: "Close modal"}).boundingBox())!;
+    expect(closeBounds.y).toBeCloseTo(headingBounds.y, 0);
     const headerTop = (await header.boundingBox())!.y;
     const panel = header.locator("..").locator("..");
     await panel.evaluate((element) => {

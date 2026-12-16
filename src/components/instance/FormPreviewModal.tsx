@@ -29,20 +29,35 @@ import {isWeightedQuestion} from "~/utils/submissionUtils";
 type Props = {instanceId: string; forms: PreviewableForm[]; onClose: () => void};
 
 export function FormPreviewModal({instanceId, forms, onClose}: Props) {
-    const {t, l} = useTranslate("workflow");
+    const {t, l, language} = useTranslate("workflow");
     const [selected, setSelected] = useState(forms.length === 1 ? forms[0].name : null);
     const [session, setSession] = useState(0);
     const switchNoticeId = useId();
     const form = forms.find((form) => form.name === selected);
-    const title = t("form_preview.title", {count: forms.length, form: l(form?.title)});
+    const prefix = t("form_preview.title_prefix", {count: forms.length});
+    const titleText = t("form_preview.title", {count: forms.length, form: l(form?.title)});
+    const title = [prefix, titleText].filter(Boolean).join(" ");
+    const heading = (
+        <>
+            {prefix && <span className="text-red-700 dark:text-red-300">{prefix}</span>}
+            {prefix && " "}
+            {titleText}
+        </>
+    );
     const headerClass =
         "sticky top-0 z-10 shrink-0 border-b border-grey-200 bg-white dark:bg-grey-900";
 
     if (!form) {
         return (
-            <Modal isOpen onOpenChange={onClose} size="md" aria-label={title}>
+            <Modal isOpen onOpenChange={onClose} size="md" aria-label={title} lang={language}>
                 <div className={headerClass}>
-                    <Modal.Header description={t("form_preview.choose_form")}>{title}</Modal.Header>
+                    <Modal.Header
+                        className="ui:items-start"
+                        description={t("form_preview.choose_form")}
+                        closeButtonLabel={t("form_preview.close")}
+                    >
+                        {heading}
+                    </Modal.Header>
                 </div>
                 <Modal.Body className="pb-6">
                     <ul className="divide-y divide-grey-200 dark:divide-grey-700">
@@ -69,10 +84,14 @@ export function FormPreviewModal({instanceId, forms, onClose}: Props) {
     }
 
     return (
-        <Modal isOpen onOpenChange={onClose} size="xl" aria-label={title}>
+        <Modal isOpen onOpenChange={onClose} size="xl" aria-label={title} lang={language}>
             <div className={headerClass}>
-                <Modal.Header description={t("form_preview.temporary_notice")}>
-                    {title}
+                <Modal.Header
+                    className="ui:items-start"
+                    description={t("form_preview.temporary_notice")}
+                    closeButtonLabel={t("form_preview.close")}
+                >
+                    {heading}
                 </Modal.Header>
                 {forms.length > 1 && (
                     <div className="grid gap-1 px-6 pt-2 pb-4">
@@ -117,7 +136,7 @@ function PreviewSession({
     formName: string;
     onReset: () => void;
 }) {
-    const {t, l, i18n} = useTranslate("workflow");
+    const {t, l, language} = useTranslate("workflow");
     const [evaluate] = formPreviewsApi.useEvaluateFormPreviewMutation();
     const [preview, setPreview] = useState<FormPreview>();
     const [status, setStatus] = useState<"evaluating" | "done" | "failed" | "retrying">(
@@ -308,7 +327,7 @@ function PreviewSession({
                                                             >
                                                                 {t("form_preview.average", {
                                                                     value: result.weightedAverage.toLocaleString(
-                                                                        i18n.language,
+                                                                        language,
                                                                     ),
                                                                 })}
                                                             </Text>
