@@ -11,10 +11,11 @@ import {useJobTranslations} from "~/hooks/useJobTranslations";
 import {useTranslate} from "~/hooks/useTranslate";
 import {instancesEndpoints} from "~/store/api/instancesApi";
 import {jobsEndpoints} from "~/store/api/jobsApi";
+import {resolveInstanceDisplayTitle} from "~/utils/resolveInstanceDisplayTitle.ts";
 
 function InstanceJobs() {
     const {id} = useParams<{id: string}>();
-    const {t} = useTranslate(["workflow", "common"]);
+    const {t, l} = useTranslate(["workflow", "common"]);
     const {page} = useJobTranslations();
     const [search, setSearch] = useState("");
 
@@ -34,7 +35,12 @@ function InstanceJobs() {
         skip: !id,
     });
 
-    const displayTitle = instance?.title || t("instance.workflowInstance");
+    const displayTitle = resolveInstanceDisplayTitle({
+        instanceTitle: instance?.title,
+        workflowDefinition: instance?.workflowDefinition,
+        t,
+        l,
+    });
 
     useDocumentTitle(`${displayTitle} | ${page.title}`);
 

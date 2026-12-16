@@ -23,6 +23,7 @@ import {usesDocumentVersionDossierUx} from "~/utils/documentVersionsConfig.ts";
 import {getLocalStringField, getStringField} from "~/utils/fieldUtils";
 import {instanceShowsParentInChrome} from "~/utils/instanceParentChrome.ts";
 import {relatedScreensScopeParentId} from "~/utils/relatedScreensScope.ts";
+import {resolveInstanceDisplayTitle} from "~/utils/resolveInstanceDisplayTitle.ts";
 
 function Instance() {
     const {id} = useParams<{id: string}>();
@@ -45,7 +46,18 @@ function Instance() {
     });
 
     const studentName = getStringField(instance?.fields, "Student.DisplayName");
-    useDocumentTitle(instance?.title ?? studentName);
+    const documentTitle =
+        studentName ||
+        (instance
+            ? resolveInstanceDisplayTitle({
+                  instanceTitle: instance.title,
+                  courseName,
+                  workflowDefinition: instance.workflowDefinition,
+                  t,
+                  l,
+              })
+            : null);
+    useDocumentTitle(documentTitle);
 
     // Error state: early return when not loading and no instance
     if (!isLoading && !instance) {

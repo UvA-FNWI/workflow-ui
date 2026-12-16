@@ -12,6 +12,7 @@ import type {PreviewableForm} from "~/store/api/types/formPreviews";
 import type {Action, WorkflowInstance} from "~/store/api/types/instances";
 import {useAppSelector} from "~/store/store";
 import {actionIntentToButtonProps} from "~/utils/actionIntentToButtonProps";
+import {resolveInstanceDisplayTitle} from "~/utils/resolveInstanceDisplayTitle.ts";
 
 interface InstanceHeaderProps {
     /** Resolved dossier title from the API (preferred for Subject / IB&P). */
@@ -49,10 +50,13 @@ export function InstanceHeader({
     const activeAction = pinnedActions.find((action) => action.id === activeActionId) ?? null;
     const homePath = useAppSelector((state) => state.homeNavigation.homePath);
 
-    const displayTitle =
-        instanceTitle?.trim() ||
-        (typeof courseName === "string" ? courseName : l(courseName)) ||
-        t("instance.workflowInstance");
+    const displayTitle = resolveInstanceDisplayTitle({
+        instanceTitle,
+        courseName,
+        workflowDefinition: instance?.workflowDefinition,
+        t,
+        l,
+    });
 
     const backTo = parentId ? `/instance/${parentId}` : homePath;
     const backLabel = parentId
