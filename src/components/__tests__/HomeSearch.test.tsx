@@ -13,6 +13,7 @@ import Overview from "~/pages/Overview";
 import Personal from "~/pages/Personal";
 import PersonOverview from "~/pages/PersonOverview";
 import type {UserDto} from "~/store/api/types/users";
+import type {WorkflowDefinition} from "~/store/api/types/workflowDefinitions";
 
 const {search, getPerson, getAccessibleDefinitions} = vi.hoisted(() => ({
     search: vi.fn(),
@@ -75,9 +76,10 @@ const availableDefinitions = [
         titlePlural: {en: "Bachelor theses", nl: "Bachelorscripties"},
         screens: [{name: "overview", title: null, description: null, index: 0}],
     },
-].map((definition) => ({
+].map<WorkflowDefinition>((definition) => ({
     ...definition,
     description: null,
+    languages: ["en", "nl"],
     index: null,
     icon: null,
     isAlwaysVisible: false,

@@ -1,6 +1,7 @@
 import type {IconType} from "@uva-fnwi/datanose-ui";
 
 import type {LocalString} from "~/hooks/useTranslate";
+import type {PreviewableForm} from "~/store/api/types/formPreviews";
 import type {
     AnswerChangeGroup,
     FormLayout,
@@ -31,6 +32,7 @@ export type WorkflowInstance = {
     submissions: Submission[];
     actions: Action[];
     pinnedActions: Action[];
+    previewableForms?: PreviewableForm[];
     permissions: RoleAction[];
     canUseAdminTools: boolean;
     canImpersonate: boolean;
@@ -94,6 +96,7 @@ export type StepDeadline = {
 export type WorkflowStep = {
     id: string;
     isAvailable: boolean;
+    isActive: boolean;
     title: LocalString;
     icon: IconVariant | null;
     event: string;
@@ -204,6 +207,12 @@ export type InfoCardItem = {
     url: LocalString;
 };
 
+export type MessagesInfoCard = {
+    name: string;
+    type: "Messages";
+    title: LocalString | null;
+};
+
 export type InfoCard =
     | (InfoCardBase & {
           type: "User";
@@ -218,7 +227,8 @@ export type InfoCard =
       })
     | (InfoCardBase & {type: "Links"; items?: InfoCardItem[] | null})
     | (InfoCardBase & {type: "Text"; content?: LocalString | null})
-    | (InfoCardBase & {type: "Progress"});
+    | (InfoCardBase & {type: "Progress"})
+    | MessagesInfoCard;
 
 export type InstanceHistoryType = "Event" | "Property" | "Undo";
 

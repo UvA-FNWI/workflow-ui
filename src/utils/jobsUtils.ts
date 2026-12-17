@@ -7,4 +7,6 @@ export const JOB_STATUS_VARIANT: Record<JobStatus, PillVariantProps["variant"]> 
     Running: "orange",
     Completed: "green",
     Failed: "red",
+    Cancelled: "grey",
+    Skipped: "grey",
 };

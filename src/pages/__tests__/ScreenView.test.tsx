@@ -19,10 +19,11 @@ vi.mock("~/store/api/screensApi", () => ({
             columns: [],
             rows: [],
             groups: [
-                {name: "active", title: {en: "Active"}, rows: []},
+                {name: "active", title: {en: "Active"}, columns: [], rows: []},
                 {
                     name: "completed",
                     title: {en: "Completed"},
+                    columns: [],
                     rows: [{id: "project-1", values: {}}],
                 },
             ],

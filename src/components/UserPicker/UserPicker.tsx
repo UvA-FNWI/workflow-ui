@@ -6,7 +6,11 @@ import {UserPickerModal} from "./UserPickerModal";
 import {AddExternalUserModal} from "~/components/instance/AddExternalUserModal.tsx";
 import {useModalState} from "~/hooks/useModalState.ts";
 import {useTranslate} from "~/hooks/useTranslate";
-import type {CreateExternalUserInput, UserSearchResult} from "~/store/api/types/users.ts";
+import type {
+    CreateExternalUserInput,
+    UserSearchField,
+    UserSearchResult,
+} from "~/store/api/types/users.ts";
 
 export interface UserPickerProps {
     /** Optional label for the input */
@@ -21,6 +25,10 @@ export interface UserPickerProps {
     selectionMode?: "single" | "multiple";
     /** Whether the picker is disabled */
     isDisabled?: boolean;
+    /** Whether the selected value is valid */
+    isValid?: boolean;
+    /** Error text shown when the selected value is invalid */
+    errorMessage?: string;
     /** Modal title */
     modalTitle?: string;
     /** Search placeholder in modal */
@@ -29,6 +37,7 @@ export interface UserPickerProps {
     minSearchLength?: number;
     /** Whether to allow adding external users */
     allowsExternalUsers?: boolean;
+    field?: UserSearchField;
     onCreateExternalUser: (newUser: CreateExternalUserInput) => Promise<void>;
 }
 
@@ -39,10 +48,13 @@ export const UserPicker: React.FC<UserPickerProps> = ({
     onChange,
     selectionMode = "single",
     isDisabled = false,
+    isValid,
+    errorMessage,
     modalTitle,
     searchPlaceholder,
     minSearchLength,
     allowsExternalUsers = false,
+    field,
     onCreateExternalUser,
 }) => {
     const [isOpenUserPicker, setIsOpenUserPicker] = useState(false);
@@ -134,6 +146,8 @@ export const UserPicker: React.FC<UserPickerProps> = ({
                     onControlClick={handleOpenUserPickerModal}
                     onKeyDown={handleSearchInputKeyDown}
                     isDisabled={isDisabled}
+                    isValid={isValid}
+                    errorMessage={errorMessage}
                     readOnly
                     aria-label={label ?? t("user_picker.search_placeholder")}
                     rightIcon={<Icon name="search-line" size="md" color="primary" />}
@@ -147,6 +161,8 @@ export const UserPicker: React.FC<UserPickerProps> = ({
                     onClick={handleOpenUserPickerModal}
                     onKeyDown={handleSearchInputKeyDown}
                     isDisabled={isDisabled}
+                    isValid={isValid}
+                    errorMessage={errorMessage}
                     readOnly={true}
                     role="button"
                     className="cursor-pointer"
@@ -169,6 +185,7 @@ export const UserPicker: React.FC<UserPickerProps> = ({
                     searchPlaceholder={searchPlaceholder}
                     minSearchLength={minSearchLength}
                     allowsExternalUsers={allowsExternalUsers}
+                    field={field}
                 />
             )}
 
