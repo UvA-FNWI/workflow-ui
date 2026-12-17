@@ -160,6 +160,10 @@
     "shared_restricted": "You do not have permission to view this shared work.",
     "shared_step": "Shared step",
     "shared_unavailable": "Shared work is not available. Check the linked instance.",
+    "subject": {
+      "description": "This workflow is linked to the parent below.",
+      "title": "Parent"
+    },
     "summary": {
       "change_version": "Version {{version}}",
       "change_version_in_progress": "Version {{version}} (in progress)",

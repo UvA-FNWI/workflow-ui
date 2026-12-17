@@ -9,6 +9,7 @@ import {CorrespondenceCard} from "~/components/instance/CorrespondenceCard.tsx";
 import {HistoryCard} from "~/components/instance/HistoryCard.tsx";
 import {InfoCards} from "~/components/instance/InfoCard.tsx";
 import {InstanceHeader} from "~/components/instance/InstanceHeader";
+import {ParentSubjectCard} from "~/components/instance/ParentSubjectCard";
 import {ProgressCard} from "~/components/instance/ProgressCard";
 import {useDocumentTitle} from "~/hooks/useDocumentTitle";
 import {instancesEndpoints} from "~/store/api/instancesApi";
@@ -64,6 +65,7 @@ function Instance() {
                 key={previewViewer}
                 courseName={courseName}
                 instanceId={id}
+                parentId={instance?.parentId}
                 pinnedActions={instance?.pinnedActions ?? []}
                 previewableForms={unplacedPreviewsInAdminCard ? [] : unplacedPreviews}
                 previewLanguage={previewLanguage}
@@ -90,6 +92,7 @@ function Instance() {
                     )}
                 </GridItem>
                 <GridItem span={{base: 12, md: 3}} className="flex flex-col gap-6">
+                    {instance?.parentId && <ParentSubjectCard parentId={instance.parentId} />}
                     <InfoCards cards={infoCards} instanceId={id ?? ""} isLoading={isLoading} />
                     {(instance?.canUseAdminTools || instance?.canImpersonate) && (
                         <AdminCard

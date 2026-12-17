@@ -160,6 +160,10 @@
     "shared_restricted": "Je hebt geen toestemming om dit gedeelde werk te bekijken.",
     "shared_step": "Gedeelde stap",
     "shared_unavailable": "Gedeeld werk is niet beschikbaar. Controleer de gekoppelde instantie.",
+    "subject": {
+      "description": "Deze workflow hoort bij het bovenliggende dossier hieronder.",
+      "title": "Bovenliggende workflow"
+    },
     "summary": {
       "change_version": "Versie {{version}}",
       "change_version_in_progress": "Versie {{version}} (in behandeling)",

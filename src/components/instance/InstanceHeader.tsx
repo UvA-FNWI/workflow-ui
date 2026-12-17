@@ -15,6 +15,7 @@ import {actionIntentToButtonProps} from "~/utils/actionIntentToButtonProps";
 interface InstanceHeaderProps {
     courseName?: LocalString | string | null;
     instanceId?: string;
+    parentId?: string | null;
     pinnedActions?: Action[];
     previewableForms?: PreviewableForm[];
     previewLanguage?: string;
@@ -24,6 +25,7 @@ interface InstanceHeaderProps {
 export function InstanceHeader({
     courseName,
     instanceId,
+    parentId,
     pinnedActions = [],
     previewableForms = [],
     previewLanguage,
@@ -38,12 +40,19 @@ export function InstanceHeader({
         (typeof courseName === "string" ? courseName : l(courseName)) ||
         t("instance.workflowInstance");
 
+    const backTo = parentId ? `/instance/${parentId}` : homePath;
+    const backLabel = parentId
+        ? t("instance.parent")
+        : homePath === "/"
+          ? t("home")
+          : t("admin_data.back_to_overview");
+
     return (
         <>
             <PageHeader
                 title={displayTitle}
-                backLabel={homePath === "/" ? t("home") : t("admin_data.back_to_overview")}
-                backTo={homePath}
+                backLabel={backLabel}
+                backTo={backTo}
                 isLoading={isLoading}
                 actions={
                     instanceId &&
