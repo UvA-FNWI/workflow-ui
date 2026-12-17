@@ -62,7 +62,7 @@ function entryLabel(
 
 /**
  * Secondary line — {@link ScreenLink} subtitle, with optional {@link WorkflowDefinition.description}
- * from hub metadata when the API provides it (IBP registers).
+ * from hub metadata when the API provides it.
  */
 function entryDescription(
     def: WorkflowDefinition,
