@@ -86,9 +86,7 @@ export const AssessmentOverview = ({
             (sourceResult) => sourceResult && sourceResult.pageResults?.length > 0,
         ) as SourceResult[];
 
-    const hasWeightedAverage =
-        assessmentSubmissions.length > 0 &&
-        assessmentSubmissions.some((s) => s.weightedAverage > 0);
+    const hasWeightedAverage = assessmentSubmissions.some((s) => s.weightedAverage != null);
     const showMessageColumn =
         showMessages &&
         assessmentSubmissions.some((source) =>
