@@ -78,6 +78,8 @@ const renderMultiplePicker = (
     value: UserSearchResult | UserSearchResult[],
     options: {
         onChange?: (users: UserSearchResult | UserSearchResult[] | null) => void;
+        isValid?: boolean;
+        errorMessage?: string;
     } = {},
 ) => {
     const onChange = options.onChange ?? vi.fn();
@@ -90,6 +92,8 @@ const renderMultiplePicker = (
                 onChange={onChange}
                 allowsExternalUsers
                 onCreateExternalUser={vi.fn()}
+                isValid={options.isValid}
+                errorMessage={options.errorMessage}
             />,
         ),
     };
@@ -113,6 +117,28 @@ describe("UserPicker", () => {
         );
         expect(onChange).toHaveBeenCalledWith([externalUser]);
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("shows a validation error for single-user selection", () => {
+        render(
+            <UserPicker
+                value={internalUser}
+                onCreateExternalUser={vi.fn()}
+                isValid={false}
+                errorMessage="Select a supervisor"
+            />,
+        );
+
+        expect(screen.getByText("Select a supervisor")).toBeInTheDocument();
+    });
+
+    it("shows a validation error for multi-user selection", () => {
+        renderMultiplePicker([internalUser], {
+            isValid: false,
+            errorMessage: "Select at least one supervisor",
+        });
+
+        expect(screen.getByText("Select at least one supervisor")).toBeInTheDocument();
     });
 
     it("allows removing the last selected user", () => {
