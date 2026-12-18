@@ -70,7 +70,9 @@ const ScreenContent = () => {
         groups: screen?.groups,
     });
 
-    useDocumentTitle(screen ? l(screen.workflowDefinition.title) : null);
+    useDocumentTitle(
+        screen ? (screen.title ? l(screen.title) : l(screen.workflowDefinition.title)) : null,
+    );
 
     const bulkActions = screen?.bulkActions ?? [];
     const selectedRows = useMemo(() => {
@@ -125,7 +127,7 @@ const ScreenContent = () => {
         ) : null;
     }
 
-    const title = l(screen.workflowDefinition.title);
+    const title = screen.title ? l(screen.title) : l(screen.workflowDefinition.title);
     return (
         <HomePage
             title={title}
