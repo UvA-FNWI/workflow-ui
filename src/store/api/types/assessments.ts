@@ -42,10 +42,10 @@ export type PageResult = {
     weightedAverage: number | null;
     questionResults: QuestionResult[];
     sum: number;
-    choice: PageChoiceResult | null;
+    passFail: PassFailResult | null;
 };
 
-export type PageChoiceResult = {
+export type PassFailResult = {
     name: string;
     text: LocalString;
     passed: boolean;

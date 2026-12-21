@@ -62,7 +62,7 @@ const source = (id: string, pageResult: Partial<PageResult>): SourceResult => ({
             weightedAverage: null,
             questionResults: [],
             sum: 0,
-            choice: null,
+            passFail: null,
             ...pageResult,
         },
     ],
@@ -80,13 +80,13 @@ const renderSection = (sources: SourceResult[]) =>
     );
 
 describe("AssessmentPageSection", () => {
-    it("shows the chosen option for a page without a grade", () => {
+    it("shows the pass/fail outcome for a page without a grade", () => {
         renderSection([
             source("first", {
-                choice: {name: "Pass", text: {en: "Pass", nl: "Voldaan"}, passed: true},
+                passFail: {name: "Pass", text: {en: "Pass", nl: "Voldaan"}, passed: true},
             }),
             source("second", {
-                choice: {name: "Fail", text: {en: "Fail", nl: "Niet voldaan"}, passed: false},
+                passFail: {name: "Fail", text: {en: "Fail", nl: "Niet voldaan"}, passed: false},
             }),
         ]);
 
@@ -95,11 +95,11 @@ describe("AssessmentPageSection", () => {
         expect(screen.queryByText("-")).not.toBeInTheDocument();
     });
 
-    it("shows the grade when a page has both a grade and a choice", () => {
+    it("shows the grade when a page has both a grade and a pass/fail outcome", () => {
         renderSection([
             source("first", {
                 weightedAverage: 7.5,
-                choice: {name: "Pass", text: {en: "Pass", nl: "Voldaan"}, passed: true},
+                passFail: {name: "Pass", text: {en: "Pass", nl: "Voldaan"}, passed: true},
             }),
         ]);
 
@@ -107,14 +107,14 @@ describe("AssessmentPageSection", () => {
         expect(screen.queryByText("Voldaan")).not.toBeInTheDocument();
     });
 
-    it("shows a dash when there is no grade and no choice", () => {
-        renderSection([source("first", {choice: null})]);
+    it("shows a dash when there is no grade and no pass/fail outcome", () => {
+        renderSection([source("first", {passFail: null})]);
 
         expect(screen.getByText("-")).toBeInTheDocument();
     });
 
     it("keeps showing the grade for graded pages", () => {
-        renderSection([source("first", {weightedAverage: 7.5, choice: null})]);
+        renderSection([source("first", {weightedAverage: 7.5, passFail: null})]);
 
         expect(screen.getByText("7,5")).toBeInTheDocument();
     });
