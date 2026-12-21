@@ -108,6 +108,7 @@ export function formPreview(formName: string, values: Record<string, unknown>): 
                           2,
                 answeredCount: values.Score == null ? 1 : 2,
                 questionCount: 2,
+                passFail: null,
             },
         ],
     };

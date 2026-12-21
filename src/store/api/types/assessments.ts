@@ -38,10 +38,17 @@ export type SourceResult = {
 
 export type PageResult = {
     name: string;
-    weight: number;
-    weightedAverage: number;
+    weight: number | null;
+    weightedAverage: number | null;
     questionResults: QuestionResult[];
     sum: number;
+    passFail: PassFailResult | null;
+};
+
+export type PassFailResult = {
+    name: string;
+    text: LocalString;
+    passed: boolean;
 };
 
 export type QuestionResult = {

@@ -95,10 +95,19 @@ export const AssessmentPageSection = ({
                     );
                     const grade = pageResult?.weightedAverage ?? pageResult?.sum;
                     const hasGrade = !!(pageResult?.weightedAverage || pageResult?.sum);
+                    const passFail = hasGrade ? null : pageResult?.passFail;
                     return (
                         <AssessmentResultCell key={source.id} showMessageColumn={showMessages}>
-                            <Text fontWeight={hasGrade ? "semibold" : "bold"} size="lg">
-                                {hasGrade ? grade?.toLocaleString(i18n.language) : "-"}
+                            <Text
+                                fontWeight={hasGrade ? "semibold" : "bold"}
+                                size="lg"
+                                className={passFail ? "uppercase" : undefined}
+                            >
+                                {hasGrade
+                                    ? grade?.toLocaleString(i18n.language)
+                                    : passFail
+                                      ? l(passFail.text)
+                                      : "-"}
                             </Text>
                         </AssessmentResultCell>
                     );

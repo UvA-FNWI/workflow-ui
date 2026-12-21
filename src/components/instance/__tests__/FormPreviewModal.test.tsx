@@ -270,6 +270,7 @@ it("omits the page heading and calculation summary for a single-page preview wit
             weightedAverage: 8,
             answeredCount: 1,
             questionCount: 1,
+            passFail: null,
         },
     ];
     request.mockResolvedValue({data});
@@ -292,6 +293,7 @@ it("shows calculation progress without presenting missing answers as zero", asyn
             weightedAverage: null,
             answeredCount: 1,
             questionCount: 2,
+            passFail: null,
         },
     ];
     request.mockResolvedValue({data});
@@ -506,6 +508,7 @@ it("keeps rejected answers editable and hides stale calculations until recovery"
                 weightedAverage: value === "fixed" ? 8 : 5,
                 answeredCount: 2,
                 questionCount: 2,
+                passFail: null,
             },
         ];
         return {data};
