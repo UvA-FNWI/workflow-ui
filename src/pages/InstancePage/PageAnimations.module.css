@@ -1,0 +1,67 @@
+/* Reserve space for the graduation artwork without pushing links off short screens. */
+.stage:has(.graduation) {
+    padding-bottom: calc(2rem + clamp(0rem, 100dvh - 28rem, 18dvh));
+}
+
+.effects {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+    overflow: hidden;
+    /* Confine the fixed confetti to the illustration. */
+    contain: paint;
+}
+.skyline {
+    position: absolute;
+    inset: 0 0 -0.59%;
+    /* Keep the same crop as the design, revealing more of the city on wide screens. */
+    background: url(./skyline.svg) 77.46% bottom / clamp(100%, 400dvh, 242%) auto no-repeat;
+    opacity: 0.05;
+}
+.graduation {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    /* The SVG extends below the outer sleeves to allow the diploma to move up. */
+    translate: -50% 16%;
+    width: min(104%, 168dvh);
+    max-width: none;
+    height: auto;
+}
+.paper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    aspect-ratio: 1;
+    background: url(./confetti.png) top center/contain no-repeat;
+    animation: settle 1.6s 1.7s both;
+}
+@keyframes settle {
+    from {
+        opacity: 0;
+        transform: translateY(-13%);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (max-aspect-ratio: 4/5) {
+    .paper {
+        width: 145%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .paper {
+        animation: none;
+    }
+    .falling {
+        display: none;
+    }
+}

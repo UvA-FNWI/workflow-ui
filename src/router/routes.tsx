@@ -5,6 +5,7 @@ import AuthGuard from "../components/AuthGuard";
 import {HomeLayout} from "../components/HomeLayout";
 import AuthCallback from "../pages/AuthCallback";
 import CanvasCallback from "../pages/CanvasCallback";
+import InstancePage from "../pages/InstancePage/InstancePage";
 import Overview from "../pages/Overview";
 import Personal from "../pages/Personal";
 import PersonOverview from "../pages/PersonOverview";
@@ -29,6 +30,7 @@ const routes: RouteObject[] = [
     {
         element: <AuthGuard />,
         children: [
+            {path: "/instance/:id/pages/:pageName", element: <InstancePage />},
             {
                 path: "/",
                 element: <App />,

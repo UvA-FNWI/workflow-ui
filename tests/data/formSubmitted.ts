@@ -453,6 +453,7 @@ export const formSubmitted = {
         isPropertyOnly: false,
     },
     currentStep: "SubjectFeedback",
+    viewerRoles: ["Student"],
     pinnedActions: [],
     actions: [
         {

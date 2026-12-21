@@ -14,6 +14,13 @@
   "impersonate_modal_title": "Selecteer de gebruiker als wie je je wilt voordoen",
   "impersonate_target_not_found": "Deze gebruiker heeft nog geen Milestones-account, dus je kunt je niet als deze gebruiker voordoen.",
   "impersonating_as": "Je doet je voor als",
+  "instance_page": {
+    "error": "De pagina kon niet worden geladen.",
+    "home": "Naar de startpagina",
+    "loading": "Pagina laden…",
+    "retry": "Opnieuw proberen",
+    "unavailable": "Deze pagina is niet beschikbaar."
+  },
   "language": "Taal",
   "language_en": "Engels",
   "language_nl": "Nederlands",

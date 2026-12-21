@@ -1,11 +1,10 @@
 import {useEffect} from "react";
 
-import {useNavigate} from "react-router";
-
 import {Confetti, useToast} from "@uva-fnwi/datanose-ui";
 
 import {useConfigAutoRefresh} from "~/hooks/useConfigAutoRefresh";
 import {useTranslate} from "~/hooks/useTranslate";
+import {useVersionedNavigate} from "~/hooks/useVersionedNavigate";
 import {selectAccessToken} from "~/store/authSlice";
 import {
     clearRedirectUrl,
@@ -29,7 +28,7 @@ function EffectsWrapper() {
     const dispatch = useAppDispatch();
     const accessToken = useAppSelector(selectAccessToken);
     useConfigAutoRefresh(accessToken);
-    const navigate = useNavigate();
+    const navigate = useVersionedNavigate();
     const redirectUrl = useAppSelector(selectRedirectUrl);
     const showConfetti = useAppSelector(selectShowConfetti);
     const workflowToast = useAppSelector(selectToast);
@@ -44,7 +43,7 @@ function EffectsWrapper() {
         const url = new URL(redirectUrl, window.location.href);
 
         if (url.origin === window.location.origin) {
-            navigate(`${url.pathname}${url.search}${url.hash}`);
+            navigate(url);
         } else {
             window.location.assign(redirectUrl);
         }
