@@ -65,6 +65,8 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
     const allStepIds = new Set(fullHierarchy.map((candidate) => candidate.id));
     const contentStepIds = showChildRows ? new Set([step.id]) : allStepIds;
     const previews = instance.previewableForms ?? [];
+    const languages = instance.workflowDefinition?.languages;
+    const previewLanguage = languages?.length === 1 ? languages[0] : undefined;
     const stepPreviews = previews.filter((form) => form.step && contentStepIds.has(form.step));
     const childPreviews =
         showChildRows &&
@@ -159,7 +161,7 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
                         {sharedParticipants && (
                             <SharedStepIndicator participants={sharedParticipants} />
                         )}
-                        {hasPreview && <PreviewStepIndicator />}
+                        {hasPreview && <PreviewStepIndicator language={previewLanguage} />}
                         {undoControl}
                     </>
                 }
@@ -194,7 +196,11 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
                     {stepPreviews.length > 0 && (
                         <div className={nested ? "py-4" : "pt-4"}>
                             {hasOtherContent && <Separator className="mb-4" />}
-                            <FormPreviewButton instanceId={instance.id} forms={stepPreviews} />
+                            <FormPreviewButton
+                                instanceId={instance.id}
+                                forms={stepPreviews}
+                                language={previewLanguage}
+                            />
                         </div>
                     )}
                 </Disclosure.Content>
@@ -203,8 +209,8 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
     );
 };
 
-function PreviewStepIndicator() {
-    const {t} = useTranslate("workflow");
+function PreviewStepIndicator({language}: {language?: string}) {
+    const {t} = useTranslate("workflow", {lng: language});
     const label = t("form_preview.available");
 
     return (

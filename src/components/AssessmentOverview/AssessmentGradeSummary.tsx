@@ -8,23 +8,29 @@ type Props = {
 };
 
 export const AssessmentGradeSummary = ({assessmentResults}: Props) => {
-    const {t, l} = useTranslate("workflow");
+    const {t, l, i18n} = useTranslate("workflow");
+    const {parts, finalGrade} = assessmentResults;
 
-    if (!assessmentResults.finalGrade) return null;
+    if (!finalGrade) return null;
+
+    const grade = l(finalGrade.text) ?? finalGrade.rounded?.toLocaleString(i18n.language) ?? "-";
 
     return (
         <div className="mt-4 flex flex-col gap-4">
-            {assessmentResults.parts.map((part) => (
+            {parts.map((part) => (
                 <div key={part.id} className="grid grid-cols-2 gap-4">
                     <Text
                         fontWeight="semibold"
                         className="min-w-0 wrap-break-word"
                         color="text-grey-900"
                     >
-                        {`${l(part.title)} (${part.percentage}%):`}
+                        {l(part.title)}
+                        {part.percentage != null &&
+                            ` (${part.percentage.toLocaleString(i18n.language)}%)`}
+                        :
                     </Text>
                     <Text as="span" display="inline">
-                        {part.combined?.weightedAverage}
+                        {part.combined?.weightedAverage?.toLocaleString(i18n.language)}
                     </Text>
                 </div>
             ))}
@@ -36,23 +42,20 @@ export const AssessmentGradeSummary = ({assessmentResults}: Props) => {
                     {t("instance.calculations.final_grade")}:
                 </Text>
                 <Text size="lg" fontWeight="semibold" className="py-1">
-                    {assessmentResults.finalGrade?.calculated ? (
+                    {finalGrade.calculated ? (
                         <Tooltip
                             content={
                                 t("instance.calculations.calculated_grade") +
-                                assessmentResults.finalGrade.calculated.toFixed(5)
+                                finalGrade.calculated.toLocaleString(i18n.language, {
+                                    minimumFractionDigits: 5,
+                                    maximumFractionDigits: 5,
+                                })
                             }
                         >
-                            <span>
-                                {l(assessmentResults?.finalGrade?.text) ??
-                                    assessmentResults?.finalGrade.rounded ??
-                                    "-"}
-                            </span>
+                            <span>{grade}</span>
                         </Tooltip>
                     ) : (
-                        (l(assessmentResults?.finalGrade?.text) ??
-                        assessmentResults?.finalGrade.rounded ??
-                        "-")
+                        grade
                     )}
                 </Text>
             </div>
