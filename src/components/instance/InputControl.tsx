@@ -1,5 +1,6 @@
 import {useCallback} from "react";
 
+import {parseDate} from "@internationalized/date";
 import {
     Checkbox,
     ComboBox,
@@ -13,7 +14,7 @@ import {
     TagInput,
     TextArea,
 } from "@uva-fnwi/datanose-ui";
-import {parseISO} from "date-fns";
+import {format, parseISO} from "date-fns";
 
 import {DatePicker, DateTimePicker} from "~/components/Datepicker/Datepicker";
 import {EmailInput} from "~/components/inputs/EmailInput";
@@ -27,6 +28,7 @@ import type {AnswerInput, FileParams} from "~/store/api/types/params";
 import type {SaveAnswerResult} from "~/store/api/types/returnTypes";
 import type {Answer, Choice, Question} from "~/store/api/types/submissions";
 import type {CreateExternalUserInput, UserSearchResult} from "~/store/api/types/users";
+import {dateOnlyValue} from "~/utils/formatDate";
 import {sortChoices} from "~/utils/sortChoices";
 
 const toDate = (value: unknown) => {
@@ -53,7 +55,6 @@ interface InputControlProps {
     onSaveExternalUser?: (val: AnswerInput) => Promise<SaveAnswerResult>;
     onFileSave?: (params: FileParams) => void;
     answer?: Answer;
-    visibleChoices?: string[] | null;
     isValid?: boolean;
     errorMessage?: string;
 }
@@ -70,7 +71,7 @@ export const InputControl = ({
     onChange,
     onSave,
     onSaveExternalUser,
-    visibleChoices,
+    answer,
     isValid,
     errorMessage,
 }: InputControlProps) => {
@@ -222,8 +223,10 @@ export const InputControl = ({
         return (
             <DatePicker
                 aria-label={ariaLabel}
-                value={toDate(value)}
-                onChange={(newValue) => debouncedChange(newValue)}
+                value={toDate(dateOnlyValue(value))}
+                minValue={answer?.minDate ? parseDate(answer.minDate) : undefined}
+                maxValue={answer?.maxDate ? parseDate(answer.maxDate) : undefined}
+                onChange={(date) => immediateChange(date ? format(date, "yyyy-MM-dd") : null)}
                 isValid={isValid}
                 errorMessage={errorMessage}
             />
@@ -271,6 +274,7 @@ export const InputControl = ({
     }
 
     if (question.type === "Choice") {
+        const visibleChoices = answer?.visibleChoices;
         const filteredChoices = visibleChoices
             ? question.choices.filter((choice) => visibleChoices.includes(choice.name))
             : question.choices;

@@ -4,10 +4,11 @@ import {useForm} from "react-hook-form";
 
 import {isEqual} from "lodash-es";
 
-import type {Answer} from "~/store/api/types/submissions";
+import type {Answer, Page} from "~/store/api/types/submissions";
+import {dateOnlyValue} from "~/utils/formatDate";
 
 // Sync server answers into the page form while preserving pending local edits.
-export const usePageForm = (answers: Answer[]) => {
+export const usePageForm = (answers: Answer[], pages?: Page[]) => {
     const form = useForm({
         defaultValues: Object.fromEntries(
             answers
@@ -35,21 +36,29 @@ export const usePageForm = (answers: Answer[]) => {
 
     // Apply server answers without overwriting edits that are still awaiting a save response.
     useEffect(() => {
+        const dateFields = new Set<string>();
+        for (const {elements} of pages ?? []) {
+            for (const {question} of elements) {
+                if (question?.type === "Date") dateFields.add(question.name);
+            }
+        }
+
         for (const {questionName, value, isVisible} of answers) {
             const localValue = form.getValues(questionName);
-            // The date picker returns a Date; the server returns an ISO date string.
-            const serverValue =
-                localValue instanceof Date && typeof value === "string" ? new Date(value) : value;
-            const matchesServer = isEqual(localValue, serverValue);
+            const serverValue = dateFields.has(questionName) ? dateOnlyValue(value) : value;
+            const matchesServer =
+                localValue instanceof Date && typeof serverValue === "string"
+                    ? isEqual(localValue, new Date(serverValue))
+                    : isEqual(localValue, serverValue);
 
             if (!isVisible || matchesServer) {
                 // Matching answers acknowledge edits; hidden fields sync when shown again.
                 editedFields.current.delete(questionName);
             } else if (!editedFields.current.has(questionName)) {
-                form.setValue(questionName, value);
+                form.setValue(questionName, serverValue);
             }
         }
-    }, [answers, form]);
+    }, [answers, form, pages]);
 
     return form;
 };

@@ -41,10 +41,10 @@ export const FormPage = ({
     messageUi,
 }: Props) => {
     const {t, l} = useTranslate("workflow");
-    const {data: submission} = submissionsEndpoints.getSubmission.useQuery({
-        instanceId,
-        submissionId,
-    });
+    const {data: submission} = submissionsEndpoints.getSubmission.useQuery(
+        {instanceId, submissionId},
+        {refetchOnMountOrArgChange: true},
+    );
     const [selectedTabIndex, setActiveTabIndex] = useState(0);
 
     if (!submission) return renderLayout ? renderLayout(null, null) : <div>Loading...</div>;

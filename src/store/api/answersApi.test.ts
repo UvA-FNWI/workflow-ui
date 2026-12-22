@@ -406,6 +406,7 @@ it.each([false, true])(
         };
         const pendingSave = Promise.withResolvers<void>();
         request.mockImplementation(async (input) => {
+            if (input === "/Submissions/instance/submission") return {data: serverSubmission};
             if (typeof input !== "string") {
                 await pendingSave.promise;
                 serverSubmission = {

@@ -147,7 +147,7 @@ function PreviewSession({
     const values = useRef<Record<string, unknown>>({});
     const revision = useRef(0);
     const pending = useRef<ReturnType<typeof evaluate> | null>(null);
-    const form = usePageForm(preview?.answers ?? []);
+    const form = usePageForm(preview?.answers ?? [], preview?.form.pages);
 
     const runEvaluation = useCallback(() => {
         const currentRevision = revision.current;

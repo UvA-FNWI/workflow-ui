@@ -1,3 +1,8 @@
+/** Keep the calendar day in an ISO timestamp regardless of its time zone offset. */
+export function dateOnlyValue(value: unknown) {
+    return typeof value === "string" ? value.slice(0, 10) : value;
+}
+
 /**
  * Format a date string or Date object for display
  * @param date - The date to format (ISO string or Date object)

@@ -5,9 +5,35 @@ import {afterEach, expect, it} from "vitest";
 
 import {useFileQuestions} from "../useFileQuestions";
 import {usePageForm} from "../usePageForm";
-import type {Answer, Question} from "~/store/api/types/submissions";
+import type {Answer, Page, Question} from "~/store/api/types/submissions";
 
 afterEach(cleanup);
+
+it("acknowledges a calendar day when its saved timestamp includes an offset", async () => {
+    const start = {name: "StartDate", type: "Date"} as Question;
+    const page = {elements: [{kind: "Question", question: start}]} as Page;
+    const answer: Answer = {
+        id: "a",
+        questionName: start.name,
+        isVisible: true,
+        value: null,
+        files: [],
+    };
+    const {result, rerender} = renderHook(
+        ({answers}) => {
+            const form = usePageForm(answers, [page]);
+            return useController({control: form.control, name: start.name}).field;
+        },
+        {initialProps: {answers: [answer]}},
+    );
+
+    await act(() => result.current.onChange("2027-03-31"));
+    rerender({answers: [{...answer, value: "2027-03-30T00:00:00+02:00"}]});
+    expect(result.current.value).toBe("2027-03-31");
+    rerender({answers: [{...answer, value: "2027-03-31T00:00:00+02:00"}]});
+    rerender({answers: [answer]});
+    expect(result.current.value).toBeNull();
+});
 
 it.each([
     {local: "2026-01-19T23:00:00.000Z", server: "2026-01-20T00:00:00+01:00"},

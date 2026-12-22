@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
+import {cleanup, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 
 import {InputControl} from "../InputControl";
@@ -64,6 +64,77 @@ afterEach(() => {
 });
 
 describe("InputControl", () => {
+    const dateQuestion: Question = {
+        name: "EndDate",
+        type: "Date",
+        text: {en: "End date", nl: "Einddatum"},
+        isRequired: false,
+        isArray: false,
+        hideInResults: false,
+    };
+
+    it("updates inclusive calendar bounds without changing an invalidated answer", async () => {
+        const onChange = vi.fn();
+        const answer = {
+            id: "end",
+            questionName: "EndDate",
+            value: "2027-03-19T00:00:00+02:00",
+            isVisible: true,
+            files: [],
+            minDate: "2027-03-16",
+            maxDate: "2027-03-22",
+        };
+        const props = {question: dateQuestion, value: answer.value, onChange};
+        const {rerender} = render(<InputControl {...props} answer={answer} />);
+        const daySegment = screen.getAllByRole("spinbutton")[0];
+        expect(daySegment).toHaveAttribute("aria-valuenow", "19");
+        fireEvent.click(screen.getByRole("button"));
+        const grid = await screen.findByRole("grid");
+        const day = (n: number) => within(grid).getByText(String(n)).closest("td");
+        expect(day(15)).toHaveAttribute("aria-disabled", "true");
+        expect(day(16)).not.toHaveAttribute("aria-disabled", "true");
+        expect(day(22)).not.toHaveAttribute("aria-disabled", "true");
+        expect(day(23)).toHaveAttribute("aria-disabled", "true");
+
+        const errorMessage = "Choose a date on or after 20-03-2027.";
+        rerender(
+            <InputControl
+                {...props}
+                answer={{...answer, minDate: "2027-03-20"}}
+                isValid={false}
+                errorMessage={errorMessage}
+            />,
+        );
+        expect(daySegment).toHaveAttribute("aria-valuenow", "19");
+        expect(screen.getByText(errorMessage)).toBeInTheDocument();
+        expect(day(19)).toHaveAttribute("aria-disabled", "true");
+        rerender(<InputControl {...props} answer={{...answer, minDate: null}} />);
+        expect(screen.queryByText(errorMessage)).not.toBeInTheDocument();
+        expect(day(19)).not.toHaveAttribute("aria-disabled", "true");
+        expect(day(23)).toHaveAttribute("aria-disabled", "true");
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it("saves an empty date as soon as the last date segment is cleared", () => {
+        const onSave = vi.fn();
+        render(<InputControl question={dateQuestion} value="2027-03-09" onSave={onSave} />);
+        const [day, month, year] = screen.getAllByRole("spinbutton");
+        fireEvent.keyDown(day, {key: "Delete"});
+        fireEvent.keyDown(month, {key: "Delete"});
+        expect(onSave).not.toHaveBeenCalled();
+        for (let i = 0; i < 4; i++) fireEvent.keyDown(year, {key: "Delete"});
+        expect(onSave).toHaveBeenCalledWith({questionName: "EndDate", value: null});
+    });
+
+    it("saves a selected calendar day immediately so dependent answers can be refreshed", async () => {
+        const onSave = vi.fn();
+        render(<InputControl question={dateQuestion} value="2027-03-19" onSave={onSave} />);
+        fireEvent.click(screen.getByRole("button"));
+        const grid = await screen.findByRole("grid");
+        fireEvent.click(within(grid).getByText("21"));
+        expect(onSave).toHaveBeenCalledWith({questionName: "EndDate", value: "2027-03-21"});
+    });
+
     it.each([
         [undefined, "text"],
         ["Email", "email"],

@@ -136,7 +136,7 @@ export const PageElement = ({
                                         }
                                         onSave={onSave}
                                         choices={choices}
-                                        visibleChoices={answer?.visibleChoices}
+                                        answer={answer}
                                         errorMessage={errorMessage}
                                         isValid={!errorMessage}
                                     />
