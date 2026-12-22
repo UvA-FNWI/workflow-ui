@@ -9,8 +9,7 @@ export type PreviewableForm = {
     label?: LocalString | null;
 };
 
-export type PreviewPageResult = Omit<PageResult, "weightedAverage"> & {
-    weightedAverage: number | null;
+export type PreviewPageResult = PageResult & {
     answeredCount: number;
     questionCount: number;
 };
