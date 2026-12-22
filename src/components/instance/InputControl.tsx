@@ -246,6 +246,8 @@ export const InputControl = ({
                 key={JSON.stringify([instanceId, submissionId, property])}
                 value={value as UserSearchResult | UserSearchResult[] | null | undefined}
                 onChange={(newValue) => debouncedChange(newValue)}
+                isValid={isValid}
+                errorMessage={errorMessage}
                 allowsExternalUsers={question.allowsExternalUsers}
                 field={
                     instanceId
