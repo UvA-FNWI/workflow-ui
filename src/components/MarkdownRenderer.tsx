@@ -3,6 +3,7 @@ import type {ReactNode} from "react";
 import Markdown from "react-markdown";
 
 import {cn, Heading, Text} from "@uva-fnwi/datanose-ui";
+import remarkGfm from "remark-gfm";
 
 interface MarkdownRendererProps {
     children?: string;
@@ -20,6 +21,7 @@ export function MarkdownRenderer({children, className}: MarkdownRendererProps) {
 
     return (
         <Markdown
+            remarkPlugins={[remarkGfm]}
             components={{
                 h1: ({children: nodeChildren}) => (
                     <Heading as="h4" size="sm" fontType="body" className={className}>
@@ -71,6 +73,25 @@ export function MarkdownRenderer({children, className}: MarkdownRendererProps) {
                         </a>
                     </Text>
                 ),
+                table: ({children}) => (
+                    <div className="overflow-x-auto">
+                        <table className="w-full border-collapse text-sm">{children}</table>
+                    </div>
+                ),
+                thead: ({children}) => (
+                    <thead className="border-b border-grey-300">{children}</thead>
+                ),
+                th: ({children}) => (
+                    <th className="px-4 py-3 text-left font-body font-semibold whitespace-nowrap text-black dark:text-white">
+                        {children}
+                    </th>
+                ),
+                tr: ({children}) => (
+                    <tr className="border-b border-grey-300 hover:bg-grey-100 dark:border-grey-600 dark:hover:bg-grey-800">
+                        {children}
+                    </tr>
+                ),
+                td: ({children}) => <td className="px-4 py-2 align-baseline">{children}</td>,
             }}
         >
             {children}
