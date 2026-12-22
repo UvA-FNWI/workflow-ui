@@ -11,7 +11,110 @@ vi.mock("~/hooks/useTranslate", () => ({
     }),
 }));
 
+vi.mock("~/store/api/instancesApi.ts", () => ({
+    instancesEndpoints: {assignRelatedUser: {useMutation: () => [vi.fn()]}},
+}));
+vi.mock("~/components/StaffCard/AddStaffModal.tsx", () => ({default: () => null}));
+
 afterEach(cleanup);
+
+it("shows failed links as text and keeps working translations clickable", () => {
+    const cards: InfoCard[] = [
+        {
+            name: "Student",
+            type: "User",
+            title: {en: "Student", nl: "Student"},
+            user: {displayName: "Ada Student", picture: null},
+            fields: [
+                {
+                    title: {en: "Profile", nl: "Profiel"},
+                    value: "My profile",
+                    href: null,
+                    icon: null,
+                    linkError: "[TEMPLATE ERROR]",
+                },
+                {
+                    title: {en: "Email", nl: "E-mail"},
+                    value: "Email Ada",
+                    href: "mailto:ada@example.com",
+                    icon: null,
+                },
+            ],
+            emptyText: null,
+        },
+        {
+            name: "Links",
+            type: "Links",
+            title: {en: "Useful links", nl: "Links"},
+            items: [
+                {
+                    name: "Report",
+                    type: "Download",
+                    text: {en: "Report", nl: "Rapport"},
+                    url: {en: "", nl: "/rapport"},
+                    linkError: {en: "[TEMPLATE ERROR]", nl: ""},
+                },
+                {
+                    name: "Guide",
+                    type: "Download",
+                    text: {en: "Guide", nl: "Gids"},
+                    url: {en: "/guide", nl: ""},
+                    linkError: {en: "", nl: "[TEMPLATE ERROR]"},
+                },
+                {
+                    name: "Blank",
+                    type: "Link",
+                    text: {en: "Blank", nl: "Leeg"},
+                    url: {en: " ", nl: "/leeg"},
+                },
+            ],
+        },
+    ];
+
+    render(<InfoCards cards={cards} instanceId="project-1" />);
+
+    expect(screen.getByText("My profile [TEMPLATE ERROR]").closest("a")).toBeNull();
+    expect(screen.getByText("Report [TEMPLATE ERROR]").closest("a")).toBeNull();
+    expect(screen.queryByText("Blank")).toBeNull();
+    const email = screen.getByRole("link", {name: "Email Ada"});
+    expect(email.getAttribute("href")).toBe("mailto:ada@example.com");
+    expect(email.hasAttribute("target")).toBe(false);
+    const guide = screen.getByRole("link", {name: "Guide"});
+    expect(guide.getAttribute("href")).toBe("/guide");
+    expect(guide.hasAttribute("download")).toBe(true);
+});
+
+it("shows a failed related user link without a clickable destination", () => {
+    const cards: InfoCard[] = [
+        {
+            name: "Team",
+            type: "RelatedUsers",
+            title: {en: "Team", nl: "Team"},
+            items: [
+                {
+                    name: "Directory",
+                    type: "Link",
+                    text: {en: "Directory", nl: "Adresboek"},
+                    url: {en: "", nl: ""},
+                    linkError: {en: "[TEMPLATE ERROR]", nl: "[TEMPLATE ERROR]"},
+                },
+                {
+                    name: "Contact",
+                    type: "Link",
+                    text: {en: "Contact", nl: "Contact"},
+                    url: {en: "https://example.com/team", nl: "https://example.com/team"},
+                },
+            ],
+        },
+    ];
+
+    render(<InfoCards cards={cards} instanceId="project-1" />);
+    fireEvent.click(screen.getByText("Team"));
+    expect(screen.getByText("Directory [TEMPLATE ERROR]").closest("a")).toBeNull();
+    const contact = screen.getByRole("link", {name: "example.com/team"});
+    expect(contact.getAttribute("href")).toBe("https://example.com/team");
+    expect(contact.getAttribute("target")).toBe("_blank");
+});
 
 it("renders configured cards in order and expands compact user fields", () => {
     const cards: InfoCard[] = [
@@ -57,6 +160,7 @@ it("renders configured cards in order and expands compact user fields", () => {
         "Notice",
     ]);
     expect(screen.queryByText("Cohort")).toBeNull();
+    expect(screen.getByRole("link", {name: "Handbook"}).hasAttribute("download")).toBe(false);
     fireEvent.click(screen.getByText("Show all"));
     expect(screen.getByText("Cohort")).toBeTruthy();
     expect(screen.getByText("Maintenance")).toBeTruthy();
