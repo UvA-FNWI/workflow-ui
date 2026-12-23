@@ -2,6 +2,7 @@ import {useEffect} from "react";
 
 import {Button, Heading, Icon, Text} from "@uva-fnwi/datanose-ui";
 
+import {PageElement} from "./elements/PageElement";
 import {AssessmentOverview} from "~/components/AssessmentOverview/AssessmentOverview.tsx";
 import {ActionModal} from "~/components/instance/ActionModal.tsx";
 import {FormPage} from "~/components/instance/FormPage.tsx";
@@ -15,7 +16,12 @@ import {
 } from "~/components/instance/resolveContentState.ts";
 import {VersionHistory} from "~/components/instance/VersionHistory.tsx";
 import {useTranslate} from "~/hooks/useTranslate.ts";
-import type {Action, WorkflowInstance, WorkflowStep} from "~/store/api/types/instances.ts";
+import type {
+    Action,
+    StepElement,
+    WorkflowInstance,
+    WorkflowStep,
+} from "~/store/api/types/instances.ts";
 import type {Submission} from "~/store/api/types/submissions.ts";
 import {setOpenForm} from "~/store/openFormSlice.ts";
 import {useAppDispatch} from "~/store/store.ts";
@@ -24,6 +30,7 @@ import {hasSubmissionContent} from "~/utils/submissionUtils.ts";
 
 type Props = {
     step: WorkflowStep;
+    elements: StepElement[];
     showChildHistory?: boolean;
     instance: WorkflowInstance;
     actions: Action[];
@@ -36,6 +43,7 @@ type Props = {
 
 export const StepCardBody = ({
     step,
+    elements,
     showChildHistory = true,
     instance,
     actions,
@@ -114,12 +122,16 @@ export const StepCardBody = ({
             </Heading>
         ) : null;
 
-    // Action buttons show when form is NOT open and actions exist
-    const showActionButtons = !inlineForm && actions.length > 0;
-
     return (
         <>
             <div className="flex flex-col gap-4">
+                {!inlineForm && elements.length > 0 && (
+                    <div className="flex flex-col gap-4 py-4">
+                        {elements.map((element, index) => (
+                            <PageElement key={index} element={element} />
+                        ))}
+                    </div>
+                )}
                 {!inlineForm &&
                     step.versions?.current?.submissions.some(hasSubmissionContent) &&
                     versionHeading}
@@ -159,7 +171,7 @@ export const StepCardBody = ({
                 )}
 
                 {/* Action buttons */}
-                {showActionButtons && (
+                {!inlineForm && actions.length > 0 && (
                     <div className="flex flex-wrap gap-2 pt-2">
                         {actions.map((a) => (
                             <Button

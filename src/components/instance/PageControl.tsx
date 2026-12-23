@@ -2,8 +2,8 @@ import {useCallback, useMemo} from "react";
 
 import {Heading, LoadingSpinner, Separator, Text} from "@uva-fnwi/datanose-ui";
 
+import {PageElement} from "./elements/PageElement";
 import {FileUploadTable} from "./FileUploadTable";
-import {PageElement} from "~/components/instance/PageElement.tsx";
 import {useFileQuestions} from "~/hooks/useFileQuestions";
 import {usePageForm} from "~/hooks/usePageForm";
 import {useTranslate} from "~/hooks/useTranslate";

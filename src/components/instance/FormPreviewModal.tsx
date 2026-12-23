@@ -16,8 +16,8 @@ import {
     Text,
 } from "@uva-fnwi/datanose-ui";
 
+import {PageElement} from "./elements/PageElement";
 import {FileUploadTable} from "./FileUploadTable";
-import {PageElement} from "./PageElement";
 import {useDebounce} from "~/hooks/useDebounce";
 import {usePageForm} from "~/hooks/usePageForm";
 import {useTranslate} from "~/hooks/useTranslate";

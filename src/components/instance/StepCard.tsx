@@ -62,6 +62,7 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
     // Child rows own their content; combined cards include the whole hierarchy.
     const fullHierarchy = getStepHierarchy(step);
     const contentSteps = showChildRows ? [step] : fullHierarchy;
+    const elements = contentSteps.flatMap((candidate) => candidate.elements ?? []);
     const allStepIds = new Set(fullHierarchy.map((candidate) => candidate.id));
     const contentStepIds = showChildRows ? new Set([step.id]) : allStepIds;
     const previews = instance.previewableForms ?? [];
@@ -94,12 +95,16 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
     if (!hasInlineForm) {
         if (!hasVisibleSubmission && contentSteps.some((candidate) => candidate.hasSubmission)) {
             emptyStateMessage = t("instance.unauthorized_submission");
-        } else if (contentSteps.some((candidate) => candidate.expectsSubmission)) {
+        } else if (
+            !elements.length &&
+            contentSteps.some((candidate) => candidate.expectsSubmission)
+        ) {
             emptyStateMessage = t("instance.empty_step");
         }
     }
 
     const hasStepContent =
+        elements.length > 0 ||
         actions.length > 0 ||
         submissions.length > 0 ||
         step.versions?.current != null ||
@@ -180,6 +185,7 @@ const OwnedStepCard = ({step, instance, nested = false, sharedParticipants}: Pro
                     {step.isAvailable && hasStepContent && (
                         <StepCardBody
                             step={step}
+                            elements={elements}
                             showChildHistory={!showChildRows}
                             instance={instance}
                             actions={actions}
