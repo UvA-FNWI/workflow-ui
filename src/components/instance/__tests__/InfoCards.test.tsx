@@ -62,6 +62,50 @@ it("renders configured cards in order and expands compact user fields", () => {
     expect(screen.getByText("Maintenance")).toBeTruthy();
 });
 
+it("keeps the introduction visible and toggles each Markdown block independently", () => {
+    const cards: InfoCard[] = [
+        {
+            name: "Schedule",
+            type: "Text",
+            title: {en: "Overall schedule", nl: "Globale tijdsplanning"},
+            elements: [
+                {text: {en: "Introduction", nl: "Introductie"}},
+                {
+                    text: {en: "**Week 1**", nl: "**Week 1**"},
+                    collapsible: {
+                        expand: {en: "Show schedule", nl: "Toon planning"},
+                        collapse: {en: "Hide schedule", nl: "Verberg planning"},
+                    },
+                },
+                {
+                    text: {en: "Details", nl: "Details"},
+                    collapsible: {
+                        expand: {en: "Show details", nl: "Toon details"},
+                        collapse: {en: "Hide details", nl: "Verberg details"},
+                    },
+                },
+            ],
+        },
+    ];
+    render(<InfoCards cards={cards} instanceId="project-1" />);
+
+    const toggle = screen.getByRole("button", {name: "Show schedule", expanded: false});
+    expect(screen.getByText("Introduction")).toBeVisible();
+    expect(screen.queryByText("Week 1")).toBeNull();
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAccessibleName("Hide schedule");
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const week = screen.getByText("Week 1");
+    expect(week.tagName).toBe("STRONG");
+    expect(toggle.compareDocumentPosition(week)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
+    fireEvent.click(screen.getByRole("button", {name: "Show details"}));
+    fireEvent.click(toggle);
+    expect(screen.queryByText("Week 1")).toBeNull();
+    expect(screen.getByText("Details")).toBeVisible();
+    expect(screen.getByText("Introduction")).toBeVisible();
+});
+
 it("leaves Progress and Messages cards to the main column", () => {
     const cards: InfoCard[] = [
         {name: "Progress", type: "Progress", title: {en: "Progress", nl: "Voortgang"}},

@@ -220,6 +220,11 @@ export type MessagesInfoCard = {
     title: LocalString | null;
 };
 
+export type InfoCardTextElement = {
+    text: LocalString;
+    collapsible?: {expand: LocalString; collapse: LocalString} | null;
+};
+
 export type InfoCard =
     | (InfoCardBase & {
           type: "User";
@@ -233,7 +238,11 @@ export type InfoCard =
           items?: InfoCardItem[] | null;
       })
     | (InfoCardBase & {type: "Links"; items?: InfoCardItem[] | null})
-    | (InfoCardBase & {type: "Text"; content?: LocalString | null})
+    | (InfoCardBase & {
+          type: "Text";
+          content?: LocalString | null;
+          elements?: InfoCardTextElement[] | null;
+      })
     | (InfoCardBase & {type: "Progress"})
     | MessagesInfoCard;
 

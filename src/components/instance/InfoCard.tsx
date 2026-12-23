@@ -1,13 +1,18 @@
 import {useState} from "react";
 
-import {Card, Heading, Icon, Link, Skeleton, Text} from "@uva-fnwi/datanose-ui";
+import {Card, Heading, Icon, Link, linkClassGenerator, Skeleton, Text} from "@uva-fnwi/datanose-ui";
 
+import {TextElement} from "./elements/TextElement";
 import {UserAvatar} from "~/components/instance/UserAvatar.tsx";
 import {MarkdownRenderer} from "~/components/MarkdownRenderer.tsx";
 import {RelatedUsersCard} from "~/components/StaffCard/RelatedUsersCard.tsx";
 import {useTranslate} from "~/hooks/useTranslate";
 import type {LocalString} from "~/hooks/useTranslate.ts";
-import type {InfoCard as InfoCardData, InfoCardField} from "~/store/api/types/instances.ts";
+import type {
+    InfoCard as InfoCardData,
+    InfoCardField,
+    InfoCardTextElement,
+} from "~/store/api/types/instances.ts";
 
 interface InfoCardsProps {
     cards: InfoCardData[];
@@ -50,7 +55,30 @@ function InfoCard({card, instanceId}: {card: InfoCardData; instanceId: string}) 
                 {l(card.title)}
             </Heading>
             <MarkdownRenderer>{l(card.content)}</MarkdownRenderer>
+            {card.elements?.map((element, index) => (
+                <CardText key={`${instanceId}-${index}`} {...element} />
+            ))}
         </Card>
+    );
+}
+
+function CardText({text, collapsible}: InfoCardTextElement) {
+    const {l} = useTranslate("workflow");
+    const [expanded, setExpanded] = useState(false);
+    if (!collapsible) return <TextElement text={text} />;
+
+    return (
+        <>
+            <button
+                type="button"
+                className={`self-start text-left ${linkClassGenerator({intent: "destructive", underline: true})}`}
+                aria-expanded={expanded}
+                onClick={() => setExpanded((open) => !open)}
+            >
+                {l(expanded ? collapsible.collapse : collapsible.expand)}
+            </button>
+            {expanded && <TextElement text={text} />}
+        </>
     );
 }
 
