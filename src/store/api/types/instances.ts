@@ -5,6 +5,7 @@ import type {PreviewableForm} from "~/store/api/types/formPreviews";
 import type {ProgressInformation, StatusColor, WorkflowStatus} from "~/store/api/types/progress.ts";
 import type {
     AnswerChangeGroup,
+    CollapsibleLabels,
     FormLayout,
     PageElement,
     Question,
@@ -222,7 +223,7 @@ export type MessagesInfoCard = {
 
 export type InfoCardTextElement = {
     text: LocalString;
-    collapsible?: {expand: LocalString; collapse: LocalString} | null;
+    collapsible?: CollapsibleLabels | null;
 };
 
 export type InfoCard =

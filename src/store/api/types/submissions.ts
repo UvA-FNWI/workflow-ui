@@ -186,11 +186,14 @@ export type Question =
 
 export type PageElementKind = "Question" | "Text" | "Callout";
 
+export type CollapsibleLabels = {expand: LocalString; collapse: LocalString};
+
 export type PageElement = {
     kind: PageElementKind;
     question?: Question;
     callout?: Callout;
     text?: LocalString;
+    collapsible?: CollapsibleLabels | null;
 };
 
 export type Callout = {
