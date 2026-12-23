@@ -4,19 +4,11 @@ import {cn, Icon, Text, Tooltip} from "@uva-fnwi/datanose-ui";
 
 import {useTranslate} from "~/hooks/useTranslate";
 import type {WorkflowStep} from "~/store/api/types/instances";
-import type {StatusColor} from "~/store/api/types/progress";
+import {STATUS_COLORS} from "~/utils/progress";
 
 const MIN_POSITION = 10;
 const MAX_POSITION = 90;
 const POSITION_RANGE = MAX_POSITION - MIN_POSITION;
-
-const completedIconColors: Record<Exclude<StatusColor, "None">, string> = {
-    Red: "border-red-brand bg-red-brand",
-    Green: "border-green-600 bg-green-600",
-    Grey: "border-grey-600 bg-grey-600",
-    Blue: "border-navy-600 bg-navy-600",
-    Orange: "border-orange-600 bg-orange-600",
-};
 
 interface WorkflowProgressBarProps {
     steps: WorkflowStep[];
@@ -241,7 +233,7 @@ export const WorkflowProgressBar = ({steps, currentStep}: WorkflowProgressBarPro
                                         className={cn(
                                             "flex items-center justify-center rounded-full border p-1",
                                             isCompleted
-                                                ? ["text-white", completedIconColors[iconColor]]
+                                                ? ["text-white", STATUS_COLORS[iconColor].icon]
                                                 : "border-red-brand bg-white text-red-brand",
                                         )}
                                     >

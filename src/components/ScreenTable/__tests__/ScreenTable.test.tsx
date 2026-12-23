@@ -24,7 +24,6 @@ it.each([
     ["Orange", "bg-orange-600"],
     ["Green", "bg-green-600"],
     ["Red", "bg-red-600"],
-    ["green", "bg-green-600"],
 ] as const)("shows a %s progress dot", (color, colorClass) => {
     const progress = {text: {en: color, nl: color}, color};
     const {container} = render(<TableProgressCell progress={progress} />);

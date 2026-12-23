@@ -50,8 +50,9 @@ it.each([
     ["Blue", "navy-600"],
     ["Orange", "orange-600"],
     ["None", "red-brand"],
+    [null, "red-brand"],
 ] as const)("uses %s for completed markers only", (color, token) => {
-    const icon = {type: "checkmark-solid", color};
+    const icon = color ? {type: "checkmark-solid", color} : null;
     const steps = [
         {...step("Done"), icon, dateCompleted: "2026-09-15T12:00:00Z"},
         {...step("Current"), icon},

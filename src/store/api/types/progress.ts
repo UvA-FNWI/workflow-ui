@@ -5,6 +5,6 @@ export type WorkflowStatus = "Neutral" | "Info" | "Attention" | "Success" | "Err
 
 export type ProgressInformation = {
     text: LocalString;
-    color: StatusColor | Lowercase<StatusColor> | null;
+    color: StatusColor | null;
     event?: string | null;
 };

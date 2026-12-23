@@ -7,7 +7,6 @@ import {
     Heading,
     Icon,
     Pill,
-    type PillVariantProps,
     Separator,
     Text,
     Tooltip,
@@ -33,14 +32,7 @@ import type {
 } from "~/store/api/types/instances.ts";
 import type {Submission} from "~/store/api/types/submissions.ts";
 import {formatDateShort, formatDateShortWithRelevantTime} from "~/utils/formatDate.ts";
-
-const HEADER_STATUS_VARIANT: Record<StepHeaderStatus["type"], PillVariantProps["variant"]> = {
-    Neutral: "grey",
-    Info: "blue",
-    Attention: "orange",
-    Success: "green",
-    Error: "red",
-};
+import {STATUS_PILL_VARIANTS} from "~/utils/progress";
 
 type Props = {
     step: WorkflowStep;
@@ -333,7 +325,7 @@ function StepCardHeader({
                         </Pill>
                     )}
                     {headerStatus && (
-                        <Pill variant={HEADER_STATUS_VARIANT[headerStatus.type]}>
+                        <Pill variant={STATUS_PILL_VARIANTS[headerStatus.type]}>
                             {l(headerStatus.label) ||
                                 (deadlinePassed ? t("status.deadline_passed") : null)}
                         </Pill>
