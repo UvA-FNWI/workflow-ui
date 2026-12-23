@@ -359,6 +359,69 @@ it.each([false, true])(
     },
 );
 
+it("reopens a saved form with the updated date bound without fetching the submission again", async () => {
+    const store = configureStore({
+        reducer: {[baseApi.reducerPath]: baseApi.reducer},
+        middleware: (getDefaultMiddleware) =>
+            getDefaultMiddleware().concat(baseApi.middleware as Middleware),
+    });
+    const params = {instanceId: "instance", submissionId: "submission"};
+    const submission = (start: string): Submission => ({
+        id: params.submissionId,
+        permissions: [],
+        form: {name: "Start", title: {en: "Start", nl: ""}, layout: "Normal", pages: []},
+        answers: [
+            {id: "start", questionName: "StartDate", value: start, isVisible: true, files: []},
+            {
+                id: "end",
+                questionName: "EndDate",
+                value: null,
+                isVisible: true,
+                files: [],
+                minDate: start,
+            },
+        ],
+    });
+    const initial = submission("2027-03-01");
+    const saved = submission("2027-03-19");
+    const url = "/Submissions/instance/submission";
+    request.mockImplementation(async (input) => {
+        if (input === url) return {data: initial};
+        return {data: {submission: saved, answers: saved.answers}};
+    });
+
+    const open = () =>
+        render(
+            createElement(Provider, {
+                store,
+                children: createElement(ToastProvider, {
+                    children: createElement(FormPage, {...params, onClose: () => {}}),
+                }),
+            }),
+        );
+    const first = open();
+    await act(async () => {
+        await store.dispatch(submissionsApi.util.getRunningQueryThunk("getSubmission", params));
+    });
+    await act(async () => {
+        await store.dispatch(
+            answersApi.endpoints.saveAnswer.initiate({
+                ...params,
+                answer: {questionName: "StartDate", value: "2027-03-19"},
+            }),
+        );
+    });
+    first.unmount();
+    const reopened = open();
+    expect(request.mock.calls.filter(([input]) => input === url)).toHaveLength(1);
+    expect(
+        submissionsApi.endpoints.getSubmission.select(params)(store.getState()).data?.answers[1]
+            .minDate,
+    ).toBe("2027-03-19");
+    reopened.unmount();
+    store.dispatch(baseApi.util.resetApiState());
+});
+
 it.each([false, true])(
     "waits for draft saves before refreshing cards on close, including debounced input: %s",
     async (debounced) => {
@@ -406,7 +469,6 @@ it.each([false, true])(
         };
         const pendingSave = Promise.withResolvers<void>();
         request.mockImplementation(async (input) => {
-            if (input === "/Submissions/instance/submission") return {data: serverSubmission};
             if (typeof input !== "string") {
                 await pendingSave.promise;
                 serverSubmission = {

@@ -1,6 +1,6 @@
 import {Provider} from "react-redux";
 
-import {cleanup, fireEvent, render, screen} from "@testing-library/react";
+import {act, cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {ToastProvider} from "@uva-fnwi/datanose-ui";
 import {afterEach, expect, it, vi} from "vitest";
 
@@ -11,7 +11,6 @@ import type {Action} from "~/store/api/types/instances.ts";
 import type {Submission} from "~/store/api/types/submissions.ts";
 import {store} from "~/store/store.ts";
 
-vi.mock("~/helpers/Environment", () => ({VITE_WEBAPI_URL: "http://api.test"}));
 vi.mock("~/hooks/useTranslate.ts", () => ({
     useTranslate: () => ({
         l: (value?: {en: string}) => value?.en ?? "",
@@ -22,7 +21,6 @@ vi.mock("~/hooks/useTranslate.ts", () => ({
 }));
 afterEach(() => {
     cleanup();
-    vi.unstubAllGlobals();
     store.dispatch(submissionsApi.util.resetApiState());
 });
 
@@ -123,7 +121,15 @@ it.each(["Normal", "Compact", "Modal"] as const)(
                 ],
             },
         };
-        vi.stubGlobal("fetch", async () => Response.json(submission));
+        await act(async () => {
+            await store.dispatch(
+                submissionsApi.util.upsertQueryData(
+                    "getSubmission",
+                    {instanceId: "instance", submissionId: "Draft"},
+                    submission,
+                ),
+            );
+        });
         const step = {
             id: "Writing",
             title: {en: "Writing", nl: ""},

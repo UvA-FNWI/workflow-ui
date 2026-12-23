@@ -5,7 +5,7 @@ import {useForm} from "react-hook-form";
 import {isEqual} from "lodash-es";
 
 import type {Answer, Page} from "~/store/api/types/submissions";
-import {dateOnlyValue} from "~/utils/formatDate";
+import {parseCalendarDate} from "~/utils/formatDate";
 
 // Sync server answers into the page form while preserving pending local edits.
 export const usePageForm = (answers: Answer[], pages?: Page[]) => {
@@ -45,7 +45,10 @@ export const usePageForm = (answers: Answer[], pages?: Page[]) => {
 
         for (const {questionName, value, isVisible} of answers) {
             const localValue = form.getValues(questionName);
-            const serverValue = dateFields.has(questionName) ? dateOnlyValue(value) : value;
+            const serverValue =
+                dateFields.has(questionName) && typeof value === "string"
+                    ? (parseCalendarDate(value)?.toString() ?? null)
+                    : value;
             const matchesServer =
                 localValue instanceof Date && typeof serverValue === "string"
                     ? isEqual(localValue, new Date(serverValue))

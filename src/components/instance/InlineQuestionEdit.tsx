@@ -16,13 +16,11 @@ type Props = {
     choices?: Choice[];
     choicesLoading?: boolean;
     choicesError?: boolean;
-    value: unknown;
-    answer?: Answer;
     onSave: (value: unknown) => Promise<{error?: unknown}>;
     /** External user creation saves before the Save button so the picker can receive the created user. */
     onSaveExternalUser?: (answer: AnswerInput) => Promise<SaveAnswerResult>;
     onClose: () => void;
-};
+} & ({answer: Answer | undefined; value?: never} | {value: unknown; answer?: never});
 
 export const InlineQuestionEdit = ({
     instanceId,
@@ -32,8 +30,8 @@ export const InlineQuestionEdit = ({
     choices,
     choicesLoading,
     choicesError,
-    value,
     answer,
+    value = answer?.value,
     onSave,
     onSaveExternalUser,
     onClose,

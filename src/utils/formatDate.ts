@@ -1,6 +1,15 @@
-/** Keep the calendar day in an ISO timestamp regardless of its time zone offset. */
-export function dateOnlyValue(value: unknown) {
-    return typeof value === "string" ? value.slice(0, 10) : value;
+import {parseDate} from "@internationalized/date";
+import {isValid, parseISO} from "date-fns";
+
+/** Keep the calendar day in the original offset, even when local time falls on a different day. */
+export function parseCalendarDate(value: string) {
+    if (value.includes("T") && !isValid(parseISO(value))) return null;
+    try {
+        const [day] = value.split("T", 1);
+        return parseDate(day);
+    } catch {
+        return null;
+    }
 }
 
 /**

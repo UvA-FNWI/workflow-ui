@@ -28,7 +28,7 @@ import type {AnswerInput, FileParams} from "~/store/api/types/params";
 import type {SaveAnswerResult} from "~/store/api/types/returnTypes";
 import type {Answer, Choice, Question} from "~/store/api/types/submissions";
 import type {CreateExternalUserInput, UserSearchResult} from "~/store/api/types/users";
-import {dateOnlyValue} from "~/utils/formatDate";
+import {parseCalendarDate} from "~/utils/formatDate";
 import {sortChoices} from "~/utils/sortChoices";
 
 const toDate = (value: unknown) => {
@@ -223,7 +223,7 @@ export const InputControl = ({
         return (
             <DatePicker
                 aria-label={ariaLabel}
-                value={toDate(dateOnlyValue(value))}
+                value={typeof value === "string" ? parseCalendarDate(value) : toDate(value)}
                 minValue={answer?.minDate ? parseDate(answer.minDate) : undefined}
                 maxValue={answer?.maxDate ? parseDate(answer.maxDate) : undefined}
                 onChange={(date) => immediateChange(date ? format(date, "yyyy-MM-dd") : null)}
