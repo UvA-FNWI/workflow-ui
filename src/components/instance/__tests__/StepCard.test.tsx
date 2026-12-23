@@ -348,11 +348,23 @@ it("renders configured children as independently expandable rows with their own 
     expect(screen.getByTestId("actions-Report2")).toHaveTextContent("second,shared");
 });
 
+it.each([
+    ["Neutral", "ui:bg-grey-300"],
+    ["Info", "ui:bg-navy-200"],
+    ["Attention", "ui:bg-orange-200"],
+    ["Success", "ui:bg-forest-200"],
+    ["Error", "ui:bg-red-200"],
+] as const)("renders a %s header pill", (type, colorClass) => {
+    const step = makeStep({headerStatus: {type, label: {en: type, nl: type}}});
+    render(<StepCard step={step} instance={makeInstance(step)} />);
+    expect(screen.getByText(type)).toHaveClass(colorClass);
+});
+
 it("keeps the parent attempt history above child rows", () => {
     const child = makeStep({
         id: "Report1",
         title: {en: "Report 1", nl: "Rapport 1"},
-        headerStatus: {type: "Info", label: {en: "Awaiting review", nl: "In beoordeling"}},
+        headerStatus: {type: "Neutral", label: {en: "Awaiting review", nl: "In beoordeling"}},
         dateCompleted: null,
     });
     const childSubmission = {

@@ -43,6 +43,25 @@ beforeEach(() => {
     );
 });
 
+it.each([
+    ["Red", "red-brand"],
+    ["Green", "green-600"],
+    ["Grey", "grey-600"],
+    ["Blue", "navy-600"],
+    ["Orange", "orange-600"],
+    ["None", "red-brand"],
+] as const)("uses %s for completed markers only", (color, token) => {
+    const icon = {type: "checkmark-solid", color};
+    const steps = [
+        {...step("Done"), icon, dateCompleted: "2026-09-15T12:00:00Z"},
+        {...step("Current"), icon},
+    ];
+    const {container} = render(<WorkflowProgressBar steps={steps} currentStep="Current" />);
+    const [done, current] = container.querySelectorAll("span.rounded-full");
+    expect(done).toHaveClass(`bg-${token}`, `border-${token}`, "text-white");
+    expect(current).toHaveClass("bg-white", "border-red-brand", "text-red-brand");
+});
+
 describe.each([
     ["Sequential", "CollapsibleRows", "Stage zoeken", 1],
     ["Sequential", "Combined", "Update oktober", 2],

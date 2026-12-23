@@ -16,7 +16,7 @@ const meta: Meta<typeof Pill> = {
     },
     variant: {
       control: { type: 'select' },
-      options: ['grey', 'red', 'green', 'orange', 'darkRed'],
+      options: ['grey', 'blue', 'red', 'green', 'orange', 'darkRed'],
       description: 'The visual style variant of the pill',
     },
   },
@@ -38,6 +38,7 @@ export const Variants: Story = {
       <Pill variant="red">Rejected</Pill>
       <Pill variant="green">Accepted</Pill>
       <Pill variant="orange">In progress</Pill>
+      <Pill variant="blue">Submitted</Pill>
       <Pill variant="grey">Waiting</Pill>
     </div>
   ),

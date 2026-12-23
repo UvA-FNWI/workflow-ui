@@ -10,6 +10,7 @@ const pillVariants = cva(
     variants: {
       variant: {
         grey: 'ui:bg-grey-300 ui:text-grey-700 ui:dark:bg-grey-700 ui:dark:text-grey-300',
+        blue: 'ui:bg-navy-200 ui:text-navy-700 ui:dark:bg-navy-700 ui:dark:text-navy-200',
         red: 'ui:bg-red-200 ui:text-red-700 ui:dark:bg-red-700 ui:dark:text-red-200',
         green:
           'ui:bg-forest-200 ui:text-forest-800 ui:dark:bg-forest-800 ui:dark:text-forest-200',

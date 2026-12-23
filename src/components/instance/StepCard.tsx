@@ -35,7 +35,8 @@ import type {Submission} from "~/store/api/types/submissions.ts";
 import {formatDateShort, formatDateShortWithRelevantTime} from "~/utils/formatDate.ts";
 
 const HEADER_STATUS_VARIANT: Record<StepHeaderStatus["type"], PillVariantProps["variant"]> = {
-    Info: "grey",
+    Neutral: "grey",
+    Info: "blue",
     Attention: "orange",
     Success: "green",
     Error: "red",
