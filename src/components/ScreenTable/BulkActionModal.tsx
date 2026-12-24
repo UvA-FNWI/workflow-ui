@@ -3,6 +3,7 @@ import type {ReactNode} from "react";
 import {Button, Callout, Modal, Text} from "@uva-fnwi/datanose-ui";
 
 import {ScreenTable} from "./ScreenTable";
+import {PageElement} from "~/components/instance/PageElement.tsx";
 import {useTranslate} from "~/hooks/useTranslate";
 import {useExecuteBulkActionMutation, usePreviewBulkActionQuery} from "~/store/api/screensApi";
 import type {BulkAction, ScreenColumn, ScreenRow} from "~/store/api/types/screens";
@@ -122,6 +123,13 @@ export function BulkActionModal({
         }
         body = (
             <>
+                {action.description && action.description.length > 0 && (
+                    <div className="flex flex-col gap-4 py-4">
+                        {action.description.map((element, index) => (
+                            <PageElement key={index} element={element} />
+                        ))}
+                    </div>
+                )}
                 <p>{confirmation}</p>
                 {hiddenSelectedCount > 0 && (
                     <Callout type="warning">

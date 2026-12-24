@@ -1,6 +1,6 @@
 import type {IconType} from "@uva-fnwi/datanose-ui";
 
-import type {DataType} from "./submissions";
+import type {DataType, PageElement} from "./submissions";
 import type {LocalString} from "~/hooks/useTranslate";
 import type {ProgressInformation} from "~/store/api/types/progress";
 import type {WorkflowDefinition} from "~/store/api/types/workflowDefinitions.ts";
@@ -23,10 +23,15 @@ export type ScreenData = {
     bulkActions?: BulkAction[];
 };
 
+export type StepElement = Pick<PageElement, "text" | "callout"> & {
+    kind: "Text" | "Callout";
+};
+
 export type BulkAction = {
     action: string;
     label: LocalString;
     icon: {type: IconType};
+    description?: StepElement[] | null;
 };
 
 export type BulkActionParams = {
