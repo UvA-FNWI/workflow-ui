@@ -209,7 +209,7 @@ it.each(["Normal", "Compact", "Modal"] as const)(
     },
 );
 
-const elementStep: WorkflowStep = {
+const stepWithDescription: WorkflowStep = {
     id: "Review",
     title: {en: "Review", nl: ""},
     isActive: true,
@@ -229,7 +229,7 @@ const elementStep: WorkflowStep = {
     childrenLayout: "Combined",
 };
 
-function renderElements(step: WorkflowStep, actions: Action[] = []) {
+function renderStepWithDescription(step: WorkflowStep, actions: Action[] = []) {
     const instance = {
         id: "instance",
         currentStep: step.id,
@@ -251,15 +251,15 @@ it("shows the score before the regular action buttons", () => {
         name: id,
         type: "Execute",
         title: {en: id, nl: ""},
-        steps: [elementStep.id],
+        steps: [stepWithDescription.id],
         intent: "Primary",
         formLayout: "Modal",
     }));
-    renderElements(
+    renderStepWithDescription(
         {
-            ...elementStep,
+            ...stepWithDescription,
             expectsSubmission: true,
-            elements: [{kind: "Text", text: {en: "Score: **23%**", nl: ""}}],
+            description: [{kind: "Text", text: {en: "Score: **23%**", nl: ""}}],
         },
         actions,
     );
@@ -277,10 +277,10 @@ it("shows the score before the regular action buttons", () => {
 });
 
 it("shows conditional text above the original submission summary without repeating the answer", () => {
-    renderElements({
-        ...elementStep,
+    renderStepWithDescription({
+        ...stepWithDescription,
         submissions: [feedbackSubmission],
-        elements: [{kind: "Text", text: {en: "Entry requirements: **Not met**", nl: ""}}],
+        description: [{kind: "Text", text: {en: "Entry requirements: **Not met**", nl: ""}}],
     });
     const decision = screen.getByText("Not met");
     const explanation = screen.getByText("Changes required");
@@ -289,16 +289,16 @@ it("shows conditional text above the original submission summary without repeati
 });
 
 it("renders an introduction above child rows and keeps their callouts inside their own disclosure", () => {
-    renderElements({
-        ...elementStep,
+    renderStepWithDescription({
+        ...stepWithDescription,
         childrenLayout: "CollapsibleRows",
-        elements: [{kind: "Text", text: {en: "Introduction", nl: ""}}],
+        description: [{kind: "Text", text: {en: "Introduction", nl: ""}}],
         children: [
             {
-                ...elementStep,
+                ...stepWithDescription,
                 id: "Child",
                 title: {en: "Child", nl: ""},
-                elements: [
+                description: [
                     {kind: "Callout", callout: {variant: "Info", text: {en: "Child note", nl: ""}}},
                 ],
             },

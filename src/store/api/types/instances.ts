@@ -95,7 +95,7 @@ export type StepDeadline = {
     message: LocalString | null;
 };
 
-export type StepElement = Pick<PageElement, "text" | "callout"> & {
+export type StepDescription = Pick<PageElement, "text" | "callout"> & {
     kind: "Text" | "Callout";
 };
 
@@ -108,7 +108,7 @@ export type WorkflowStep = {
     event: string;
     dateCompleted: string | null;
     deadline: StepDeadline | null;
-    elements?: StepElement[] | null;
+    description?: StepDescription[] | null;
     children: WorkflowStep[] | null;
     versions: {current: WorkflowStepVersion | null; history: WorkflowStepVersion[]} | null;
     submissions: Submission[];

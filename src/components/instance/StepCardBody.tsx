@@ -18,7 +18,7 @@ import {VersionHistory} from "~/components/instance/VersionHistory.tsx";
 import {useTranslate} from "~/hooks/useTranslate.ts";
 import type {
     Action,
-    StepElement,
+    StepDescription,
     WorkflowInstance,
     WorkflowStep,
 } from "~/store/api/types/instances.ts";
@@ -30,7 +30,7 @@ import {hasSubmissionContent} from "~/utils/submissionUtils.ts";
 
 type Props = {
     step: WorkflowStep;
-    elements: StepElement[];
+    description: StepDescription[];
     showChildHistory?: boolean;
     instance: WorkflowInstance;
     actions: Action[];
@@ -43,7 +43,7 @@ type Props = {
 
 export const StepCardBody = ({
     step,
-    elements,
+    description,
     showChildHistory = true,
     instance,
     actions,
@@ -125,9 +125,9 @@ export const StepCardBody = ({
     return (
         <>
             <div className="flex flex-col gap-4">
-                {!inlineForm && elements.length > 0 && (
+                {!inlineForm && description.length > 0 && (
                     <div className="flex flex-col gap-4 py-4">
-                        {elements.map((element, index) => (
+                        {description.map((element, index) => (
                             <PageElement key={index} element={element} />
                         ))}
                     </div>
