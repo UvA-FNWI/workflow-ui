@@ -1,7 +1,7 @@
 import type {LocalString} from "~/hooks/useTranslate";
 
 export type StatusColor = "Red" | "Green" | "Grey" | "Blue" | "Orange" | "None";
-export type WorkflowStatus = "Neutral" | "Info" | "Attention" | "Success" | "Error";
+export type WorkflowStatus = "Note" | "Info" | "Attention" | "Success" | "Error";
 
 export type ProgressInformation = {
     text: LocalString;

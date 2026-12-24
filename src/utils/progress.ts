@@ -11,7 +11,7 @@ export const STATUS_COLORS = {
 } satisfies Record<Exclude<StatusColor, "None">, {dot: string; icon: string}>;
 
 export const STATUS_PILL_VARIANTS = {
-    Neutral: "grey",
+    Note: "grey",
     Info: "blue",
     Attention: "orange",
     Success: "green",

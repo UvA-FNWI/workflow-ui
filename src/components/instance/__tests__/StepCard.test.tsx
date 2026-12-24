@@ -349,7 +349,7 @@ it("renders configured children as independently expandable rows with their own 
 });
 
 it.each([
-    ["Neutral", "ui:bg-grey-300"],
+    ["Note", "ui:bg-grey-300"],
     ["Info", "ui:bg-navy-200"],
     ["Attention", "ui:bg-orange-200"],
     ["Success", "ui:bg-forest-200"],
@@ -364,7 +364,7 @@ it("keeps the parent attempt history above child rows", () => {
     const child = makeStep({
         id: "Report1",
         title: {en: "Report 1", nl: "Rapport 1"},
-        headerStatus: {type: "Neutral", label: {en: "Awaiting review", nl: "In beoordeling"}},
+        headerStatus: {type: "Note", label: {en: "Awaiting review", nl: "In beoordeling"}},
         dateCompleted: null,
     });
     const childSubmission = {
