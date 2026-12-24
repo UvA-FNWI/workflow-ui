@@ -94,6 +94,8 @@ function Instance() {
                     {(instance?.canUseAdminTools || instance?.canImpersonate) && (
                         <AdminCard
                             key={previewViewer}
+                            workflowName={instance.workflowDefinition.name}
+                            steps={instance.steps}
                             previewableForms={unplacedPreviewsInAdminCard ? unplacedPreviews : []}
                             previewLanguage={previewLanguage}
                             canUseAdminTools={instance.canUseAdminTools}

@@ -2,8 +2,10 @@
   "action_failed": "The action failed. Please try again.",
   "add": "Add",
   "admin": {
-    "current_step_title": "Current step",
     "fill_dummy_data_button": "Fill with dummy data",
+    "group_by_role": "Group by role",
+    "group_by_step": "Group by step",
+    "impersonate_as_role": "Impersonate {{role}}",
     "impersonate_role_button": "Impersonate",
     "impersonate_role_placeholder": "Select a role",
     "impersonate_role_title": "Impersonate role",
