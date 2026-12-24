@@ -119,6 +119,7 @@ export type WorkflowStep = {
     hasSubmission: boolean;
     hierarchyMode: StepHierarchyMode;
     childrenLayout: StepChildrenLayout;
+    singleProgressMarker?: boolean;
     undoCandidate?: UndoCandidate | null;
     importStatus?: "Available" | "Unavailable" | "Restricted" | null;
     importedFrom?: {

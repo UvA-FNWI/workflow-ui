@@ -64,30 +64,36 @@ it.each([
 });
 
 describe.each([
-    ["Sequential", "CollapsibleRows", "Stage zoeken", 1],
-    ["Sequential", "Combined", "Update oktober", 2],
-    ["Parallel", "CollapsibleRows", "Stage zoeken", 1],
-    ["Parallel", "Combined", "Stage zoeken", 1],
-] as const)("%s with %s", (hierarchyMode, childrenLayout, label, count) => {
-    it.each(["Update oktober", "Stage zoeken"])(
-        "shows the correct markers when %s is current",
-        (currentStep) => {
-            const group = {
-                ...step("Stage zoeken"),
-                hierarchyMode,
-                childrenLayout,
-                children: [
-                    {...step("Start (september)"), dateCompleted: "2026-09-15T12:00:00Z"},
-                    step("Update oktober"),
-                ],
-            };
+    ["Sequential", "CollapsibleRows", true, "Stage zoeken", 1],
+    ["Sequential", "Combined", true, "Stage zoeken", 1],
+    ["Sequential", "CollapsibleRows", undefined, "Update oktober", 2],
+    ["Sequential", "Combined", false, "Update oktober", 2],
+    ["Parallel", "CollapsibleRows", false, "Stage zoeken", 1],
+    ["Parallel", "Combined", undefined, "Stage zoeken", 1],
+] as const)(
+    "%s with %s and singleProgressMarker=%s",
+    (hierarchyMode, childrenLayout, singleProgressMarker, label, count) => {
+        it.each(["Update oktober", "Stage zoeken"])(
+            "shows the correct markers when %s is current",
+            (currentStep) => {
+                const group = {
+                    ...step("Stage zoeken"),
+                    hierarchyMode,
+                    childrenLayout,
+                    singleProgressMarker,
+                    children: [
+                        {...step("Start (september)"), dateCompleted: "2026-09-15T12:00:00Z"},
+                        step("Update oktober"),
+                    ],
+                };
 
-            const {container} = render(
-                <WorkflowProgressBar steps={[group]} currentStep={currentStep} />,
-            );
+                const {container} = render(
+                    <WorkflowProgressBar steps={[group]} currentStep={currentStep} />,
+                );
 
-            expect(container.querySelectorAll("svg")).toHaveLength(count);
-            expect(screen.getByText(label)).toBeInTheDocument();
-        },
-    );
-});
+                expect(container.querySelectorAll("svg")).toHaveLength(count);
+                expect(screen.getByText(label)).toBeInTheDocument();
+            },
+        );
+    },
+);
