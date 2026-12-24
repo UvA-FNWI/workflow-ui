@@ -13,8 +13,8 @@ export const assessmentsApi = baseApi.injectEndpoints({
                 submissionId
                     ? `/Assessments/${instanceId}/${submissionId}?combine=${combine}`
                     : `/Assessments/${instanceId}?combine=${combine}`,
-            providesTags: (_result, _error, {instanceId, submissionId}) => [
-                {type: "Assessments", instanceId, submissionId},
+            providesTags: (_result, _error, {instanceId, combine}) => [
+                {type: "Assessments", id: combine ? instanceId : undefined},
             ],
         }),
         getPageResults: builder.query<SourceResult, AssessmentsParams & {pageName: string}>({

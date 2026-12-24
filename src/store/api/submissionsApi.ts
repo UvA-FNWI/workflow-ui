@@ -18,9 +18,9 @@ export const submissionsApi = baseApi.injectEndpoints({
                 url: `Submissions/${params.instanceId}/${params.submissionId}`,
                 method: "post",
             }),
-            invalidatesTags: (_result, _error, {instanceId, submissionId}) => [
-                {type: "Assessments", instanceId},
-                {type: "Assessments", instanceId, submissionId},
+            invalidatesTags: (_result, _error, {instanceId}) => [
+                // Only refresh the overview. Submitting can revoke access to the draft.
+                {type: "Assessments", id: instanceId},
                 {type: "InstanceActions", id: instanceId},
                 "Instance",
                 "Screen",
