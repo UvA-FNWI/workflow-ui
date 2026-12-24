@@ -45,7 +45,7 @@ interface WorkflowProgressBarProps {
 }
 
 const showsChildMarkers = (step: WorkflowStep) =>
-    step.hierarchyMode === "Sequential" && step.childrenLayout !== "CollapsibleRows";
+    step.hierarchyMode === "Sequential" && !step.singleProgressMarker;
 
 const flattenSteps = (steps: WorkflowStep[]): WorkflowStep[] =>
     steps.flatMap((step) => (step.children && showsChildMarkers(step) ? step.children : [step]));
