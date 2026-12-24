@@ -93,12 +93,11 @@ export const AssessmentPageSection = ({
                     const pageResult = source.pageResults.find(
                         (result) => result.name === page.name,
                     );
-                    const grade = pageResult?.weightedAverage ?? pageResult?.sum;
-                    const hasGrade = !!(pageResult?.weightedAverage || pageResult?.sum);
+                    const grade = pageResult?.weightedAverage ?? (pageResult?.sum || null);
                     return (
                         <AssessmentResultCell key={source.id} showMessageColumn={showMessages}>
-                            <Text fontWeight={hasGrade ? "semibold" : "bold"} size="lg">
-                                {hasGrade ? grade?.toLocaleString(i18n.language) : "-"}
+                            <Text fontWeight={grade != null ? "semibold" : "bold"} size="lg">
+                                {grade?.toLocaleString(i18n.language) ?? "-"}
                             </Text>
                         </AssessmentResultCell>
                     );

@@ -2,6 +2,7 @@ import type {IconType} from "@uva-fnwi/datanose-ui";
 
 import type {LocalString} from "~/hooks/useTranslate";
 import type {PreviewableForm} from "~/store/api/types/formPreviews";
+import type {ProgressInformation} from "~/store/api/types/progress.ts";
 import type {
     AnswerChangeGroup,
     FormLayout,
@@ -38,7 +39,7 @@ export type WorkflowInstance = {
     canImpersonate: boolean;
     viewerRoles: string[];
     infoCards: InfoCard[];
-    stopMessage: LocalString | null;
+    stoppedProgress: ProgressInformation | null;
 };
 
 /**
@@ -140,7 +141,7 @@ export type Action = {
 };
 
 export type ActionType = "SubmitForm" | "Execute";
-export type ActionIntent = "Primary" | "Secondary" | "Destructive";
+export type ActionIntent = "Primary" | "Secondary" | "Destructive" | "SecondaryDestructive";
 
 export type Role = {
     name: string;
@@ -197,6 +198,7 @@ export type InfoCardField = {
     title: LocalString;
     value: unknown;
     href: string | null;
+    linkError?: string | null;
     icon: IconType | null;
 };
 
@@ -205,6 +207,7 @@ export type InfoCardItem = {
     text: LocalString;
     type: "Link" | "Download";
     url: LocalString;
+    linkError?: LocalString | null;
 };
 
 export type MessagesInfoCard = {

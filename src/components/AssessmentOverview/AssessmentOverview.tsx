@@ -86,9 +86,7 @@ export const AssessmentOverview = ({
             (sourceResult) => sourceResult && sourceResult.pageResults?.length > 0,
         ) as SourceResult[];
 
-    const hasWeightedAverage =
-        assessmentSubmissions.length > 0 &&
-        assessmentSubmissions.some((s) => s.weightedAverage > 0);
+    const hasWeightedAverage = assessmentSubmissions.some((s) => s.weightedAverage != null);
     const showMessageColumn =
         showMessages &&
         assessmentSubmissions.some((source) =>
@@ -171,9 +169,16 @@ export const AssessmentOverview = ({
                 </div>
             </div>
 
-            {/* discrepancy warning kept outside both divs above so text can wrap instead of having a scrollbar */}
-            {assessmentSubmissions.length > 1 &&
-                warnings.map((w) => <Callout type="warning">{l(w.label)}</Callout>)}
+            {/* Keep warnings outside the scrollable grade table so their text can wrap. */}
+            {assessmentSubmissions.length > 1 && warnings.length > 0 && (
+                <div className="flex flex-col gap-2">
+                    {warnings.map((warning, index) => (
+                        <Callout key={index} type="warning">
+                            {l(warning.label)}
+                        </Callout>
+                    ))}
+                </div>
+            )}
         </div>
     );
 };

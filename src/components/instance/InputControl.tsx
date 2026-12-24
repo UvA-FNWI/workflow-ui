@@ -1,5 +1,6 @@
 import {useCallback} from "react";
 
+import {parseDate} from "@internationalized/date";
 import {
     Checkbox,
     ComboBox,
@@ -13,7 +14,7 @@ import {
     TagInput,
     TextArea,
 } from "@uva-fnwi/datanose-ui";
-import {parseISO} from "date-fns";
+import {format, parseISO} from "date-fns";
 
 import {DatePicker, DateTimePicker} from "~/components/Datepicker/Datepicker";
 import {EmailInput} from "~/components/inputs/EmailInput";
@@ -27,6 +28,7 @@ import type {AnswerInput, FileParams} from "~/store/api/types/params";
 import type {SaveAnswerResult} from "~/store/api/types/returnTypes";
 import type {Answer, Choice, Question} from "~/store/api/types/submissions";
 import type {CreateExternalUserInput, UserSearchResult} from "~/store/api/types/users";
+import {parseCalendarDate} from "~/utils/formatDate";
 import {sortChoices} from "~/utils/sortChoices";
 
 const toDate = (value: unknown) => {
@@ -45,6 +47,8 @@ interface InputControlProps {
     propertyPath?: string;
     value?: unknown;
     question: Question;
+    ariaLabel?: string;
+    localPreview?: boolean;
     choices?: Choice[];
     choicesLoading?: boolean;
     choicesError?: boolean;
@@ -53,7 +57,6 @@ interface InputControlProps {
     onSaveExternalUser?: (val: AnswerInput) => Promise<SaveAnswerResult>;
     onFileSave?: (params: FileParams) => void;
     answer?: Answer;
-    visibleChoices?: string[] | null;
     isValid?: boolean;
     errorMessage?: string;
 }
@@ -64,18 +67,20 @@ export const InputControl = ({
     propertyPath,
     value,
     question,
+    ariaLabel: label,
+    localPreview = false,
     choices,
     choicesLoading,
     choicesError,
     onChange,
     onSave,
     onSaveExternalUser,
-    visibleChoices,
+    answer,
     isValid,
     errorMessage,
 }: InputControlProps) => {
     const {t, l, language} = useTranslate("workflow");
-    const ariaLabel = l(question.text)?.trim() || question.name;
+    const ariaLabel = label ?? (l(question.text)?.trim() || question.name);
 
     const save = useCallback(
         (value: unknown) => {
@@ -115,6 +120,10 @@ export const InputControl = ({
         onChange?.(value);
         save(value);
     };
+
+    if (localPreview && (question.type === "User" || question.type === "Reference")) {
+        return <Input aria-label={ariaLabel} placeholder={t("select")} isDisabled />;
+    }
 
     if (question.type === "String") {
         if (question.isArray) {
@@ -222,8 +231,10 @@ export const InputControl = ({
         return (
             <DatePicker
                 aria-label={ariaLabel}
-                value={toDate(value)}
-                onChange={(newValue) => debouncedChange(newValue)}
+                value={typeof value === "string" ? parseCalendarDate(value) : toDate(value)}
+                minValue={answer?.minDate ? parseDate(answer.minDate) : undefined}
+                maxValue={answer?.maxDate ? parseDate(answer.maxDate) : undefined}
+                onChange={(date) => immediateChange(date ? format(date, "yyyy-MM-dd") : null)}
                 isValid={isValid}
                 errorMessage={errorMessage}
             />
@@ -271,6 +282,7 @@ export const InputControl = ({
     }
 
     if (question.type === "Choice") {
+        const visibleChoices = answer?.visibleChoices;
         const filteredChoices = visibleChoices
             ? question.choices.filter((choice) => visibleChoices.includes(choice.name))
             : question.choices;
@@ -379,7 +391,11 @@ export const InputControl = ({
             };
 
             return (
-                <div className="flex flex-col gap-4">
+                <div
+                    className="flex flex-col gap-4"
+                    role={ariaLabel ? "group" : undefined}
+                    aria-label={ariaLabel}
+                >
                     {choices.map((choice) => (
                         <Checkbox
                             key={choice.name}

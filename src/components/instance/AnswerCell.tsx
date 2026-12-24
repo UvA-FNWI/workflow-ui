@@ -83,8 +83,7 @@ export const AnswerCell = ({
                 instanceId={instanceId}
                 submissionId={pair.submission?.id ?? submissionId ?? ""}
                 question={pair.question}
-                value={answer?.value}
-                visibleChoices={answer?.visibleChoices}
+                answer={answer ?? undefined}
                 onSave={(value) =>
                     saveAnswer({
                         instanceId,

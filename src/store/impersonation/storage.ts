@@ -1,18 +1,26 @@
 import type {RoleImpersonationResult} from "../api/types/instances";
 import type {UserImpersonation} from "../api/types/users";
+import {draftPreviewVersion} from "~/utils/draftPreview";
 
 const ROLE_STORAGE_KEY = "workflow-impersonation-token";
 const USER_STORAGE_KEY = "workflow-user-impersonation-token";
 
+// A preview ID is unique and the role only needs to survive reloads of this tab.
+function tokenStorage(key: string) {
+    const preview = key === ROLE_STORAGE_KEY && draftPreviewVersion();
+    return preview ? {storage: sessionStorage, key: preview} : {storage: localStorage, key};
+}
+
 // Loads a persisted token, dropping it once expired.
-function loadExpiring<T extends {expiresAtUtc: string}>(key: string): T | null {
+function loadExpiring<T extends {expiresAtUtc: string}>(tokenKey: string): T | null {
     try {
-        const stored = localStorage.getItem(key);
+        const {storage, key} = tokenStorage(tokenKey);
+        const stored = storage.getItem(key);
         if (!stored) return null;
 
         const parsed = JSON.parse(stored) as T;
         if (new Date(parsed.expiresAtUtc) <= new Date()) {
-            localStorage.removeItem(key);
+            storage.removeItem(key);
             return null;
         }
 
@@ -22,15 +30,16 @@ function loadExpiring<T extends {expiresAtUtc: string}>(key: string): T | null {
     }
 }
 
-function savePersisted<T>(key: string, value: T | null): void {
+function savePersisted<T>(tokenKey: string, value: T | null): void {
     try {
+        const {storage, key} = tokenStorage(tokenKey);
         if (value === null) {
-            localStorage.removeItem(key);
+            storage.removeItem(key);
         } else {
-            localStorage.setItem(key, JSON.stringify(value));
+            storage.setItem(key, JSON.stringify(value));
         }
     } catch (error) {
-        console.error(`Error saving ${key}:`, error);
+        console.error(`Error saving ${tokenKey}:`, error);
     }
 }
 
