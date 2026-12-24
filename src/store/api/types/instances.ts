@@ -2,7 +2,7 @@ import type {IconType} from "@uva-fnwi/datanose-ui";
 
 import type {LocalString} from "~/hooks/useTranslate";
 import type {PreviewableForm} from "~/store/api/types/formPreviews";
-import type {ProgressInformation} from "~/store/api/types/progress.ts";
+import type {ProgressInformation, StatusColor, WorkflowStatus} from "~/store/api/types/progress.ts";
 import type {
     AnswerChangeGroup,
     FormLayout,
@@ -67,13 +67,13 @@ export type RecalculateCurrentStepsResult = {
 };
 
 export type StepHeaderStatus = {
-    type: "Info" | "Attention" | "Success" | "Error";
+    type: WorkflowStatus;
     label: LocalString | null;
 };
 
 export type IconVariant = {
     type: string;
-    color: string;
+    color: StatusColor;
 };
 
 export type StepHierarchyMode = "Sequential" | "Parallel";

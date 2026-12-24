@@ -85,7 +85,7 @@ async function renderHome(
                     workflowDefinitionTitle: {en: "Project"},
                     title: "Ada's project",
                     currentStep: "Start",
-                    progress: {text: {en: "In progress"}, color: "green"},
+                    progress: {text: {en: "In progress"}, color: "Green"},
                     createdOn: "2026-11-12T09:00:00Z",
                     roles: ["student"],
                     student: person.displayName,

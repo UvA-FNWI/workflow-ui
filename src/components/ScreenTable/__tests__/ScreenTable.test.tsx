@@ -4,6 +4,7 @@ import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, expect, it, vi} from "vitest";
 
 import {ScreenTable} from "../ScreenTable";
+import {TableProgressCell} from "~/components/Table";
 import type {LocalString} from "~/hooks/useTranslate";
 import type {ScreenColumn} from "~/store/api/types/screens";
 
@@ -16,6 +17,18 @@ vi.mock("~/hooks/useTranslate", () => ({
 }));
 
 afterEach(cleanup);
+
+it.each([
+    ["Grey", "bg-grey-600"],
+    ["Blue", "bg-navy-600"],
+    ["Orange", "bg-orange-600"],
+    ["Green", "bg-green-600"],
+    ["Red", "bg-red-600"],
+] as const)("shows a %s progress dot", (color, colorClass) => {
+    const progress = {text: {en: color, nl: color}, color};
+    const {container} = render(<TableProgressCell progress={progress} />);
+    expect(container.querySelector(".rounded-full")).toHaveClass(colorClass);
+});
 
 const columnDefaults = {
     filterType: "None",
@@ -63,10 +76,10 @@ it.each([
             <ScreenTable
                 columns={screenColumns}
                 rows={[
-                    {name: "Paused", event: "Pause", color: "None"},
+                    {name: "Paused", event: "Pause", color: "None" as const},
                     {name: "Zulu", color: null},
-                    {name: "Stopped", event: stoppedEventId, color: "None"},
-                    {name: "Alpha", color: "Green"},
+                    {name: "Stopped", event: stoppedEventId, color: "None" as const},
+                    {name: "Alpha", color: "Green" as const},
                 ].map(({name, event, color}) => {
                     const progress = {
                         text: {en: name, nl: name},
