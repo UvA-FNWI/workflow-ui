@@ -44,15 +44,11 @@ interface WorkflowProgressBarProps {
     currentStep: string;
 }
 
-/**
- * Flattens the steps array for display purposes:
- * - Steps with sequential children are replaced by their children.
- * - Steps with parallel children (or no children) remain as-is.
- */
+const showsChildMarkers = (step: WorkflowStep) =>
+    step.hierarchyMode === "Sequential" && step.childrenLayout !== "CollapsibleRows";
+
 const flattenSteps = (steps: WorkflowStep[]): WorkflowStep[] =>
-    steps.flatMap((step) =>
-        step.children && step.hierarchyMode === "Sequential" ? step.children : [step],
-    );
+    steps.flatMap((step) => (step.children && showsChildMarkers(step) ? step.children : [step]));
 
 /** True if `currentStep` is this step or any descendant, at any depth. */
 const containsStep = (step: WorkflowStep, currentStep: string): boolean =>
@@ -217,9 +213,7 @@ const CurrentStepLabel = ({position, label}: {position: number; label: string}) 
 export const WorkflowProgressBar = ({steps, currentStep}: WorkflowProgressBarProps) => {
     const {l, t, i18n} = useTranslate("workflow");
     const displaySteps = flattenSteps(steps);
-    const currentGroup = steps.find(
-        (step) => step.id === currentStep && step.hierarchyMode === "Sequential",
-    );
+    const currentGroup = steps.find((step) => step.id === currentStep && showsChildMarkers(step));
     const currentChild = currentGroup?.children?.find((child) => !child.dateCompleted);
     const currentStepIndex = getCurrentStepIndex(displaySteps, currentChild?.id ?? currentStep);
     const currentMarker = displaySteps[currentStepIndex];
