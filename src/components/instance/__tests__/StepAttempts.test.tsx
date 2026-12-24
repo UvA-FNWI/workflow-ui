@@ -209,6 +209,111 @@ it.each(["Normal", "Compact", "Modal"] as const)(
     },
 );
 
+const elementStep: WorkflowStep = {
+    id: "Review",
+    title: {en: "Review", nl: ""},
+    isActive: true,
+    isAvailable: true,
+    submissions: [],
+    resultsType: "Normal",
+    expectsSubmission: false,
+    hasSubmission: false,
+    icon: null,
+    event: "",
+    dateCompleted: null,
+    deadline: null,
+    children: null,
+    headerStatus: null,
+    versions: null,
+    hierarchyMode: "Sequential",
+    childrenLayout: "Combined",
+};
+
+function renderElements(step: WorkflowStep, actions: Action[] = []) {
+    const instance = {
+        id: "instance",
+        currentStep: step.id,
+        steps: [step],
+        actions,
+    } as WorkflowInstance;
+    render(
+        <Provider store={store}>
+            <ToastProvider>
+                <StepCard step={step} instance={instance} />
+            </ToastProvider>
+        </Provider>,
+    );
+}
+
+it("shows the score before the regular action buttons", () => {
+    const actions = ["Approve", "Reject", "Report"].map((id): Action => ({
+        id,
+        name: id,
+        type: "Execute",
+        title: {en: id, nl: ""},
+        steps: [elementStep.id],
+        intent: "Primary",
+        formLayout: "Modal",
+    }));
+    renderElements(
+        {
+            ...elementStep,
+            expectsSubmission: true,
+            elements: [{kind: "Text", text: {en: "Score: **23%**", nl: ""}}],
+        },
+        actions,
+    );
+    const report = screen.getByRole("button", {name: "Report"});
+    const score = screen.getByText("23%");
+    expect(score.tagName).toBe("STRONG");
+    expect(score.compareDocumentPosition(report)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(score.compareDocumentPosition(screen.getByRole("button", {name: "Approve"}))).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(screen.getByRole("button", {name: "Reject"})).toBeVisible();
+    expect(screen.queryByText("instance.empty_step")).not.toBeInTheDocument();
+    fireEvent.click(report);
+    expect(screen.getByText("are_you_sure")).toBeVisible();
+});
+
+it("shows conditional text above the original submission summary without repeating the answer", () => {
+    renderElements({
+        ...elementStep,
+        submissions: [feedbackSubmission],
+        elements: [{kind: "Text", text: {en: "Entry requirements: **Not met**", nl: ""}}],
+    });
+    const decision = screen.getByText("Not met");
+    const explanation = screen.getByText("Changes required");
+    expect(screen.getByText("FEEDBACK")).toBeVisible();
+    expect(decision.compareDocumentPosition(explanation)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+
+it("renders an introduction above child rows and keeps their callouts inside their own disclosure", () => {
+    renderElements({
+        ...elementStep,
+        childrenLayout: "CollapsibleRows",
+        elements: [{kind: "Text", text: {en: "Introduction", nl: ""}}],
+        children: [
+            {
+                ...elementStep,
+                id: "Child",
+                title: {en: "Child", nl: ""},
+                elements: [
+                    {kind: "Callout", callout: {variant: "Info", text: {en: "Child note", nl: ""}}},
+                ],
+            },
+        ],
+    });
+    const row = screen.getByRole("button", {name: /Child/});
+    expect(screen.getByText("Introduction").compareDocumentPosition(row)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(screen.queryByText("Child note")).not.toBeInTheDocument();
+    fireEvent.click(row);
+    expect(screen.getByText("Child note")).toBeVisible();
+    expect(screen.getByText("Introduction")).toBeVisible();
+});
+
 it("opens execution confirmation only after selection and closes it on cancel", () => {
     const step = {
         id: "Writing",
