@@ -6,7 +6,7 @@ import {InputControl} from "./InputControl.tsx";
 import {useTranslate} from "~/hooks/useTranslate.ts";
 import type {AnswerInput} from "~/store/api/types/params.ts";
 import type {SaveAnswerResult} from "~/store/api/types/returnTypes.ts";
-import type {Choice, Question} from "~/store/api/types/submissions.ts";
+import type {Answer, Choice, Question} from "~/store/api/types/submissions.ts";
 
 type Props = {
     instanceId: string;
@@ -16,13 +16,11 @@ type Props = {
     choices?: Choice[];
     choicesLoading?: boolean;
     choicesError?: boolean;
-    value: unknown;
-    visibleChoices?: string[] | null;
     onSave: (value: unknown) => Promise<{error?: unknown}>;
     /** External user creation saves before the Save button so the picker can receive the created user. */
     onSaveExternalUser?: (answer: AnswerInput) => Promise<SaveAnswerResult>;
     onClose: () => void;
-};
+} & ({answer: Answer | undefined; value?: never} | {value: unknown; answer?: never});
 
 export const InlineQuestionEdit = ({
     instanceId,
@@ -32,8 +30,8 @@ export const InlineQuestionEdit = ({
     choices,
     choicesLoading,
     choicesError,
-    value,
-    visibleChoices,
+    answer,
+    value = answer?.value,
     onSave,
     onSaveExternalUser,
     onClose,
@@ -65,7 +63,7 @@ export const InlineQuestionEdit = ({
                 choicesError={choicesError}
                 onChange={setLocalValue}
                 onSaveExternalUser={onSaveExternalUser}
-                visibleChoices={visibleChoices}
+                answer={answer}
             />
             {status === "error" && (
                 <Text size="sm" intent="error">

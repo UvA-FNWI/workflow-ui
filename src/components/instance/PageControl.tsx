@@ -49,7 +49,7 @@ export const PageControl = ({
         const a = answers.find((x) => x.questionName === q.name);
         return !a || a.isVisible;
     });
-    const submissionInputs = usePageForm(answers);
+    const submissionInputs = usePageForm(answers, submission?.form.pages);
     const form = preview?.inputs ?? submissionInputs;
 
     const [saveAnswer] = answersApi.endpoints.saveAnswer.useMutation();

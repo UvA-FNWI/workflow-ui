@@ -1,3 +1,17 @@
+import {parseDate} from "@internationalized/date";
+import {isValid, parseISO} from "date-fns";
+
+/** Keep the calendar day in the original offset, even when local time falls on a different day. */
+export function parseCalendarDate(value: string) {
+    if (value.includes("T") && !isValid(parseISO(value))) return null;
+    try {
+        const [day] = value.split("T", 1);
+        return parseDate(day);
+    } catch {
+        return null;
+    }
+}
+
 /**
  * Format a date string or Date object for display
  * @param date - The date to format (ISO string or Date object)
