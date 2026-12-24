@@ -6,7 +6,7 @@ import type {YAMLMap} from "yaml";
 import {BilingualPair} from "~/components/FormEditor/BilingualPair";
 import {FormElementCard, FormElementPreview} from "~/components/FormEditor/FormElementCard";
 import {type ApplyFormEdit, readLocalText} from "~/components/FormEditor/model";
-import {PageElement} from "~/components/instance/PageElement";
+import {PageElement} from "~/components/instance/elements/PageElement";
 import {useTranslate} from "~/hooks/useTranslate";
 import type {MessageVariant} from "~/store/api/types/submissions";
 
