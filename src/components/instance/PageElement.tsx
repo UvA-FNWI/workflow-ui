@@ -39,11 +39,11 @@ export const PageElement = ({
     choices,
     preview = false,
 }: PageElementProps) => {
-    const {l, t, i18n} = useTranslate("workflow");
+    const {l, t, language} = useTranslate("workflow");
 
     switch (element.kind) {
         case "Text":
-            if (!element.text) return null;
+            if (!l(element.text)) return null;
             return (
                 <div className="flex flex-col gap-2">
                     <MarkdownRenderer>{l(element.text)}</MarkdownRenderer>
@@ -95,7 +95,7 @@ export const PageElement = ({
                                                     {isWeightedQuestion(question) &&
                                                         question.percentage != null &&
                                                         showPercentages &&
-                                                        ` (${question.percentage.toLocaleString(i18n.language)}%)`}
+                                                        ` (${question.percentage.toLocaleString(language)}%)`}
                                                 </InputLabel>
                                                 {!question.isRequired && (
                                                     <Text

@@ -32,14 +32,14 @@ export type SourceResult = {
     title: LocalString;
     pageResults: PageResult[];
     answers: Answer[];
-    weightedAverage: number;
+    weightedAverage: number | null;
     percentage: number;
 };
 
 export type PageResult = {
     name: string;
     weight: number;
-    weightedAverage: number;
+    weightedAverage: number | null;
     questionResults: QuestionResult[];
     sum: number;
 };

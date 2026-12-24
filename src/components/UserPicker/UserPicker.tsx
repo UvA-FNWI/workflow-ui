@@ -25,6 +25,10 @@ export interface UserPickerProps {
     selectionMode?: "single" | "multiple";
     /** Whether the picker is disabled */
     isDisabled?: boolean;
+    /** Whether the selected value is valid */
+    isValid?: boolean;
+    /** Error text shown when the selected value is invalid */
+    errorMessage?: string;
     /** Modal title */
     modalTitle?: string;
     /** Search placeholder in modal */
@@ -44,6 +48,8 @@ export const UserPicker: React.FC<UserPickerProps> = ({
     onChange,
     selectionMode = "single",
     isDisabled = false,
+    isValid,
+    errorMessage,
     modalTitle,
     searchPlaceholder,
     minSearchLength,
@@ -140,6 +146,8 @@ export const UserPicker: React.FC<UserPickerProps> = ({
                     onControlClick={handleOpenUserPickerModal}
                     onKeyDown={handleSearchInputKeyDown}
                     isDisabled={isDisabled}
+                    isValid={isValid}
+                    errorMessage={errorMessage}
                     readOnly
                     aria-label={label ?? t("user_picker.search_placeholder")}
                     rightIcon={<Icon name="search-line" size="md" color="primary" />}
@@ -153,6 +161,8 @@ export const UserPicker: React.FC<UserPickerProps> = ({
                     onClick={handleOpenUserPickerModal}
                     onKeyDown={handleSearchInputKeyDown}
                     isDisabled={isDisabled}
+                    isValid={isValid}
+                    errorMessage={errorMessage}
                     readOnly={true}
                     role="button"
                     className="cursor-pointer"

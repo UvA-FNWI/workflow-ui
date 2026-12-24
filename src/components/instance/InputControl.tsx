@@ -78,7 +78,7 @@ export const InputControl = ({
     isValid,
     errorMessage,
 }: InputControlProps) => {
-    const {t, l, i18n} = useTranslate("workflow");
+    const {t, l, language} = useTranslate("workflow");
     const ariaLabel = label ?? (l(question.text)?.trim() || question.name);
 
     const save = useCallback(
@@ -218,7 +218,7 @@ export const InputControl = ({
                 onChange={(value) => {
                     debouncedChange(value);
                 }}
-                locale={i18n.language}
+                locale={language}
                 formatOptions={{useGrouping: false}}
                 isValid={isValid}
                 errorMessage={errorMessage}
@@ -254,6 +254,8 @@ export const InputControl = ({
                 key={JSON.stringify([instanceId, submissionId, property])}
                 value={value as UserSearchResult | UserSearchResult[] | null | undefined}
                 onChange={(newValue) => debouncedChange(newValue)}
+                isValid={isValid}
+                errorMessage={errorMessage}
                 allowsExternalUsers={question.allowsExternalUsers}
                 field={
                     instanceId
@@ -280,7 +282,7 @@ export const InputControl = ({
         const filteredChoices = visibleChoices
             ? question.choices.filter((choice) => visibleChoices.includes(choice.name))
             : question.choices;
-        const choices = sortChoices(filteredChoices, question.sorting ?? undefined, i18n.language);
+        const choices = sortChoices(filteredChoices, question.sorting ?? undefined, language);
 
         if (question.control == "Dropdown") {
             if (question.isArray) {

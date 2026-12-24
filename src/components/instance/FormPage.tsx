@@ -30,7 +30,12 @@ export type FormPageSource =
 
 type Props = FormPageSource & {
     onClose: () => void;
-    renderLayout?: (content: ReactNode, actions: ReactNode) => ReactNode;
+    submitText?: string;
+    renderLayout?: (
+        content: ReactNode,
+        navigation: ReactNode,
+        submitButton: ReactNode,
+    ) => ReactNode;
     showMessages?: boolean;
     messageUi?: MessageUiSettings;
 };
@@ -41,6 +46,7 @@ export const FormPage = ({
     onClose,
     previousVersion,
     previewForm,
+    submitText,
     renderLayout,
     showMessages = false,
     messageUi,
@@ -52,7 +58,7 @@ export const FormPage = ({
     const previewInputs = useForm();
     const form = previewForm ?? submission?.form;
 
-    if (!form) return renderLayout ? renderLayout(null, null) : <div>Loading...</div>;
+    if (!form) return renderLayout ? renderLayout(null, null, null) : <div>Loading...</div>;
 
     const pages = form.pages.filter((page) => page.isInCurrentForm);
     const showTabView = pages.length > 1; // only show tabs and summary when there is more than one page
@@ -97,16 +103,18 @@ export const FormPage = ({
             />
         );
 
-    const actions = (
+    const showNext =
+        showTabView &&
+        activeTabIndex !== pages.length &&
+        (!previewForm || nextTabIndex !== undefined);
+    const navigation = (
         <>
             {showTabView && previousTabIndex !== undefined && (
                 <Button intent="secondary" onClick={() => setActiveTabIndex(previousTabIndex)}>
                     {t("previous")}
                 </Button>
             )}
-            {showTabView &&
-            pages[activeTabIndex] &&
-            (!previewForm || nextTabIndex !== undefined) ? (
+            {showNext && (
                 <Button
                     intent="primary"
                     disabled={
@@ -117,18 +125,17 @@ export const FormPage = ({
                 >
                     {t("next")}
                 </Button>
-            ) : (
-                !previewForm &&
-                submission && (
-                    <FormSubmitButton
-                        instanceId={instanceId}
-                        submission={submission}
-                        disabled={!areAllPagesComplete}
-                        onSubmit={onClose}
-                    />
-                )
             )}
         </>
+    );
+    const submitButton = !previewForm && submission && !showNext && (
+        <FormSubmitButton
+            instanceId={instanceId}
+            submission={submission}
+            disabled={!areAllPagesComplete}
+            onSubmit={onClose}
+            text={submitText}
+        />
     );
 
     const content = (
@@ -204,11 +211,14 @@ export const FormPage = ({
     );
 
     return renderLayout ? (
-        renderLayout(content, actions)
+        renderLayout(content, navigation, submitButton)
     ) : (
         <div>
             {content}
-            <div className="mt-4 flex justify-start gap-3">{actions}</div>
+            <div className="mt-4 flex justify-start gap-3">
+                {navigation}
+                {submitButton}
+            </div>
         </div>
     );
 };

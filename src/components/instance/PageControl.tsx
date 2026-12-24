@@ -142,9 +142,10 @@ export const PageControl = ({
                   page: l(page.title),
               }).toUpperCase();
 
-    const averageGradeContent = areWeightedQuestionsComplete
-        ? `${pageResult?.weightedAverage?.toLocaleString(i18n.language) ?? 0}`
-        : t("instance.calculations.grading_incomplete");
+    const averageGradeContent =
+        areWeightedQuestionsComplete && pageResult?.weightedAverage != null
+            ? pageResult.weightedAverage.toLocaleString(i18n.language)
+            : t("instance.calculations.grading_incomplete");
 
     const getElementKey = (element: PageElementType, index: number) => {
         switch (element.kind) {

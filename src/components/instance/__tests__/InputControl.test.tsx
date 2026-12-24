@@ -17,20 +17,25 @@ vi.mock("~/hooks/useTranslate", () => ({
 vi.mock("~/components/UserPicker/UserPicker", () => ({
     UserPicker: ({
         onCreateExternalUser,
+        errorMessage,
     }: {
         onCreateExternalUser: (user: CreateExternalUserInput) => Promise<void>;
+        errorMessage?: string;
     }) => (
-        <button
-            type="button"
-            onClick={() =>
-                void onCreateExternalUser({
-                    displayName: "External User",
-                    email: "external@example.org",
-                })
-            }
-        >
-            Add external user
-        </button>
+        <>
+            {errorMessage && <div>{errorMessage}</div>}
+            <button
+                type="button"
+                onClick={() =>
+                    void onCreateExternalUser({
+                        displayName: "External User",
+                        email: "external@example.org",
+                    })
+                }
+            >
+                Add external user
+            </button>
+        </>
     ),
 }));
 
@@ -147,6 +152,19 @@ describe("InputControl", () => {
                 },
             }),
         );
+    });
+
+    it("passes validation errors to the user picker", () => {
+        render(
+            <InputControl
+                value={[existingUser]}
+                question={question}
+                isValid={false}
+                errorMessage="A supervisor is required"
+            />,
+        );
+
+        expect(screen.getByText("A supervisor is required")).toBeInTheDocument();
     });
 
     it("renders a combobox instead of radios when choice layout is ComboBox", () => {

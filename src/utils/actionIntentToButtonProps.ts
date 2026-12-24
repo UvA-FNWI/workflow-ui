@@ -13,5 +13,7 @@ export function actionIntentToButtonProps(actionIntent: ActionIntent): ButtonInt
             return {intent: "secondary", variant: "default"};
         case "Destructive":
             return {intent: "primary", variant: "destructive"};
+        case "SecondaryDestructive":
+            return {intent: "secondary", variant: "destructive"};
     }
 }
