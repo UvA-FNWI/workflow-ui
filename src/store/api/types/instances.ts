@@ -14,6 +14,24 @@ import type {
 import type {UserSearchResult} from "~/store/api/types/users.ts";
 import type {WorkflowDefinition} from "~/store/api/types/workflowDefinitions.ts";
 
+export type PageAnimation = "Confetti" | "Graduation";
+
+export type InstancePageButton = {
+    label: LocalString;
+    url: string;
+    intent: "Primary" | "Secondary";
+};
+
+export type InstancePage = {
+    layout: "Normal" | "FullScreen";
+    title: LocalString;
+    highlight?: LocalString | null;
+    message: LocalString;
+    footer?: LocalString | null;
+    buttons: InstancePageButton[];
+    animations: PageAnimation[];
+};
+
 export type WorkflowInstanceField = {
     key: string | null;
     title: LocalString;

@@ -3,6 +3,7 @@ import {baseApi} from "./baseApi";
 import type {
     ActiveStep,
     InstanceHistoryItem,
+    InstancePage,
     InstanceProperties,
     InstanceSummary,
     RecalculateCurrentStepsResult,
@@ -19,6 +20,12 @@ export const instancesApi = baseApi.injectEndpoints({
         getInstance: builder.query<WorkflowInstance, string>({
             query: (id: string) => `/WorkflowInstances/${id}`,
             providesTags: (_result, _error, id: string) => [{type: "Instance", id}],
+        }),
+        getInstancePage: builder.query<InstancePage, {id: string; pageName: string}>({
+            query: ({id, pageName}) =>
+                `/WorkflowInstances/${encodeURIComponent(id)}/Pages/${encodeURIComponent(pageName)}`,
+            providesTags: (_result, _error, {id}) => [{type: "Instance", id}],
+            keepUnusedDataFor: 0,
         }),
         getInstances: builder.query<InstanceSummary[], string>({
             query: (workflowDefinition: string) => ({

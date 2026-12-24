@@ -1,3 +1,5 @@
+import type {PropsWithChildren} from "react";
+
 import {Outlet} from "react-router";
 
 import {
@@ -14,7 +16,7 @@ import {ErrorWrapper} from "~/components/ErrorWrapper.tsx";
 import {PreviewBanner} from "~/components/PreviewBanner";
 import {VITE_ENV} from "~/helpers/Environment";
 
-function App() {
+function App({fullScreen = false, children}: PropsWithChildren<{fullScreen?: boolean}>) {
     const envData = useEnvData(VITE_ENV);
     const {isProductionView} = useProductionView();
     const backgroundClassName = `dark:bg-stone-900 ${!isProductionView && envData ? envData.bgClassName : "bg-grey-300"}`;
@@ -24,7 +26,7 @@ function App() {
             className={`flex h-dvh w-full flex-col overflow-hidden text-black dark:text-white ${backgroundClassName}`}
         >
             <div className="shrink-0">
-                <Navbar />
+                {!fullScreen && <Navbar />}
                 <PreviewBanner />
             </div>
             <EffectsWrapper />
@@ -33,9 +35,9 @@ function App() {
             <ToastRegion />
             <main
                 className={`min-h-0 flex-1 overflow-y-auto ${backgroundClassName}`}
-                style={{scrollbarGutter: "stable both-edges"}}
+                style={{scrollbarGutter: fullScreen ? "auto" : "stable both-edges"}}
             >
-                <Outlet />
+                {children ?? <Outlet />}
             </main>
             {envData && !isProductionView && (
                 <PageMark label={envData.label} variant={envData.variant} />
