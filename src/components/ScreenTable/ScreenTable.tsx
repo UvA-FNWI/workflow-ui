@@ -19,6 +19,17 @@ type ScreenTableProps = {
     showInstanceLink?: boolean;
 };
 
+function isStoppedRow({stoppedProgress}: ScreenRow): boolean {
+    return stoppedProgress != null && stoppedProgress.event !== "Pause";
+}
+
+function getCellClassName(row: ScreenRow, col: ScreenColumn) {
+    if (col.columnType === "Identifier") return undefined;
+    if (col.columnType === "CurrentStep")
+        return row.stoppedProgress != null ? "font-bold" : undefined;
+    return isStoppedRow(row) ? "line-through" : undefined;
+}
+
 export const ScreenTable = ({
     columns,
     rows,
@@ -56,33 +67,42 @@ export const ScreenTable = ({
                 },
                 header: () => l(col.title),
                 cell: (info) => {
-                    const value = info.row.original.values[col.id];
+                    const row = info.row.original;
+                    const value = row.values[col.id];
+                    const textClassName = getCellClassName(row, col);
                     if (col.columnType === "RelatedUsers") {
                         const users = value as ScreenRelatedUser[] | undefined;
                         if (!users?.length) {
-                            return <TableTextCell>—</TableTextCell>;
+                            return <TableTextCell className={textClassName}>—</TableTextCell>;
                         }
-                        return <TableStaffCell users={users} />;
+                        return <TableStaffCell users={users} textClassName={textClassName} />;
                     }
                     const formattedValue = formatTableCellValue(value, col.dataType, i18n.language);
 
                     // Custom formatting for the progress column
                     if (col.columnType === "CurrentStep" && col.dataType === "Object") {
                         if (isProgressInformation(value)) {
-                            return <TableProgressCell progress={value} />;
+                            return (
+                                <TableProgressCell progress={value} textClassName={textClassName} />
+                            );
                         }
                     }
 
                     if (col.link) {
-                        const rowId = info.row.original.id;
                         return (
-                            <TableLinkCell to={`/instance/${rowId}`}>
-                                {formattedValue}
+                            <TableLinkCell to={`/instance/${row.id}`}>
+                                {textClassName ? (
+                                    <span className={textClassName}>{formattedValue}</span>
+                                ) : (
+                                    formattedValue
+                                )}
                             </TableLinkCell>
                         );
                     }
 
-                    return <TableTextCell>{formattedValue}</TableTextCell>;
+                    return (
+                        <TableTextCell className={textClassName}>{formattedValue}</TableTextCell>
+                    );
                 },
                 enableSorting: true,
             }));
@@ -144,6 +164,7 @@ export const ScreenTable = ({
             data={rows}
             columns={tableColumns}
             getRowId={(row) => row.id}
+            placeLast={isStoppedRow}
             rowSelection={rowSelection}
             onRowSelectionChange={onRowSelectionChange}
             stickyFirstColumn={Boolean(onRowSelectionChange)}
