@@ -22,7 +22,7 @@ vi.mock("~/store/api/screensApi", () => ({
                     name: "completed",
                     title: {en: "Completed"},
                     columns: [],
-                    rows: [{id: "project-1", values: {}}],
+                    rows: [{id: "project-1", values: {}, stoppedProgress: null}],
                 },
             ],
         },
