@@ -86,6 +86,8 @@ export const AssessmentOverview = ({
             (sourceResult) => sourceResult && sourceResult.pageResults?.length > 0,
         ) as SourceResult[];
 
+    const showAssessorWeights =
+        new Set(assessmentSubmissions.map((s) => s.percentage).filter(Boolean)).size > 1;
     const hasWeightedAverage = assessmentSubmissions.some((s) => s.weightedAverage != null);
     const showMessageColumn =
         showMessages &&
@@ -119,7 +121,8 @@ export const AssessmentOverview = ({
                                 >
                                     <Text fontWeight="normal" size="lg" intent="error">
                                         {l(assessmentPart.title)?.toUpperCase()}{" "}
-                                        {assessmentPart.percentage &&
+                                        {showAssessorWeights &&
+                                            assessmentPart.percentage > 0 &&
                                             `(${assessmentPart.percentage}%)`}
                                     </Text>
                                 </AssessmentResultCell>
