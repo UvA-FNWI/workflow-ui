@@ -1,8 +1,9 @@
 import {useMemo, useState} from "react";
 
-import {Disclosure, Heading, Link, Text} from "@uva-fnwi/datanose-ui";
+import {Disclosure, Heading} from "@uva-fnwi/datanose-ui";
 
 import {CardAddButton} from "~/components/CardAddButton.tsx";
+import {InfoCardLink} from "~/components/instance/InfoCardLink.tsx";
 import AddStaffModal from "~/components/StaffCard/AddStaffModal.tsx";
 import {RelatedStaffInfo} from "~/components/StaffCard/RelatedStaffInfo.tsx";
 import {useTranslate} from "~/hooks/useTranslate.ts";
@@ -113,24 +114,15 @@ export function RelatedUsersCard({
                                     ))}
                                 </div>
                             ))}
-                        {(items ?? []).map((item) => {
-                            const url = l(item.url);
-                            if (!url) return null;
-                            return (
-                                <div key={item.name} className="flex flex-col gap-1">
-                                    <Text fontWeight="semibold">{l(item.text)}</Text>
-                                    <Link
-                                        underline
-                                        className="break-all"
-                                        href={url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        {url.replace(/^https?:\/\//, "")}
-                                    </Link>
-                                </div>
-                            );
-                        })}
+                        {items?.map((item) => (
+                            <InfoCardLink
+                                key={item.name}
+                                type="Url"
+                                label={l(item.text)}
+                                href={l(item.url)}
+                                error={l(item.linkError)}
+                            />
+                        ))}
                     </div>
                 </Disclosure.Content>
             </Disclosure>

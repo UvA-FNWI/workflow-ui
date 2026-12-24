@@ -3,6 +3,7 @@ import {useState} from "react";
 import {Card, Heading, Icon, Link, Skeleton, Text} from "@uva-fnwi/datanose-ui";
 
 import {TextElement} from "./elements/TextElement";
+import {InfoCardLink} from "~/components/instance/InfoCardLink.tsx";
 import {UserAvatar} from "~/components/instance/UserAvatar.tsx";
 import {MarkdownRenderer} from "~/components/MarkdownRenderer.tsx";
 import {RelatedUsersCard} from "~/components/StaffCard/RelatedUsersCard.tsx";
@@ -105,13 +106,7 @@ function Field({field}: {field: InfoCardField}) {
     return (
         <div className="flex items-center gap-2">
             {field.icon && <Icon name={field.icon} className="shrink-0" />}
-            {field.href ? (
-                <Link href={field.href} underline className="wrap-anywhere">
-                    {value}
-                </Link>
-            ) : (
-                <Text>{value}</Text>
-            )}
+            <InfoCardLink type="Field" label={value} href={field.href} error={field.linkError} />
         </div>
     );
 }
@@ -119,10 +114,7 @@ function Field({field}: {field: InfoCardField}) {
 function LinksCard({card}: {card: Extract<InfoCardData, {type: "Links"}>}) {
     const {t, l} = useTranslate("workflow");
     const [isOpen, setIsOpen] = useState(false);
-    const items = (card.items ?? []).filter((item) => {
-        const url = l(item.url);
-        return url != null && url.trim() !== "";
-    });
+    const items = (card.items ?? []).filter((item) => l(item.linkError) || l(item.url)?.trim());
     const links = isOpen ? items : items.slice(0, 3);
 
     return (
@@ -132,21 +124,13 @@ function LinksCard({card}: {card: Extract<InfoCardData, {type: "Links"}>}) {
                 {l(card.title)}
             </Heading>
             {links.map((link) => (
-                <div key={link.name} className="flex items-center gap-1">
-                    <Icon
-                        name={link.type === "Download" ? "download-line" : "link-line"}
-                        className="min-w-5"
-                    />
-                    <Link
-                        href={l(link.url)}
-                        underline
-                        target="_blank"
-                        className="wrap-anywhere"
-                        {...(link.type === "Download" && {download: true})}
-                    >
-                        {l(link.text)}
-                    </Link>
-                </div>
+                <InfoCardLink
+                    key={link.name}
+                    type={link.type}
+                    label={l(link.text)}
+                    href={l(link.url)}
+                    error={l(link.linkError)}
+                />
             ))}
             {items.length > 3 && (
                 <Link

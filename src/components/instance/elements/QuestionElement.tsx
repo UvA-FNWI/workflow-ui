@@ -11,8 +11,9 @@ import type {Answer, Choice, Question} from "~/store/api/types/submissions";
 import {isWeightedQuestion} from "~/utils/submissionUtils.ts";
 
 export type QuestionElementProps = {
-    instanceId: string;
-    submissionId: string;
+    instanceId?: string;
+    submissionId?: string;
+    localPreview?: boolean;
     question?: Question;
     showCompact?: boolean;
     answer?: Answer;
@@ -28,6 +29,7 @@ export const QuestionElement = ({
     instanceId,
     submissionId,
     question,
+    localPreview = false,
     showCompact = false,
     answer,
     formControl,
@@ -39,9 +41,15 @@ export const QuestionElement = ({
 }: QuestionElementProps) => {
     const {l, t, language} = useTranslate("workflow");
 
-    if (!question || question.type === "File" || !answer?.isVisible || !formControl) return null;
+    if (
+        !question ||
+        question.type === "File" ||
+        (!localPreview && !answer?.isVisible) ||
+        !formControl
+    )
+        return null;
 
-    const errorMessage = answer.validationError && l(answer.validationError);
+    const errorMessage = answer?.validationError && l(answer.validationError);
     return (
         <Controller
             key={question.name}
@@ -96,7 +104,8 @@ export const QuestionElement = ({
                                 }
                                 onSave={onSave}
                                 choices={choices}
-                                visibleChoices={answer.visibleChoices}
+                                localPreview={localPreview}
+                                answer={answer}
                                 errorMessage={errorMessage}
                                 isValid={!errorMessage}
                             />

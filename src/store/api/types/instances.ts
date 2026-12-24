@@ -205,6 +205,7 @@ export type InfoCardField = {
     title: LocalString;
     value: unknown;
     href: string | null;
+    linkError?: string | null;
     icon: IconType | null;
 };
 
@@ -213,6 +214,7 @@ export type InfoCardItem = {
     text: LocalString;
     type: "Link" | "Download";
     url: LocalString;
+    linkError?: LocalString | null;
 };
 
 export type MessagesInfoCard = {

@@ -132,7 +132,7 @@
       "grading_incomplete": "Beoordeling nog niet volledig"
     },
     "deadline_passed": "De deadline is verstreken. Je kunt dit formulier niet meer indienen.",
-    "empty_step": "Er is nog niets ingeleverd.",
+    "empty_step": "Er is nog niets beschikbaar.",
     "messages": {
       "add": "{{termTitle}} toevoegen",
       "close_conversation": "Gesprek archiveren",

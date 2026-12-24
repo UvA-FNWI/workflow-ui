@@ -49,6 +49,8 @@ export type Answer = {
     isVisible: boolean;
     validationError?: LocalString;
     visibleChoices?: string[] | null;
+    minDate?: string | null;
+    maxDate?: string | null;
     files: StoredFile[];
     changes?: AnswerChangeGroup[] | null;
     messages?: QuestionMessages | null;
