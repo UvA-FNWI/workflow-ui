@@ -62,6 +62,30 @@ it("renders configured cards in order and expands compact user fields", () => {
     expect(screen.getByText("Maintenance")).toBeTruthy();
 });
 
+it("shows the link count without brackets before and after expanding", () => {
+    const card: InfoCard = {
+        name: "Links",
+        type: "Links",
+        title: {en: "Useful links", nl: "Links"},
+        items: ["One", "Two", "Three", "Four", "Five"].map((name) => ({
+            name,
+            type: "Link" as const,
+            text: {en: name, nl: name},
+            url: {en: "https://example.com", nl: "https://example.com"},
+        })),
+    };
+    render(<InfoCards cards={[card]} instanceId="project-1" />);
+
+    const heading = screen.getByRole("heading");
+    expect(heading).toHaveAccessibleName("5x Useful links");
+    expect(screen.queryByText("Five")).toBeNull();
+    fireEvent.click(screen.getByText("Show all"));
+    expect(screen.getByText("Five")).toBeVisible();
+    expect(heading).toHaveAccessibleName("5x Useful links");
+    fireEvent.click(screen.getByText("Show less"));
+    expect(screen.queryByText("Five")).toBeNull();
+});
+
 it("keeps the introduction visible and toggles each Markdown block independently", () => {
     const cards: InfoCard[] = [
         {
