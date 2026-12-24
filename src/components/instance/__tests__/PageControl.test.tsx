@@ -87,6 +87,34 @@ const control = () => <PageControl instanceId="instance" submissionId="submissio
 
 afterEach(cleanup);
 
+it("toggles guidelines without submitting the form or clearing a draft answer", () => {
+    updateAnswers("", "");
+    const guidelines: Page = {
+        ...page,
+        elements: [
+            {
+                kind: "Text",
+                text: {en: "Write in **English**.", nl: "Schrijf in het **Engels**."},
+                collapsible: {
+                    expand: {en: "Show guidelines", nl: "Toon richtlijnen"},
+                    collapse: {en: "Hide guidelines", nl: "Verberg richtlijnen"},
+                },
+            },
+            ...page.elements,
+        ],
+    };
+    render(<PageControl instanceId="instance" submissionId="submission" page={guidelines} />);
+    fireEvent.change(screen.getByLabelText("First"), {target: {value: "Draft title"}});
+    const toggle = screen.getByRole("button", {name: "Show guidelines", expanded: false});
+    expect(toggle).toHaveAttribute("type", "button");
+    expect(screen.queryByText("English")).toBeNull();
+    fireEvent.click(toggle);
+    expect(screen.getByText("English")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", {name: "Hide guidelines", expanded: true}));
+    expect(screen.queryByText("English")).toBeNull();
+    expect(screen.getByLabelText("First")).toHaveValue("Draft title");
+});
+
 it("shows the API page percentage before the weighted answers are complete", () => {
     render(
         <PageControl

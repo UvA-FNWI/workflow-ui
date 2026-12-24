@@ -5,6 +5,7 @@ import type {PreviewableForm} from "~/store/api/types/formPreviews";
 import type {ProgressInformation} from "~/store/api/types/progress.ts";
 import type {
     AnswerChangeGroup,
+    CollapsibleLabels,
     FormLayout,
     Question,
     RoleAction,
@@ -216,6 +217,11 @@ export type MessagesInfoCard = {
     title: LocalString | null;
 };
 
+export type InfoCardTextElement = {
+    text: LocalString;
+    collapsible?: CollapsibleLabels | null;
+};
+
 export type InfoCard =
     | (InfoCardBase & {
           type: "User";
@@ -229,7 +235,11 @@ export type InfoCard =
           items?: InfoCardItem[] | null;
       })
     | (InfoCardBase & {type: "Links"; items?: InfoCardItem[] | null})
-    | (InfoCardBase & {type: "Text"; content?: LocalString | null})
+    | (InfoCardBase & {
+          type: "Text";
+          content?: LocalString | null;
+          elements?: InfoCardTextElement[] | null;
+      })
     | (InfoCardBase & {type: "Progress"})
     | MessagesInfoCard;
 

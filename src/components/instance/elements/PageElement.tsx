@@ -8,7 +8,7 @@ type PageElementProps = {element: PageElementType} & Omit<QuestionElementProps, 
 export const PageElement = (props: PageElementProps) => {
     switch (props.element.kind) {
         case "Text":
-            return <TextElement text={props.element.text} />;
+            return <TextElement {...props.element} />;
         case "Callout":
             return <CalloutElement callout={props.element.callout} />;
         case "Question": {

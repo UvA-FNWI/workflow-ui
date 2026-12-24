@@ -2,6 +2,7 @@ import {useState} from "react";
 
 import {Card, Heading, Icon, Link, Skeleton, Text} from "@uva-fnwi/datanose-ui";
 
+import {TextElement} from "./elements/TextElement";
 import {InfoCardLink} from "~/components/instance/InfoCardLink.tsx";
 import {UserAvatar} from "~/components/instance/UserAvatar.tsx";
 import {MarkdownRenderer} from "~/components/MarkdownRenderer.tsx";
@@ -51,6 +52,9 @@ function InfoCard({card, instanceId}: {card: InfoCardData; instanceId: string}) 
                 {l(card.title)}
             </Heading>
             <MarkdownRenderer>{l(card.content)}</MarkdownRenderer>
+            {card.elements?.map((element, index) => (
+                <TextElement key={`${instanceId}-${index}`} {...element} />
+            ))}
         </Card>
     );
 }
